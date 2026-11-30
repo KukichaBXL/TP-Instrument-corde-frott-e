@@ -17,9 +17,9 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Fixtures de démo : `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (2026-11-26).
 - Poste de dev : PHP 8.4 minimum, Composer et Symfony CLI aussi installés dans WSL pour l'outillage local ; le projet s'exécute toujours dans Docker (commandes via `docker compose exec php`, pas de `symfony serve`) (2026-11-27).
 - Traçabilité : la session principale (jamais un sous-agent) rédige une fiche `documentation-dev/` par action ou enchaînement, selon `_modele.md`, à partir des comptes rendus « Fin de mission » normalisés des agents ; `redacteur-docs` se limite à `docs/` et `README.md` (2026-11-30).
-- Famille d'instruments : **instruments à cordes frottées** (comme le violon) ; la liste précise des instruments n'est pas encore fixée — ne pas l'inventer (2026-11-30).
+- Famille d'instruments : **instruments à cordes frottées**, toute la famille (violon, violoncelle, …) (2026-11-30).
+- Public cible : **passionnés de musique** (2026-11-30).
+- Langue de la future traduction : **anglais** (2026-11-30).
 
 ## Points ouverts
 
-- Public cible : **à définir** — ne pas inventer.
-- Langues étrangères de la future traduction : **à définir**.

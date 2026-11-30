@@ -4,9 +4,11 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
+2026-11-30 16:04, branche `feature/02-docker` : étape 1 terminée (stack Docker opérationnelle, `verificateur` OK). Prochaine étape : étape 2 (squelette Symfony 7.4 LTS dans le conteneur `php`).
+
 ## À faire
 
-- [ ] Créer la stack Docker de dev (`compose.yaml` : `nginx`, `php` 8.5-fpm, `database` MariaDB 11.4, `phpmyadmin`, `mailer` Mailpit) — agent `devops`
+- [x] Créer la stack Docker de dev (`compose.yaml` : `nginx`, `php` 8.5-fpm, `database` MariaDB 11.4, `phpmyadmin`, `mailer` Mailpit) — agent `devops`
 - [ ] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony`
 - [ ] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
@@ -22,4 +24,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Langue de la future traduction : **anglais** (2026-11-30).
 
 ## Points ouverts
+
+- Image `axllent/mailpit:latest` non épinglée : figer une version pour des builds reproductibles.
+- Pas de healthcheck sur `php` et `nginx` : à ajouter une fois Symfony installé (étape 2).
+- `compose.yaml` injecte déjà `DATABASE_URL` et `MAILER_DSN` dans `php` : à articuler avec `.env` / `.env.local` à l'étape 2 (les variables d'environnement réelles priment sur `.env`).
 

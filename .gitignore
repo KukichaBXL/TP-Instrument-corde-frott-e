@@ -21,3 +21,7 @@
 # PHPUnit
 /.phpunit.cache/
 /phpunit.xml
+
+###> liip/imagine-bundle ###
+/public/media/cache/
+###< liip/imagine-bundle ###

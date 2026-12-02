@@ -11,6 +11,8 @@
 /var/
 /public/bundles/
 /public/assets/
+/assets/vendor/
+/config/secrets/prod/prod.decrypt.private.php
 
 # Uploads produits (VichUploader) et miniatures (LiipImagine)
 /public/uploads/

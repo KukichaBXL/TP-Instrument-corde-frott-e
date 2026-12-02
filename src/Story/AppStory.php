@@ -4,14 +4,54 @@ declare(strict_types=1);
 
 namespace App\Story;
 
+use App\Entity\Product;
+use App\Enum\OrderStatus;
+use App\Factory\OrderFactory;
+use App\Factory\ProductFactory;
+use App\Factory\UserFactory;
 use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
 
+/**
+ * Données de démo : comptes connus (mot de passe `demo1234`), catalogue et commandes à divers statuts.
+ */
 #[AsFixture(name: 'main')]
 final class AppStory extends Story
 {
     public function build(): void
     {
-        // SomeFactory::createOne();
+        UserFactory::new()->admin()->create();
+        $client = UserFactory::createOne(['email' => 'client@exemple.test']);
+        $clients = UserFactory::createMany(3);
+
+        /** @var list<Product> $produits */
+        $produits = [];
+        foreach (ProductFactory::catalogue() as [$nom, $categorie, $description, $prix, $stock]) {
+            $produits[] = ProductFactory::createOne([
+                'name' => $nom,
+                'category' => $categorie,
+                'description' => $description,
+                'priceInCents' => $prix,
+                'stock' => $stock,
+                'imageFilename' => ProductFactory::new()->installerImage($categorie),
+            ]);
+        }
+
+        // Quelques commandes (lignes avec des produits distincts) dont le statut varie.
+        $plan = [
+            [$client, OrderStatus::Cart, [[0, 1], [11, 2]]],
+            [$client, OrderStatus::Paid, [[5, 1], [9, 1]]],
+            [$client, OrderStatus::Shipped, [[3, 1], [12, 3]]],
+            [$clients[0], OrderStatus::PendingPayment, [[1, 1]]],
+            [$clients[1], OrderStatus::Cancelled, [[7, 1]]],
+            [$clients[2], OrderStatus::Refunded, [[13, 2], [14, 1]]],
+        ];
+
+        foreach ($plan as [$utilisateur, $statut, $lignes]) {
+            OrderFactory::new(['customer' => $utilisateur])
+                ->withLignes(array_map(static fn (array $l): array => [$produits[$l[0]], $l[1]], $lignes))
+                ->withStatut($statut)
+                ->create();
+        }
     }
 }

@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-2026-12-02 10:35, branche `feature/05-modele-donnees` : étape 4 terminée (entités `User`, `Product`, `Order`, `OrderItem`, enums `OrderStatus` / `InstrumentCategory`, mapping Vich `products`, migration `Version20261202093420` appliquée ; `verificateur` OK). Prochaine étape : étape 5 (données de démo).
+2026-12-02 10:56, branche `feature/06-donnees-demo` : étape 5 terminée (factories Foundry, `AppStory` chargée par `AppFixtures`, images de démo sources dans `fixtures/images/` ; comptes `admin@exemple.test` / `client@exemple.test`, mot de passe `demo1234` ; table `order` citée dans le mapping ; `verificateur` OK). Prochaine étape : étape 6 (catalogue).
 
 ## À faire
 
@@ -34,5 +34,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - `composer validate` : `name` et `description` manquent dans `composer.json`.
 - Modèle de données (détail : `docs/architecture/database-schema.md`) : pas d'adresse de livraison (à prévoir au checkout, étape 9) ; `Order.customer` en `RESTRICT` bloque la suppression d'un compte (RGPD) ; Vich supprime l'ancien fichier image, ce qui peut casser `OrderItem.productImage` ; pas de taxes / frais de port / devise ; pas de `Product.isActive`.
 - Unicité `(order_id, product_id)` sur `order_item` : le panier / checkout (étapes 8-9) doit fusionner les quantités avant `Order::addItem()`.
+- Données de démo : `OrderFactory::withStatut()` appelle `Order::setStatus()` faute de workflow `order_process` ; à remplacer par `WorkflowInterface::apply()` à l'étape 9.
+- Données de démo : 6 images seulement (une par catégorie), partagées entre produits ; `AppStory` référence les produits par index de `ProductFactory::catalogue()`.
 - Tests unitaires du modèle proposés par `architecte` (total, snapshot, `ROLE_USER`, `updatedAt`, statut initial, `SET NULL`) : à confier à `testeur`.
 

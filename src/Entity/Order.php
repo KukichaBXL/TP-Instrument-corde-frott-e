@@ -14,7 +14,7 @@ use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
-#[ORM\Table(name: 'order')]
+#[ORM\Table(name: '`order`')] // « order » est un mot réservé SQL : nom cité
 #[ORM\Index(name: 'IDX_ORDER_STATUS', fields: ['status'])]
 class Order
 {

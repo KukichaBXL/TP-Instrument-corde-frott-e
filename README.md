@@ -2,6 +2,26 @@
 
 Création d'un site d'e-commerce factice sur les instruments de musique pour les 2 classes de Webdev 2026.
 
+## Accès rapides (dev)
+
+| Service              | URL                     |
+| -------------------- | ----------------------- |
+| Site Symfony (Nginx) | <http://localhost:8000> |
+| phpMyAdmin           | <http://localhost:8080> |
+| Mailpit (emails)     | <http://localhost:8025> |
+
+## Commandes Docker principales
+
+```bash
+docker compose up -d --build     # construire et démarrer la stack
+
+
+docker compose down              # arrêter et supprimer les conteneurs (la base est conservée)
+
+docker compose exec php bash     # ouvrir un shell dans le conteneur php
+
+```
+
 ## Projet instruments de musique
 
 Choix de la famille ou des sortes d'instruments :

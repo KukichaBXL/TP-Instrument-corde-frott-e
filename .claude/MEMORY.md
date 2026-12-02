@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-2026-12-02 09:52, branche `feature/04-bundles` : étape 3 terminée (Vich, Liip, EasyAdmin 5, UX Twig/Live/Turbo, Workflow, Fixtures + Foundry en dev ; `allow-contrib` activé ; `verificateur` OK). Prochaine étape : étape 4 (modèle de données).
+2026-12-02 10:35, branche `feature/05-modele-donnees` : étape 4 terminée (entités `User`, `Product`, `Order`, `OrderItem`, enums `OrderStatus` / `InstrumentCategory`, mapping Vich `products`, migration `Version20261202093420` appliquée ; `verificateur` OK). Prochaine étape : étape 5 (données de démo).
 
 ## À faire
 
@@ -22,6 +22,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Famille d'instruments : **instruments à cordes frottées**, toute la famille (violon, violoncelle, …) (2026-11-30).
 - Public cible : **passionnés de musique** (2026-11-30).
 - Langue de la future traduction : **anglais** (2026-11-30).
+- Modèle de données (ADR 0001) : catégorie = enum `App\Enum\InstrumentCategory` (pas d'entité `Category`) ; `Order.totalInCents` stocké, recalculé par `Order::addItem()` ; `OrderItem.product` nullable `ON DELETE SET NULL`, `OrderItem` sans setter et à id entier ; `Order.status` (`OrderStatus`) piloté par le `MethodMarkingStore` (support natif des enums), `setStatus()` `@internal` réservé au workflow ; `Order.customer` en `RESTRICT` (2026-12-02).
+- UUID stockés en `BINARY(16)` (comportement par défaut du `UuidType` avec DBAL 4), pas de type natif `UUID` MariaDB (2026-12-02).
 ## Points ouverts
 
 - Image `axllent/mailpit:latest` non épinglée : figer une version pour des builds reproductibles.
@@ -30,4 +32,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - `declare(strict_types=1)` absent de `config/reference.php`, `importmap.php` et `config/bundles.php`, réécrits par Symfony / Flex : exception à valider (`architecte`).
 - Aucun test PHPUnit : la suite passe à vide.
 - `composer validate` : `name` et `description` manquent dans `composer.json`.
+- Modèle de données (détail : `docs/architecture/database-schema.md`) : pas d'adresse de livraison (à prévoir au checkout, étape 9) ; `Order.customer` en `RESTRICT` bloque la suppression d'un compte (RGPD) ; Vich supprime l'ancien fichier image, ce qui peut casser `OrderItem.productImage` ; pas de taxes / frais de port / devise ; pas de `Product.isActive`.
+- Unicité `(order_id, product_id)` sur `order_item` : le panier / checkout (étapes 8-9) doit fusionner les quantités avant `Order::addItem()`.
+- Tests unitaires du modèle proposés par `architecte` (total, snapshot, `ROLE_USER`, `updatedAt`, statut initial, `SET NULL`) : à confier à `testeur`.
 

@@ -7,6 +7,8 @@ namespace App\Factory;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Enum\OrderStatus;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\Workflow\WorkflowInterface;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -14,6 +16,12 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  */
 final class OrderFactory extends PersistentObjectFactory
 {
+    public function __construct(
+        #[Target('order_process')] private readonly WorkflowInterface $orderProcess,
+    ) {
+        parent::__construct();
+    }
+
     public static function class(): string
     {
         return Order::class;
@@ -35,19 +43,34 @@ final class OrderFactory extends PersistentObjectFactory
     }
 
     /**
-     * Force un statut pour les données de démo uniquement.
-     *
-     * Le workflow `order_process` n'est pas encore configuré (étape 7) : on utilise donc
-     * Order::setStatus() (@internal) directement. À remplacer par WorkflowInterface::apply()
-     * une fois le workflow en place.
+     * Donne un statut aux données de démo en appliquant les transitions du workflow
+     * (jamais Order::setStatus()). À appeler après withLignes().
      */
     public function withStatut(OrderStatus $statut): static
     {
-        return $this->afterInstantiate(static function (Order $order) use ($statut): void {
-            if (OrderStatus::Cart !== $statut) {
-                $order->setStatus($statut);
+        return $this->afterInstantiate(function (Order $order) use ($statut): void {
+            foreach (self::transitionsPour($statut) as $transition) {
+                // Le contexte « fixtures » permettra d'ignorer l'email au chargement des données de démo.
+                $this->orderProcess->apply($order, $transition, ['fixtures' => true]);
             }
         });
+    }
+
+    /**
+     * Chemin de transitions du workflow `order_process` menant à chaque statut.
+     *
+     * @return list<string>
+     */
+    private static function transitionsPour(OrderStatus $statut): array
+    {
+        return match ($statut) {
+            OrderStatus::Cart => [],
+            OrderStatus::PendingPayment => ['checkout'],
+            OrderStatus::Paid => ['checkout', 'pay'],
+            OrderStatus::Shipped => ['checkout', 'pay', 'ship'],
+            OrderStatus::Cancelled => ['checkout', 'cancel'],
+            OrderStatus::Refunded => ['checkout', 'pay', 'refund'],
+        };
     }
 
     protected function defaults(): array

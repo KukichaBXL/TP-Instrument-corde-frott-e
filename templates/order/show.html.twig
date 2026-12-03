@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande du {{ order.createdAt|date('d/m/Y') }}{% endblock %}
+
+{% block body %}
+    <h1>Commande du {{ order.createdAt|date('d/m/Y à H:i') }}</h1>
+    <p>Statut : <strong>{{ order.status.label }}</strong></p>
+
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th scope="col">Produit</th>
+                <th scope="col">Prix unitaire</th>
+                <th scope="col">Quantité</th>
+                <th scope="col">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items %}
+                <tr>
+                    <td class="cart-table__product">
+                        {% if item.productImage %}
+                            <img class="cart-table__image" src="{{ ('uploads/products/' ~ item.productImage)|imagine_filter('product_thumb') }}" alt="{{ item.productName }}" loading="lazy">
+                        {% else %}
+                            <img class="cart-table__image" src="{{ asset('images/no-image.svg') }}" alt="{{ item.productName }}" loading="lazy">
+                        {% endif %}
+                        {{ item.productName }}
+                    </td>
+                    <td>{{ item.unitPriceInCents|price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.lineTotalInCents|price }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row" colspan="3">Total</th>
+                <td><strong>{{ order.totalInCents|price }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <p><a href="{{ path('app_order_index') }}">Retour à mes commandes</a></p>
+{% endblock %}

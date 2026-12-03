@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande{% endblock %}
+
+{% block body %}
+    <h1>Récapitulatif de votre commande</h1>
+
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th scope="col">Produit</th>
+                <th scope="col">Prix unitaire</th>
+                <th scope="col">Quantité</th>
+                <th scope="col">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in cart.lines %}
+                <tr>
+                    <td class="cart-table__product">
+                        {{ include('_partials/product_image.html.twig', {product: line.product, filter: 'product_thumb', class: 'cart-table__image'}) }}
+                        {{ line.product.name }}
+                    </td>
+                    <td>{{ line.product.priceInCents|price }}</td>
+                    <td>{{ line.quantity }}</td>
+                    <td>{{ line.lineTotalInCents|price }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row" colspan="3">Total</th>
+                <td><strong>{{ cart.subtotalInCents|price }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <form method="post" action="{{ path('app_checkout_place') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('checkout') }}">
+        <button type="submit" class="button">Confirmer la commande</button>
+        <a href="{{ path('app_cart') }}">Modifier le panier</a>
+    </form>
+{% endblock %}

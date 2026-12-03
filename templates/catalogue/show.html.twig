@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_catalogue', {category: product.category.value}) }}">&larr; {{ product.category.label }}s</a></p>
+
+    <article class="product">
+        {{ include('_partials/product_image.html.twig', {product: product, filter: 'product_detail', class: 'product__image'}) }}
+
+        <div class="product__info">
+            <p class="card__category">{{ product.category.label }}</p>
+            <h1>{{ product.name }}</h1>
+            <p class="product__price">{{ product.priceInCents|price }}</p>
+
+            {% if product.stock > 0 %}
+                <p class="stock stock--ok">Disponible ({{ product.stock }} en stock)</p>
+            {% else %}
+                <p class="stock stock--out">Rupture de stock</p>
+            {% endif %}
+
+            {# Emplacement du bouton « Ajouter au panier » (étape 8) #}
+            <div class="product__actions"></div>
+
+            {% if product.description %}
+                <div class="product__description">{{ product.description|nl2br }}</div>
+            {% endif %}
+        </div>
+    </article>
+{% endblock %}

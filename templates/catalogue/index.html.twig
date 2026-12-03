@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue{% endblock %}
+
+{% block body %}
+    <h1>{{ category ? category.label ~ 's' : 'Notre catalogue' }}</h1>
+
+    <nav class="filters" aria-label="Filtrer par catégorie">
+        <a href="{{ path('app_catalogue') }}" class="{{ category is null ? 'is-active' }}">Tous</a>
+        {% for c in categories %}
+            <a href="{{ path('app_catalogue', {category: c.value}) }}" class="{{ category == c ? 'is-active' }}">{{ c.label }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if products|length > 0 %}
+        <div class="grid">
+            {% for product in products %}
+                <article class="card">
+                    <a href="{{ path('app_product_show', {id: product.id}) }}">
+                        {{ include('_partials/product_image.html.twig', {product: product, filter: 'product_thumb', class: 'card__image'}) }}
+                    </a>
+                    <div class="card__body">
+                        <p class="card__category">{{ product.category.label }}</p>
+                        <h2 class="card__title"><a href="{{ path('app_product_show', {id: product.id}) }}">{{ product.name }}</a></h2>
+                        <p class="card__price">{{ product.priceInCents|price }}</p>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        {% if pages > 1 %}
+            <nav class="pagination" aria-label="Pagination">
+                {% if page > 1 %}
+                    <a href="{{ path('app_catalogue', {category: category.value ?? null, page: page - 1}) }}">&larr; Précédent</a>
+                {% endif %}
+                <span>Page {{ page }} sur {{ pages }}</span>
+                {% if page < pages %}
+                    <a href="{{ path('app_catalogue', {category: category.value ?? null, page: page + 1}) }}">Suivant &rarr;</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <p>Aucun produit dans cette catégorie pour le moment.</p>
+    {% endif %}
+{% endblock %}

@@ -19,8 +19,9 @@
                 <p class="stock stock--out">Rupture de stock</p>
             {% endif %}
 
-            {# Emplacement du bouton « Ajouter au panier » (étape 8) #}
-            <div class="product__actions"></div>
+            <div class="product__actions">
+                <twig:AddToCartButtonComponent :product="product" />
+            </div>
 
             {% if product.description %}
                 <div class="product__description">{{ product.description|nl2br }}</div>

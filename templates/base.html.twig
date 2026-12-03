@@ -18,6 +18,7 @@
                 <nav aria-label="Navigation principale">
                     <a href="{{ path('app_home') }}">Accueil</a>
                     <a href="{{ path('app_catalogue') }}">Catalogue</a>
+                    <twig:CartCounterComponent />
                     {% if is_granted('IS_AUTHENTICATED') %}
                         <span class="nav-user">{{ app.user.userIdentifier }}</span>
                         <form class="logout-form" method="post" action="{{ path('app_logout') }}">

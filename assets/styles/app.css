@@ -63,3 +63,15 @@ img { max-width: 100%; height: auto; display: block; }
 @media (min-width: 768px) {
     .product { grid-template-columns: 1fr 1fr; }
 }
+
+/* Authentification */
+.nav-user { margin-left: 1rem; color: var(--muted); font-size: .9rem; }
+.logout-form { display: inline; margin-left: 1rem; }
+.link-button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.link-button:hover { text-decoration: underline; }
+.auth-form { max-width: 24rem; display: grid; gap: 1rem; margin-bottom: 1rem; }
+.auth-form label { display: block; margin-bottom: .25rem; font-weight: bold; }
+.auth-form input { width: 100%; padding: .5rem; border: 1px solid var(--border); border-radius: 4px; font: inherit; box-sizing: border-box; }
+.auth-form ul { margin: .25rem 0 0; padding-left: 1.2rem; color: #b3261e; font-size: .9rem; }
+.button { padding: .6rem 1.2rem; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+.button:hover { opacity: .9; }

@@ -8,7 +8,6 @@ use App\Entity\Order;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -38,21 +37,21 @@ final class OrderConfirmationMailer implements ResetInterface
         $this->scheduled = [];
 
         foreach ($orders as $order) {
-            $email = (new TemplatedEmail())
-                ->from($this->from)
-                ->to($order->getCustomer()->getEmail())
-                ->subject('Confirmation de votre commande du '.$order->getCreatedAt()->format('d/m/Y'))
-                ->htmlTemplate('emails/order_confirmation.html.twig')
-                ->textTemplate('emails/order_confirmation.txt.twig')
-                ->context(['order' => $order]);
-
             try {
+                $email = (new TemplatedEmail())
+                    ->from($this->from)
+                    ->to($order->getCustomer()->getEmail())
+                    ->subject('Confirmation de votre commande du '.$order->getCreatedAt()->format('d/m/Y'))
+                    ->htmlTemplate('emails/order_confirmation.html.twig')
+                    ->textTemplate('emails/order_confirmation.txt.twig')
+                    ->context(['order' => $order]);
+
                 $this->mailer->send($email);
-            } catch (TransportExceptionInterface $exception) {
-                // Le paiement reste validé : on journalise sans données personnelles.
+            } catch (\Throwable $exception) {
+                // Le paiement reste validé : on journalise sans message (il peut contenir l'adresse du client).
                 $this->logger->error('Échec d\'envoi de l\'email de confirmation de la commande {order}.', [
                     'order' => (string) $order->getId(),
-                    'exception' => $exception,
+                    'exception_class' => $exception::class,
                 ]);
             }
         }

@@ -1,0 +1,31 @@
+{# Lignes de commande : snapshot immuable (nom, image, prix au moment de l'achat). Affichage seul. #}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Image</th>
+            <th>Produit</th>
+            <th>Prix unitaire</th>
+            <th>Quantité</th>
+            <th>Sous-total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in field.value %}
+            <tr>
+                <td>
+                    {% if item.productImage %}
+                        <img src="{{ asset('uploads/products/' ~ item.productImage) }}" alt="" width="60">
+                    {% endif %}
+                </td>
+                <td>{{ item.productName }}</td>
+                <td>{{ item.unitPriceInCents|price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.lineTotalInCents|price }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">Aucune ligne.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

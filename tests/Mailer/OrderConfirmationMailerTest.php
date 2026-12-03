@@ -7,7 +7,11 @@ namespace App\Tests\Mailer;
 use App\Factory\UserFactory;
 use App\Mailer\OrderConfirmationMailer;
 use App\Tests\Support\PaiementTestTrait;
+use Psr\Log\AbstractLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\RawMessage;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -69,6 +73,58 @@ final class OrderConfirmationMailerTest extends KernelTestCase
 
         $mailer->schedule($commande);
         $mailer->reset();
+        $mailer->sendScheduled();
+
+        self::assertEmailCount(0);
+    }
+
+    /**
+     * Régression B1 / B3 : l'échec d'envoi ne se propage pas et le journal ne contient ni message ni adresse.
+     */
+    public function testUneErreurDEnvoiNEstPasPropageeEtLeLogNeContientNiMessageNiAdresse(): void
+    {
+        self::bootKernel();
+        $client = UserFactory::createOne(['email' => 'secret.client@exemple.test']);
+        $commande = $this->creerCommande($client, [[$this->creerProduit(), 1]]);
+
+        $mailerQuiEchoue = new class implements MailerInterface {
+            public function send(RawMessage $message, ?Envelope $envelope = null): void
+            {
+                throw new \RuntimeException('Échec SMTP pour secret.client@exemple.test');
+            }
+        };
+        $logger = new class extends AbstractLogger {
+            /** @var list<array{string, string, array<string, mixed>}> */
+            public array $entrees = [];
+
+            public function log(mixed $level, string|\Stringable $message, array $context = []): void
+            {
+                $this->entrees[] = [(string) $level, (string) $message, $context];
+            }
+        };
+        $mailer = new OrderConfirmationMailer($mailerQuiEchoue, $logger, 'Boutique <boutique@exemple.test>');
+
+        $mailer->schedule($commande);
+        $mailer->sendScheduled();
+
+        self::assertCount(1, $logger->entrees, 'Un seul log d\'erreur attendu.');
+        self::assertSame('error', $logger->entrees[0][0]);
+        $journal = json_encode($logger->entrees, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE);
+        self::assertStringNotContainsString('secret.client@exemple.test', $journal, 'L\'adresse du client ne doit pas être journalisée.');
+        self::assertStringNotContainsString('Échec SMTP', $journal, 'Le message de l\'exception ne doit pas être journalisé.');
+        self::assertSame(\RuntimeException::class, $logger->entrees[0][2]['exception_class']);
+        self::assertSame((string) $commande->getId(), $logger->entrees[0][2]['order']);
+    }
+
+    public function testUneErreurDeConstructionDeLEmailEstAussiRattrapee(): void
+    {
+        self::bootKernel();
+        // Adresse invalide : la construction du message lève une exception hors transport.
+        $client = UserFactory::createOne(['email' => 'adresse invalide']);
+        $commande = $this->creerCommande($client, [[$this->creerProduit(), 1]]);
+        $mailer = self::getContainer()->get(OrderConfirmationMailer::class);
+
+        $mailer->schedule($commande);
         $mailer->sendScheduled();
 
         self::assertEmailCount(0);

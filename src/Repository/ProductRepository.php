@@ -8,6 +8,8 @@ use App\Entity\Product;
 use App\Enum\InstrumentCategory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
@@ -60,6 +62,38 @@ class ProductRepository extends ServiceEntityRepository
             ->where('p.id IN (:ids)')
             ->setParameter('ids', array_map(static fn (Uuid $id): string => $id->toBinary(), $ids), ArrayParameterType::BINARY)
             ->getQuery()
+            ->getResult();
+
+        $indexed = [];
+        foreach ($found as $product) {
+            $indexed[$product->getId()->toRfc4122()] = $product;
+        }
+
+        return $indexed;
+    }
+
+    /**
+     * Verrouille (SELECT ... FOR UPDATE) et relit en base les produits demandés,
+     * dans l'ordre des identifiants (évite les interblocages). À appeler dans une transaction.
+     *
+     * @param list<Uuid> $ids
+     *
+     * @return array<string, Product> produits trouvés, indexés par UUID RFC 4122
+     */
+    public function lockByIds(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        /** @var list<Product> $found */
+        $found = $this->createQueryBuilder('p')
+            ->where('p.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Uuid $id): string => $id->toBinary(), $ids), ArrayParameterType::BINARY)
+            ->orderBy('p.id', 'ASC')
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
 
         $indexed = [];

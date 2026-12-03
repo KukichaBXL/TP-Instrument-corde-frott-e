@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller\Admin;
+
+use App\Entity\Product;
+use App\Enum\InstrumentCategory;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
+use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Vich\UploaderBundle\Form\Type\VichImageType;
+
+#[IsGranted('ROLE_ADMIN')]
+class ProductCrudController extends AbstractCrudController
+{
+    public static function getEntityFqcn(): string
+    {
+        return Product::class;
+    }
+
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('produit')
+            ->setEntityLabelInPlural('produits')
+            ->setSearchFields(['name']);
+    }
+
+    public function configureFields(string $pageName): iterable
+    {
+        yield IdField::new('id', 'Identifiant')
+            ->onlyOnDetail();
+
+        yield TextField::new('name', 'Nom')
+            ->setRequired(true);
+
+        yield TextareaField::new('description', 'Description')
+            ->hideOnIndex();
+
+        $categories = [];
+        foreach (InstrumentCategory::cases() as $category) {
+            $categories[$category->label()] = $category;
+        }
+
+        yield ChoiceField::new('category', 'Catégorie')
+            ->setChoices($categories)
+            ->setRequired(true)
+            ->formatValue(static fn (mixed $value): string => $value instanceof InstrumentCategory ? $value->label() : '');
+
+        yield MoneyField::new('priceInCents', 'Prix')
+            ->setCurrency('EUR')
+            ->setStoredAsCents(true)
+            ->setFormTypeOption('input', 'integer');
+
+        // Stock saisi à la création seulement : en édition, le champ est désactivé (non soumis),
+        // pour qu'un formulaire ouvert avant un paiement n'écrase pas le stock décrémenté (audit étape 11, M2).
+        yield IntegerField::new('stock', 'Stock')
+            ->setFormTypeOption('disabled', Crud::PAGE_EDIT === $pageName);
+
+        // Upload seul (formulaires). Pas de case « supprimer » : Vich ne supprime aucun fichier.
+        yield Field::new('imageFile', 'Image')
+            ->setFormType(VichImageType::class)
+            ->setFormTypeOptions([
+                'allow_delete' => false,
+                'download_uri' => false,
+            ])
+            ->onlyOnForms();
+
+        // Nom de fichier seul en base, affichage uniquement.
+        yield ImageField::new('imageFilename', 'Image')
+            ->setBasePath('uploads/products')
+            ->hideOnForm();
+
+        yield DateTimeField::new('createdAt', 'Créé le')
+            ->onlyOnDetail();
+
+        yield DateTimeField::new('updatedAt', 'Modifié le')
+            ->onlyOnDetail();
+    }
+}

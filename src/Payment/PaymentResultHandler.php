@@ -7,6 +7,7 @@ namespace App\Payment;
 use App\Entity\Order;
 use App\Enum\OrderStatus;
 use App\Mailer\OrderConfirmationMailer;
+use App\Repository\ProductRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -22,6 +23,7 @@ final class PaymentResultHandler
         private readonly EntityManagerInterface $entityManager,
         #[Target('order_process')] private readonly WorkflowInterface $orderProcess,
         private readonly OrderConfirmationMailer $confirmationMailer,
+        private readonly ProductRepository $productRepository,
     ) {
     }
 
@@ -80,22 +82,21 @@ final class PaymentResultHandler
      */
     private function lockAndCheckStock(Order $order): bool
     {
-        $products = [];
+        $ids = [];
         foreach ($order->getItems() as $item) {
             $product = $item->getProduct();
             if (null === $product) {
                 return false;
             }
-            $products[$product->getId()->toRfc4122()] = $product;
+            $ids[$product->getId()->toRfc4122()] = $product->getId();
         }
-        ksort($products);
 
-        foreach ($products as $product) {
-            $this->entityManager->refresh($product, LockMode::PESSIMISTIC_WRITE);
-        }
+        // Une seule requête verrouillée ; un produit supprimé entre-temps est absent du résultat.
+        $locked = $this->productRepository->lockByIds(array_values($ids));
 
         foreach ($order->getItems() as $item) {
-            if ($item->getProduct()->getStock() < $item->getQuantity()) {
+            $key = $item->getProduct()->getId()->toRfc4122();
+            if (!isset($locked[$key]) || $locked[$key]->getStock() < $item->getQuantity()) {
                 return false;
             }
         }

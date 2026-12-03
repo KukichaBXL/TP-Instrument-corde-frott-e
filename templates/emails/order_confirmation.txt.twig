@@ -1,0 +1,11 @@
+Merci pour votre commande
+
+Votre paiement pour la commande du {{ order.createdAt|date('d/m/Y') }} a bien été accepté.
+
+{% for item in order.items %}
+- {{ item.productName }} : {{ item.quantity }} x {{ item.unitPriceInCents|price }} = {{ item.lineTotalInCents|price }}
+{% endfor %}
+
+Total : {{ order.totalInCents|price }}
+
+Consulter ma commande : {{ url('app_order_show', {id: order.id}) }}

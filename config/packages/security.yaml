@@ -48,6 +48,7 @@ security:
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/commande, roles: ROLE_USER }
+        - { path: ^/paiement, roles: ROLE_USER }
         - { path: ^/mes-commandes, roles: ROLE_USER }
 
 when@test:

@@ -87,10 +87,13 @@ final class CheckoutControllerTest extends WebTestCase
         $commande = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Order::class)->findOneBy([]);
         self::assertSame(OrderStatus::PendingPayment, $commande->getStatus());
         self::assertSame(59800, $commande->getTotalInCents());
-        self::assertResponseRedirects('/mes-commandes/'.$commande->getId()->toRfc4122());
+        self::assertResponseRedirects('/paiement/'.$commande->getId()->toRfc4122());
 
         $this->client->followRedirect();
-        self::assertResponseIsSuccessful('La commande doit être consultable.');
+        self::assertResponseRedirects('/paiement-factice/'.$commande->getId()->toRfc4122());
+
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful('L\'écran de paiement doit s\'afficher.');
     }
 
     public function testJetonInvalideNeCreeAucuneCommande(): void

@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement simulé{% endblock %}
+
+{% block body %}
+    <h1>Paiement de la commande</h1>
+
+    <div class="flash flash--warning" role="note">
+        Paiement simulé : aucune donnée bancaire n'est demandée, aucun débit n'est effectué.
+    </div>
+
+    <p>Montant à payer : <strong>{{ order.totalInCents|price }}</strong></p>
+
+    {% set token = csrf_token('fake_payment_' ~ order.id) %}
+    <div class="fake-payment">
+        <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'succes'}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <button type="submit" data-turbo-submits-with="Traitement…">Simuler succès</button>
+        </form>
+        <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'echec'}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <button type="submit" data-turbo-submits-with="Traitement…">Simuler échec (fonds insuffisants)</button>
+        </form>
+        <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'abandon'}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <button type="submit" data-turbo-submits-with="Traitement…">Simuler abandon</button>
+        </form>
+    </div>
+
+    <p><a href="{{ path('app_order_show', {id: order.id}) }}">Retour à la commande</a></p>
+{% endblock %}

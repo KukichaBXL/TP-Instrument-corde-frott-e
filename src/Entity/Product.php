@@ -129,6 +129,21 @@ class Product
         return $this;
     }
 
+    /**
+     * Décrémente le stock (garde-fou : la disponibilité est vérifiée sous verrou par le gestionnaire de paiement).
+     */
+    public function decreaseStock(int $quantity): void
+    {
+        if ($quantity < 1) {
+            throw new \InvalidArgumentException('La quantité à retirer du stock doit être positive.');
+        }
+        if ($quantity > $this->stock) {
+            throw new \DomainException('Stock insuffisant pour retirer cette quantité.');
+        }
+
+        $this->stock -= $quantity;
+    }
+
     public function getImageFilename(): ?string
     {
         return $this->imageFilename;

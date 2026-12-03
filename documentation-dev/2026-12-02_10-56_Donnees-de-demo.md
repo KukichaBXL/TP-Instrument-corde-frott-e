@@ -22,6 +22,7 @@
 - `src/Story/AppStory.php` — modifié
 - `src/DataFixtures/AppFixtures.php` — modifié
 - `src/Entity/Order.php` — modifié
+- `PLAN.md` — modifié
 - `fixtures/generer-images.php` — créé
 - `fixtures/images/violon.jpg` — créé
 - `fixtures/images/alto.jpg` — créé

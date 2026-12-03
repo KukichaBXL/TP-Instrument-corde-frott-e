@@ -74,17 +74,17 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `testeur` (Sonnet) — propriétaire des factories / stories Foundry
 
-- [ ] Factories Foundry pour chaque entité, avec des données réalistes pour la famille d'instruments choisie.
-- [ ] Story de démo + `doctrine:fixtures:load -n`.
-- [ ] Quelques images de démo dans `public/uploads/products/`.
+- [x] Factories Foundry pour chaque entité, avec des données réalistes pour la famille d'instruments choisie.
+- [x] Story de démo + `doctrine:fixtures:load -n`.
+- [x] Quelques images de démo dans `public/uploads/products/`.
 
 ## Étape 6 — Catalogue (front public)
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Layout Twig de base (AssetMapper, zéro Node.js).
-- [ ] Liste des produits, page détail (URL avec UUID), miniatures LiipImagine.
-- [ ] Contrôleurs maigres : la logique va dans des services / repositories.
+- [x] Layout Twig de base (AssetMapper, zéro Node.js).
+- [x] Liste des produits, page détail (URL avec UUID), miniatures LiipImagine.
+- [x] Contrôleurs maigres : la logique va dans des services / repositories.
 
 ## Étape 7 — Authentification
 

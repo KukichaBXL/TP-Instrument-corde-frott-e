@@ -1,0 +1,8 @@
+{# Paramètres : product, filter (filtre Liip), class (optionnel) #}
+{% set path = product.imageFilename ? vich_uploader_asset(product, 'imageFile') : null %}
+<img
+    src="{{ path ? (path|imagine_filter(filter)) : asset('images/no-image.svg') }}"
+    alt="{{ product.name }}"
+    class="{{ class|default('') }}"
+    loading="lazy"
+>

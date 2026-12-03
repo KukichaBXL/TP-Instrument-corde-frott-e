@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-2026-12-02 10:56, branche `feature/06-donnees-demo` : étape 5 terminée (factories Foundry, `AppStory` chargée par `AppFixtures`, images de démo sources dans `fixtures/images/` ; comptes `admin@exemple.test` / `client@exemple.test`, mot de passe `demo1234` ; table `order` citée dans le mapping ; `verificateur` OK). Prochaine étape : étape 6 (catalogue).
+2026-12-02 11:34, branche `feature/07-catalogue` : étape 6 terminée et cochée dans `PLAN.md` (catalogue public : layout, liste `/` et `/catalogue` filtrable par catégorie et paginée, fiche `/produit/{uuid}`, filtre Twig `|price`, miniatures Liip `product_thumb` / `product_detail` ; `verificateur` OK). Comptes de démo : `admin@exemple.test` / `client@exemple.test`, mot de passe `demo1234`. Prochaine étape : étape 7 (authentification).
 
 ## À faire
 
@@ -37,4 +37,5 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Données de démo : `OrderFactory::withStatut()` appelle `Order::setStatus()` faute de workflow `order_process` ; à remplacer par `WorkflowInterface::apply()` à l'étape 9.
 - Données de démo : 6 images seulement (une par catégorie), partagées entre produits ; `AppStory` référence les produits par index de `ProductFactory::catalogue()`.
 - Tests unitaires du modèle proposés par `architecte` (total, snapshot, `ROLE_USER`, `updatedAt`, statut initial, `SET NULL`) : à confier à `testeur`.
+- Catalogue (étape 6) : `/` et `/catalogue` servent le même contenu sans redirection ; `?page` invalide → 404 ; titre pluriel `category.label ~ 's'` naïf et chaînes non traduisibles (à reprendre avec la traduction) ; cache Liip possiblement périmé après remplacement d'une image Vich (à gérer côté admin, étape 11) ; aucun test fonctionnel du catalogue (à confier à `testeur`).
 

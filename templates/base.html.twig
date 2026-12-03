@@ -18,6 +18,16 @@
                 <nav aria-label="Navigation principale">
                     <a href="{{ path('app_home') }}">Accueil</a>
                     <a href="{{ path('app_catalogue') }}">Catalogue</a>
+                    {% if is_granted('IS_AUTHENTICATED') %}
+                        <span class="nav-user">{{ app.user.userIdentifier }}</span>
+                        <form class="logout-form" method="post" action="{{ path('app_logout') }}">
+                            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                            <button type="submit" class="link-button">Déconnexion</button>
+                        </form>
+                    {% else %}
+                        <a href="{{ path('app_login') }}">Connexion</a>
+                        <a href="{{ path('app_register') }}">Inscription</a>
+                    {% endif %}
                 </nav>
             </div>
         </header>

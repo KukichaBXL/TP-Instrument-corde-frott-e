@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-2026-12-02 11:34, branche `feature/07-catalogue` : étape 6 terminée et cochée dans `PLAN.md` (catalogue public : layout, liste `/` et `/catalogue` filtrable par catégorie et paginée, fiche `/produit/{uuid}`, filtre Twig `|price`, miniatures Liip `product_thumb` / `product_detail` ; `verificateur` OK). Comptes de démo : `admin@exemple.test` / `client@exemple.test`, mot de passe `demo1234`. Prochaine étape : étape 7 (authentification).
+2026-12-03 09:52, branche `feature/08-Authentification` : étape 7 terminée et cochée dans `PLAN.md` (connexion `/connexion`, déconnexion `/deconnexion` en POST, inscription `/inscription` via `UserRegistration`, `access_control` `^/admin` → ROLE_ADMIN, `login_throttling` 5 tentatives / 15 min ; audit `auditeur-securite` : 0 critique / 0 haute, M1 corrigée ; `verificateur` OK). Comptes de démo : `admin@exemple.test` / `client@exemple.test`, mot de passe `demo1234`. Prochaine étape : étape 8 (panier Live Components).
 
 ## À faire
 
@@ -38,4 +38,4 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Données de démo : 6 images seulement (une par catégorie), partagées entre produits ; `AppStory` référence les produits par index de `ProductFactory::catalogue()`.
 - Tests unitaires du modèle proposés par `architecte` (total, snapshot, `ROLE_USER`, `updatedAt`, statut initial, `SET NULL`) : à confier à `testeur`.
 - Catalogue (étape 6) : `/` et `/catalogue` servent le même contenu sans redirection ; `?page` invalide → 404 ; titre pluriel `category.label ~ 's'` naïf et chaînes non traduisibles (à reprendre avec la traduction) ; cache Liip possiblement périmé après remplacement d'une image Vich (à gérer côté admin, étape 11) ; aucun test fonctionnel du catalogue (à confier à `testeur`).
-
+- Authentification (audit étape 7, points bas à traiter plus tard) : énumération des comptes par temps de réponse (hachage factice si utilisateur inconnu) et par le message d'unicité à l'inscription (compromis accepté ?) ; mot de passe de 8 espaces accepté (`PasswordStrength` / `NotCompromisedPassword`) ; inscription sans limitation de débit ni vérification d'email (avant préproduction) ; double inscription simultanée → 500 (intercepter `UniqueConstraintViolationException`) ; email non normalisé en minuscules ; préproduction en HTTPS obligatoire ; `#[IsGranted('ROLE_ADMIN')]` sur le `DashboardController` (étape 11) et revérifier la redirection de `/admin` vers `/connexion` ; message de blocage détecté via la clé anglaise de Symfony ; compteur de tentatives remis à zéro par `cache:clear` ; aucun test fonctionnel de l'authentification (à confier à `testeur`).

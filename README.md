@@ -20,6 +20,11 @@ docker compose down              # arrêter et supprimer les conteneurs (la base
 
 docker compose exec php bash     # ouvrir un shell dans le conteneur php
 
+# base de test (une fois ; droits accordés par docker/mariadb/init-test-db.sh)
+docker compose exec database sh /docker-entrypoint-initdb.d/init-test-db.sh   # volume existant uniquement
+docker compose exec php php bin/console doctrine:database:create --env=test --if-not-exists
+docker compose exec php php bin/console doctrine:migrations:migrate --env=test -n
+
 ```
 
 ## Projet instruments de musique

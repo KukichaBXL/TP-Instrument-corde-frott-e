@@ -75,3 +75,17 @@ img { max-width: 100%; height: auto; display: block; }
 .auth-form ul { margin: .25rem 0 0; padding-left: 1.2rem; color: #b3261e; font-size: .9rem; }
 .button { padding: .6rem 1.2rem; border: 0; border-radius: 4px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
 .button:hover { opacity: .9; }
+
+/* Panier */
+.cart-counter a { margin-left: 1rem; text-decoration: none; }
+.cart-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.cart-table th, .cart-table td { padding: .6rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.cart-table__product { display: flex; align-items: center; gap: .75rem; }
+.cart-table__image { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; }
+.cart-table__qty { white-space: nowrap; }
+.cart-table__qty span { display: inline-block; min-width: 2rem; text-align: center; }
+.button--small { padding: .2rem .6rem; }
+.button:disabled { opacity: .5; cursor: not-allowed; }
+.qty-input { width: 5rem; padding: .4rem; margin-right: .5rem; border: 1px solid var(--border); border-radius: 4px; font: inherit; }
+.cart-feedback { margin: .5rem 0 0; color: var(--muted); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

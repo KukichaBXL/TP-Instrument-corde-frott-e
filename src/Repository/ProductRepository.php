@@ -7,8 +7,10 @@ namespace App\Repository;
 use App\Entity\Product;
 use App\Enum\InstrumentCategory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<Product>
@@ -38,5 +40,33 @@ class ProductRepository extends ServiceEntityRepository
         }
 
         return new Paginator($qb, false);
+    }
+
+    /**
+     * Charge des produits en une seule requête, indexés par UUID au format RFC 4122.
+     *
+     * @param list<Uuid> $ids
+     *
+     * @return array<string, Product>
+     */
+    public function findIndexedByIds(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        /** @var list<Product> $found */
+        $found = $this->createQueryBuilder('p')
+            ->where('p.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Uuid $id): string => $id->toBinary(), $ids), ArrayParameterType::BINARY)
+            ->getQuery()
+            ->getResult();
+
+        $indexed = [];
+        foreach ($found as $product) {
+            $indexed[$product->getId()->toRfc4122()] = $product;
+        }
+
+        return $indexed;
     }
 }

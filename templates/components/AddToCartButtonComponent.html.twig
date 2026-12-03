@@ -1,0 +1,12 @@
+<div{{ attributes }}>
+    {% if product.stock > 0 %}
+        <label for="qty-{{ product.id }}">Quantité</label>
+        <input id="qty-{{ product.id }}" type="number" min="1" max="{{ this.maxQuantity }}" data-model="quantity" value="{{ quantity }}" class="qty-input">
+    {% endif %}
+    <button type="button" class="button" data-action="live#action" data-live-action-param="add" {{ product.stock == 0 ? 'disabled' }}>
+        {{ product.stock > 0 ? 'Ajouter au panier' : 'Indisponible' }}
+    </button>
+    {% if feedback %}
+        <p class="cart-feedback" role="status">{{ feedback }}</p>
+    {% endif %}
+</div>

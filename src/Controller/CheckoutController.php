@@ -49,9 +49,8 @@ final class CheckoutController extends AbstractController
             return $this->redirectToRoute('app_cart');
         }
 
-        $this->addFlash('success', 'Votre commande a bien été enregistrée.');
+        $this->addFlash('success', 'Commande enregistrée : procédez au paiement.');
 
-        // Étape 10 : viser app_payment_start à la place de la page de la commande.
-        return $this->redirectToRoute('app_order_show', ['id' => $order->getId()]);
+        return $this->redirectToRoute('app_payment_start', ['id' => $order->getId()]);
     }
 }

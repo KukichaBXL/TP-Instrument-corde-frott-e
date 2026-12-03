@@ -40,5 +40,9 @@
         </tfoot>
     </table>
 
+    {% if order.pendingPayment %}
+        <p><a class="button" href="{{ path('app_payment_start', {id: order.id}) }}">Payer</a></p>
+    {% endif %}
+
     <p><a href="{{ path('app_order_index') }}">Retour à mes commandes</a></p>
 {% endblock %}

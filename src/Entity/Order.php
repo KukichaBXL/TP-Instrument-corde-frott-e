@@ -66,6 +66,11 @@ class Order
         return $this->status;
     }
 
+    public function isPendingPayment(): bool
+    {
+        return OrderStatus::PendingPayment === $this->status;
+    }
+
     /**
      * @internal Réservée au marking store du workflow `order_process` : ne jamais l'appeler
      *           directement, passer par `WorkflowInterface::apply()`.

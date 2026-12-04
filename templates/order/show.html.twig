@@ -20,7 +20,7 @@
                 <tr>
                     <td class="cart-table__product">
                         {% if item.productImage %}
-                            <img class="cart-table__image" src="{{ ('uploads/products/' ~ item.productImage)|imagine_filter('product_thumb') }}" alt="{{ item.productName }}" loading="lazy">
+                            <img class="cart-table__image" src="{{ item.productImage|imagine_filter('product_thumb') }}" alt="{{ item.productName }}" loading="lazy">
                         {% else %}
                             <img class="cart-table__image" src="{{ asset('images/no-image.svg') }}" alt="{{ item.productName }}" loading="lazy">
                         {% endif %}

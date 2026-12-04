@@ -1,0 +1,33 @@
+# Analyse statique : niveau 6 sur le code applicatif et les tests.
+parameters:
+    level: 6
+    # Version cible du projet (composer.json autorise >=8.2, le conteneur exécute 8.5)
+    phpVersion: 80500
+    # Les assertions de tests portent sur des types issus de PHPDoc : ne pas les juger toujours vraies
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - src
+        - tests
+    symfony:
+        # Conteneur de dev compilé (généré par `cache:warmup`)
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
+    ignoreErrors:
+        # Propriété nullable avant hydratation, colonne non nulle : usage habituel des entités Doctrine
+        # avec contrainte #[Assert\NotNull] côté formulaire (EasyAdmin).
+        -
+            message: '#Property App\\Entity\\Product::\$category type mapping mismatch#'
+            path: src/Entity/Product.php
+        # Faux positif : constructeur du factory Foundry (classe parente annotée @readonly en interne).
+        -
+            message: '#@readonly property cannot have a default value#'
+            path: src/Factory/UserFactory.php
+        # `getUpdatedAt()` est déduit à `null` juste après `new Order()` ; la transition le renseigne bien.
+        -
+            message: '#assertInstanceOf\(\) with arguments .DateTimeImmutable., null#'
+            path: tests/Workflow/OrderProcessTest.php
+        # `bootEnv` existe toujours avec le Dotenv installé ; garde conservée du squelette Symfony.
+        -
+            message: '#method_exists\(\) with .Symfony\\\\Component\\\\Dotenv\\\\Dotenv. and .bootEnv.#'
+            path: tests/bootstrap.php

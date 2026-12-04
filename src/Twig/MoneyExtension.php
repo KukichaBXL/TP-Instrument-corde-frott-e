@@ -18,6 +18,6 @@ final class MoneyExtension
         $abs = abs($cents);
         $euros = number_format(intdiv($abs, 100), 0, '', "\u{202F}");
 
-        return sprintf("%s%s,%02d\u{00A0}€", $sign, $euros, $abs % 100);
+        return \sprintf("%s%s,%02d\u{00A0}€", $sign, $euros, $abs % 100);
     }
 }

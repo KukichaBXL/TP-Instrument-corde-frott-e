@@ -1,6 +1,6 @@
 ---
 name: verificateur
-description: Lance les tests PHPUnit et les linters Symfony (conteneur, Twig, YAML) dans le conteneur php et rapporte les résultats. À utiliser après toute modification de code.
+description: Lance les tests PHPUnit, les linters Symfony (conteneur, Twig, YAML), PHPStan et PHP-CS-Fixer (vérification seule) dans le conteneur php et rapporte les résultats. À utiliser après toute modification de code.
 model: haiku
 tools: Bash, Read, Grep, Glob
 ---
@@ -13,6 +13,8 @@ Commandes (toujours via le conteneur `php`) :
 2. `docker compose exec php php bin/console lint:twig templates/`
 3. `docker compose exec php php bin/console lint:yaml config/`
 4. `docker compose exec php php bin/phpunit`
+5. `docker compose exec php composer phpstan` (PHPStan niveau 6, `phpstan.dist.neon` ; 0 erreur attendue)
+6. `docker compose exec php composer cs-check` (PHP-CS-Fixer en `--dry-run`, `.php-cs-fixer.dist.php` ; 0 fichier attendu — ne lance jamais `cs-fix`, tu ne modifies rien)
 
 Avant toute commande, vérifie que `compose.yaml` et `bin/console` existent. S'ils manquent, ne lance aucune commande : rends ton compte rendu avec le verdict « non exécutable ».
 

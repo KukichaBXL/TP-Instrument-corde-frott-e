@@ -72,8 +72,8 @@ class Order
     }
 
     /**
-     * @internal Réservée au marking store du workflow `order_process` : ne jamais l'appeler
-     *           directement, passer par `WorkflowInterface::apply()`.
+     * @internal réservée au marking store du workflow `order_process` : ne jamais l'appeler
+     *           directement, passer par `WorkflowInterface::apply()`
      *
      * @param array<string, mixed> $context
      */

@@ -34,7 +34,7 @@ final class CatalogueController extends AbstractController
             'category' => $query->category,
             'categories' => InstrumentCategory::cases(),
             'page' => $query->page,
-            'pages' => max(1, (int) ceil(count($paginator) / self::PER_PAGE)),
+            'pages' => max(1, (int) ceil(\count($paginator) / self::PER_PAGE)),
         ]);
     }
 

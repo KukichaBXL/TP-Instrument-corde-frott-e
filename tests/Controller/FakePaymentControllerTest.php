@@ -14,6 +14,7 @@ use App\Tests\Support\PaiementTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Mime\Email;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -111,6 +112,7 @@ final class FakePaymentControllerTest extends WebTestCase
         self::assertResponseRedirects('/mes-commandes/'.$id);
         self::assertEmailCount(1);
         $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
         self::assertEmailHeaderSame($email, 'to', $client->getEmail());
         self::assertEmailAddressContains($email, 'from', 'boutique@exemple.test');
         self::assertSame('Boutique cordes frottées', $email->getFrom()[0]->getName(), "Nom d'expéditeur issu de app.mailer_from.");

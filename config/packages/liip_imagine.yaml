@@ -1,11 +1,11 @@
 liip_imagine:
     driver: "gd"
 
-    # Les fichiers sont lus depuis public/ (chemins du type uploads/products/violon.jpg)
+    # Les fichiers sont lus uniquement depuis public/uploads/products (chemins = nom de fichier seul)
     loaders:
         default:
             filesystem:
-                data_root: '%kernel.project_dir%/public'
+                data_root: '%kernel.project_dir%/public/uploads/products'
 
     filter_sets:
         product_thumb:

@@ -12,8 +12,11 @@ use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
 use App\Tests\Support\AdminTestTrait;
 use App\Tests\Support\PaiementTestTrait;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Field\FileFormField;
+use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Filesystem\Filesystem;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -80,6 +83,14 @@ final class AdminProduitTest extends WebTestCase
         return $gestionnaire->find(Product::class, $id);
     }
 
+    /** Renseigne le champ fichier de l'image (typage explicite du champ pour l'analyse statique). */
+    private static function joindreImage(Form $formulaire, string $chemin): void
+    {
+        $champ = $formulaire['Product[imageFile][file]'];
+        self::assertInstanceOf(FileFormField::class, $champ);
+        $champ->upload($chemin);
+    }
+
     public function testCreationAvecImageStockeLePrixEnCentimesEntiers(): void
     {
         $this->client->loginUser(UserFactory::new()->admin()->create());
@@ -92,7 +103,7 @@ final class AdminProduitTest extends WebTestCase
         $formulaire['Product[category]'] = (string) array_search(InstrumentCategory::Violin, InstrumentCategory::cases(), true);
         $formulaire['Product[priceInCents]'] = '199.99';
         $formulaire['Product[stock]'] = '7';
-        $formulaire['Product[imageFile][file]']->upload($this->imageAUploader('nouveau.jpg'));
+        self::joindreImage($formulaire, $this->imageAUploader('nouveau.jpg'));
         $this->client->submit($formulaire);
 
         self::assertResponseRedirects();
@@ -111,7 +122,7 @@ final class AdminProduitTest extends WebTestCase
         // Premier upload via le formulaire : produit avec une image propre au test.
         $crawler = $this->client->request('GET', '/admin/product/'.$produit->getId()->toRfc4122().'/edit');
         $formulaire = $crawler->filter('form[name="Product"]')->form();
-        $formulaire['Product[imageFile][file]']->upload($this->imageAUploader('premiere.jpg'));
+        self::joindreImage($formulaire, $this->imageAUploader('premiere.jpg'));
         $this->client->submit($formulaire);
         self::assertResponseRedirects();
         $premier = $this->produitEnBase($produit->getId()->toRfc4122())->getImageFilename();
@@ -120,7 +131,9 @@ final class AdminProduitTest extends WebTestCase
 
         // Vieillit `updatedAt` : sans cela, deux envois dans la même seconde ne changent pas la valeur,
         // Doctrine ne détecte aucune modification et Vich n'envoie pas le fichier (artefact de test).
-        $table = self::getContainer()->get('doctrine')->getManager()->getClassMetadata(Product::class)->getTableName();
+        $metadonnees = self::getContainer()->get('doctrine')->getManager()->getClassMetadata(Product::class);
+        \assert($metadonnees instanceof ClassMetadata);
+        $table = $metadonnees->getTableName();
         self::getContainer()->get('doctrine')->getConnection()->executeStatement(
             \sprintf('UPDATE `%s` SET updated_at = :date', $table),
             ['date' => '2000-01-01 00:00:00'],
@@ -129,7 +142,7 @@ final class AdminProduitTest extends WebTestCase
         // Second upload : remplace l'image.
         $crawler = $this->client->request('GET', '/admin/product/'.$produit->getId()->toRfc4122().'/edit');
         $formulaire = $crawler->filter('form[name="Product"]')->form();
-        $formulaire['Product[imageFile][file]']->upload($this->imageAUploader('seconde.jpg'));
+        self::joindreImage($formulaire, $this->imageAUploader('seconde.jpg'));
         $this->client->submit($formulaire);
         self::assertResponseRedirects();
 
@@ -151,7 +164,9 @@ final class AdminProduitTest extends WebTestCase
         self::assertTrue($formulaire->get('Product[stock]')->isDisabled(), 'Le stock doit être désactivé (non soumis) en édition.');
 
         // ...un paiement décrémente le stock entre-temps...
-        $table = self::getContainer()->get('doctrine')->getManager()->getClassMetadata(Product::class)->getTableName();
+        $metadonnees = self::getContainer()->get('doctrine')->getManager()->getClassMetadata(Product::class);
+        \assert($metadonnees instanceof ClassMetadata);
+        $table = $metadonnees->getTableName();
         self::getContainer()->get('doctrine')->getConnection()->executeStatement(
             \sprintf('UPDATE `%s` SET stock = 3', $table),
         );

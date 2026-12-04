@@ -6,6 +6,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Order;
 use App\Enum\OrderStatus;
+use App\Service\AdminOrderTransitioner;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -16,7 +17,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use App\Service\AdminOrderTransitioner;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -25,6 +25,8 @@ use Symfony\Component\Workflow\WorkflowInterface;
 /**
  * Commandes en lecture seule : le statut ne s'édite jamais ici ; les transitions
  * passent par le workflow `order_process` (étape suivante, dev-symfony).
+ *
+ * @extends AbstractCrudController<Order>
  */
 #[IsGranted('ROLE_ADMIN')]
 class OrderCrudController extends AbstractCrudController

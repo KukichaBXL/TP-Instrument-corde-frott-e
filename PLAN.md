@@ -130,10 +130,10 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agents :** `testeur`, `auditeur-securite`, `redacteur-docs`
 
-- [ ] Couverture de tests sur les parties critiques (panier, commande, paiement, stock).
-- [ ] Audit de sécurité complet (uploads, CSRF, contrôle d'accès, secrets).
-- [ ] Rédiger `docs/architecture/overview.md`, `docs/devops/docker-setup.md`, ADR dans `docs/architecture/decisions/`.
-- [ ] Optionnel : ajouter PHPStan et PHP-CS-Fixer (à décider et noter dans `MEMORY.md`).
+- [x] Couverture de tests sur les parties critiques (panier, commande, paiement, stock).
+- [x] Audit de sécurité complet (uploads, CSRF, contrôle d'accès, secrets).
+- [x] Rédiger `docs/architecture/overview.md`, `docs/devops/docker-setup.md`, ADR dans `docs/architecture/decisions/`.
+- [x] Optionnel : ajouter PHPStan et PHP-CS-Fixer (à décider et noter dans `MEMORY.md`).
 
 ## Étape 13 — CI et préproduction
 
@@ -146,7 +146,7 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 - [ ] Traduction (Symfony Translation) dans les langues choisies à l'étape 0.
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
-- [ ] Expédition simulée (transition `shipped`) et remboursements (`refunded`).
+- [ ] Expédition simulée (transition `shipped`) et remboursements (`refunded`) : transitions `ship` / `refund` déjà disponibles dans le back-office (étape 11) ; reste la remise en stock et l'appel passerelle au remboursement.
 - [ ] Production.
 
 ---

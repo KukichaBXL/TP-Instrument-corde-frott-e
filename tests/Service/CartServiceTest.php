@@ -129,7 +129,7 @@ final class CartServiceTest extends TestCase
         foreach ([0, -3] as $quantite) {
             try {
                 $this->service->add($produit, $quantite);
-                self::fail(sprintf('Une InvalidArgumentException était attendue pour la quantité %d.', $quantite));
+                self::fail(\sprintf('Une InvalidArgumentException était attendue pour la quantité %d.', $quantite));
             } catch (\InvalidArgumentException) {
                 $this->addToAssertionCount(1);
             }

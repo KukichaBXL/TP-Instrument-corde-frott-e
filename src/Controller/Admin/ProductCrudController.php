@@ -20,6 +20,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Vich\UploaderBundle\Form\Type\VichImageType;
 
+/** @extends AbstractCrudController<Product> */
 #[IsGranted('ROLE_ADMIN')]
 class ProductCrudController extends AbstractCrudController
 {

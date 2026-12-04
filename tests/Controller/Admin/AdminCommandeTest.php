@@ -87,7 +87,7 @@ final class AdminCommandeTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $vus = [];
         foreach ($crawler->filter('form[action*="/admin/transitions-commande/"]') as $formulaire) {
-            self::assertSame(1, preg_match('#/transitions-commande/[0-9a-f-]{36}/(ship|cancel|refund)\?#', $formulaire->getAttribute('action'), $m), 'Seules ship, cancel et refund sont exposées.');
+            self::assertSame(1, preg_match('#/transitions-commande/[0-9a-f-]{36}/(ship|cancel|refund)\?#', $formulaire instanceof \DOMElement ? $formulaire->getAttribute('action') : '', $m), 'Seules ship, cancel et refund sont exposées.');
             $vus[] = $m[1];
         }
         sort($vus);

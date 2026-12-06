@@ -1,3 +1,5 @@
+{{ brand_name }}
+
 Merci pour votre commande
 
 Votre paiement pour la commande du {{ order.createdAt|date('d/m/Y') }} a bien été accepté.
@@ -9,3 +11,6 @@ Votre paiement pour la commande du {{ order.createdAt|date('d/m/Y') }} a bien é
 Total : {{ order.totalInCents|price }}
 
 Consulter ma commande : {{ url('app_order_show', {id: order.id}) }}
+
+--
+Maison fictive, site de démonstration : aucun paiement réel n'a été effectué.

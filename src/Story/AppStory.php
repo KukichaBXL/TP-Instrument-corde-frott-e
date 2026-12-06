@@ -26,15 +26,10 @@ final class AppStory extends Story
 
         /** @var list<Product> $produits */
         $produits = [];
-        foreach (ProductFactory::catalogue() as [$nom, $categorie, $description, $prix, $stock]) {
-            $produits[] = ProductFactory::createOne([
-                'name' => $nom,
-                'category' => $categorie,
-                'description' => $description,
-                'priceInCents' => $prix,
-                'stock' => $stock,
-                'imageFilename' => ProductFactory::new()->installerImage($categorie),
-            ]);
+        foreach (ProductFactory::catalogue() as $fiche) {
+            $fiche['imageFilename'] = ProductFactory::new()->installerImage($fiche['image'], $fiche['category']);
+            unset($fiche['image']);
+            $produits[] = ProductFactory::createOne($fiche);
         }
 
         // Quelques commandes (lignes avec des produits distincts) dont le statut varie.

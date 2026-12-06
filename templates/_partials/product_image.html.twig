@@ -1,8 +1,10 @@
-{# Paramètres : product, filter (filtre Liip), class (optionnel) #}
+{# Paramètres : product, filter (filtre Liip), class (optionnel), width / height (optionnels, ratio 4:5 par défaut) #}
 {% set path = product.imageFilename ?: null %}
 <img
     src="{{ path ? (path|imagine_filter(filter)) : asset('images/no-image.svg') }}"
     alt="{{ product.name }}"
     class="{{ class|default('') }}"
+    width="{{ width|default(480) }}"
+    height="{{ height|default(600) }}"
     loading="lazy"
 >

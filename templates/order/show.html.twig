@@ -3,8 +3,11 @@
 {% block title %}Commande du {{ order.createdAt|date('d/m/Y') }}{% endblock %}
 
 {% block body %}
-    <h1>Commande du {{ order.createdAt|date('d/m/Y à H:i') }}</h1>
-    <p>Statut : <strong>{{ order.status.label }}</strong></p>
+    <header class="page-header">
+        <p class="eyebrow">Votre commande</p>
+        <h1>Commande du {{ order.createdAt|date('d/m/Y à H:i') }}</h1>
+        <p class="page-header__lead">Statut : <strong>{{ order.status.label }}</strong></p>
+    </header>
 
     <table class="cart-table">
         <thead>
@@ -41,7 +44,7 @@
     </table>
 
     {% if order.pendingPayment %}
-        <p><a class="button" href="{{ path('app_payment_start', {id: order.id}) }}">Payer</a></p>
+        <p class="form-actions"><a class="button" href="{{ path('app_payment_start', {id: order.id}) }}">Payer</a></p>
     {% endif %}
 
     <p><a href="{{ path('app_order_index') }}">Retour à mes commandes</a></p>

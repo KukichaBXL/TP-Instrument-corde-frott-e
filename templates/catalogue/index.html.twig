@@ -1,9 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Catalogue{% endblock %}
+{% block title %}{{ category ? category.label ~ 's' : 'Catalogue' }}{% endblock %}
 
 {% block body %}
-    <h1>{{ category ? category.label ~ 's' : 'Notre catalogue' }}</h1>
+    <header class="page-header">
+        <p class="eyebrow">La collection</p>
+        <h1>{{ category ? category.label ~ 's' : 'Notre catalogue' }}</h1>
+        <p class="page-header__lead">Chaque pièce est choisie, expertisée et réglée par l'atelier avant de rejoindre la collection.</p>
+    </header>
 
     <nav class="filters" aria-label="Filtrer par catégorie">
         <a href="{{ path('app_catalogue') }}" class="{{ category is null ? 'is-active' }}">Tous</a>
@@ -15,16 +19,7 @@
     {% if products|length > 0 %}
         <div class="grid">
             {% for product in products %}
-                <article class="card">
-                    <a href="{{ path('app_product_show', {id: product.id}) }}">
-                        {{ include('_partials/product_image.html.twig', {product: product, filter: 'product_thumb', class: 'card__image'}) }}
-                    </a>
-                    <div class="card__body">
-                        <p class="card__category">{{ product.category.label }}</p>
-                        <h2 class="card__title"><a href="{{ path('app_product_show', {id: product.id}) }}">{{ product.name }}</a></h2>
-                        <p class="card__price">{{ product.priceInCents|price }}</p>
-                    </div>
-                </article>
+                {{ include('_partials/product_card.html.twig', {product: product}) }}
             {% endfor %}
         </div>
 
@@ -40,6 +35,6 @@
             </nav>
         {% endif %}
     {% else %}
-        <p>Aucun produit dans cette catégorie pour le moment.</p>
+        <p class="empty">Aucun produit dans cette catégorie pour le moment.</p>
     {% endif %}
 {% endblock %}

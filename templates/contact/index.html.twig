@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact{% endblock %}
+
+{% block body %}
+    <section class="contact-page">
+        <header class="contact-page__header">
+            <h1>Nous contacter</h1>
+            <p class="contact-page__lead">Une question sur une pièce, une expertise, un réglage ? Écrivez-nous : la maison vous répond avec soin.</p>
+        </header>
+
+        <div class="contact-page__columns">
+            <div class="contact-form">
+                {% if limited %}
+                    <p class="flash flash--error" role="alert">Vous avez envoyé trop de messages en peu de temps. Veuillez patienter quelques minutes avant de réessayer.</p>
+                {% endif %}
+
+                {{ form_start(form, {attr: {class: 'contact-form__form', novalidate: 'novalidate'}}) }}
+                    {{ form_row(form.name) }}
+                    {{ form_row(form.email) }}
+                    {{ form_row(form.subject) }}
+                    {{ form_row(form.message) }}
+                    {{ form_row(form.website) }}
+
+                    <button type="submit" class="button">Envoyer le message</button>
+                {{ form_end(form) }}
+            </div>
+
+            <aside class="contact-aside">
+                <h2>La maison</h2>
+                <address class="contact-aside__address">
+                    {{ brand_name }}<br>
+                    {{ maison.address_street }}<br>
+                    {{ maison.address_city }}<br>
+                    {{ maison.address_country }}
+                </address>
+                <dl class="contact-aside__details">
+                    <dt>Téléphone</dt>
+                    <dd>{{ maison.phone }}</dd>
+                    <dt>E-mail</dt>
+                    <dd><a href="mailto:{{ maison.email }}">{{ maison.email }}</a></dd>
+                    <dt>Horaires</dt>
+                    <dd>{{ maison.hours }}</dd>
+                </dl>
+                <p class="contact-aside__note">Maison fictive : ces coordonnées sont celles d'un site de démonstration.</p>
+            </aside>
+        </div>
+    </section>
+{% endblock %}

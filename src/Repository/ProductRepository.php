@@ -45,6 +45,26 @@ class ProductRepository extends ServiceEntityRepository
     }
 
     /**
+     * Sélection d'exception : produits mis en avant et en stock, du plus récent au plus ancien.
+     *
+     * @return list<Product>
+     */
+    public function findFeatured(int $limit = 4): array
+    {
+        /** @var list<Product> $products */
+        $products = $this->createQueryBuilder('p')
+            ->where('p.featured = true')
+            ->andWhere('p.stock > 0')
+            ->orderBy('p.createdAt', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return $products;
+    }
+
+    /**
      * Charge des produits en une seule requête, indexés par UUID au format RFC 4122.
      *
      * @param list<Uuid> $ids

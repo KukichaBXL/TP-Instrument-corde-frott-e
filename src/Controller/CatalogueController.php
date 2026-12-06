@@ -23,7 +23,6 @@ final class CatalogueController extends AbstractController
     {
     }
 
-    #[Route('/', name: 'app_home', methods: ['GET'])]
     #[Route('/catalogue', name: 'app_catalogue', methods: ['GET'])]
     public function index(#[MapQueryString] ProductListQuery $query = new ProductListQuery()): Response
     {

@@ -3,7 +3,10 @@
 {% block title %}Commande{% endblock %}
 
 {% block body %}
-    <h1>Récapitulatif de votre commande</h1>
+    <header class="page-header">
+        <p class="eyebrow">Étape finale</p>
+        <h1>Récapitulatif de votre commande</h1>
+    </header>
 
     <table class="cart-table">
         <thead>
@@ -35,7 +38,9 @@
         </tfoot>
     </table>
 
-    <form method="post" action="{{ path('app_checkout_place') }}">
+    <p class="note">Le paiement se fait à l'étape suivante, sur une passerelle simulée : aucune donnée bancaire n'est demandée.</p>
+
+    <form class="form-actions" method="post" action="{{ path('app_checkout_place') }}">
         <input type="hidden" name="_token" value="{{ csrf_token('checkout') }}">
         <button type="submit" class="button">Confirmer la commande</button>
         <a href="{{ path('app_cart') }}">Modifier le panier</a>

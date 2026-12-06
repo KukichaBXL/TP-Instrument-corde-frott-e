@@ -39,20 +39,28 @@ final class CatalogueControllerTest extends WebTestCase
         }
     }
 
-    public function testLAccueilEtLeCatalogueServentLeMemeContenu(): void
+    public function testLeCatalogueListeTousLesProduits(): void
     {
         $this->creerProduits(3, InstrumentCategory::Violin, 'Violon');
 
-        $this->client->request('GET', '/');
-        self::assertResponseIsSuccessful();
-        $accueil = $this->client->getCrawler()->filter('.card__title')->each(static fn ($n): string => trim($n->text()));
-
         $this->client->request('GET', '/catalogue');
-        self::assertResponseIsSuccessful();
-        $catalogue = $this->client->getCrawler()->filter('.card__title')->each(static fn ($n): string => trim($n->text()));
 
-        self::assertCount(3, $accueil, 'Les 3 produits doivent être listés.');
-        self::assertSame($accueil, $catalogue, '« / » et « /catalogue » doivent afficher la même liste.');
+        self::assertResponseIsSuccessful();
+        $noms = $this->client->getCrawler()->filter('.card__title')->each(static fn ($n): string => trim($n->text()));
+        self::assertEqualsCanonicalizing(['Violon 01', 'Violon 02', 'Violon 03'], $noms, 'Les 3 produits doivent être listés une fois chacun.');
+    }
+
+    public function testLAccueilNAffichePasLeCatalogueMaisLieVersLui(): void
+    {
+        $this->creerProduits(3, InstrumentCategory::Violin, 'Violon');
+        ProductFactory::createOne(['name' => 'Pièce de la sélection', 'featured' => true, 'stock' => 1, 'imageFilename' => 'violon.jpg']);
+
+        $crawler = $this->client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        $noms = $crawler->filter('.card__title')->each(static fn ($n): string => trim($n->text()));
+        self::assertSame(['Pièce de la sélection'], $noms, 'L\'accueil ne doit afficher que la sélection d\'exception.');
+        self::assertGreaterThan(0, $crawler->filter('a[href="/catalogue"]')->count(), 'L\'accueil doit lier vers /catalogue.');
     }
 
     public function testUnCatalogueVideAfficheUnMessage(): void
@@ -173,5 +181,56 @@ final class CatalogueControllerTest extends WebTestCase
         $this->client->request('GET', '/produit/12');
 
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testLaFicheAfficheLaFicheTechniqueEtLeCertificat(): void
+    {
+        $produit = ProductFactory::createOne([
+            'name' => 'Violon documenté',
+            'maker' => 'Atelier Fictif',
+            'yearMade' => 1926,
+            'origin' => 'Crémone, Italie',
+            'size' => '4/4',
+            'woods' => 'Épicéa et érable',
+            'hasCertificate' => true,
+            'includedServices' => "Essai de 14 jours\n\n  Assurance du transport  \n",
+            'stock' => 1,
+            'imageFilename' => 'violon.jpg',
+        ]);
+
+        $crawler = $this->client->request('GET', '/produit/'.$produit->getId()->toRfc4122());
+
+        self::assertResponseIsSuccessful();
+        $fiche = $crawler->filter('.product-specs')->text();
+        foreach (['Atelier Fictif', '1926', 'Crémone, Italie', '4/4', 'Épicéa et érable', 'Certificat'] as $attendu) {
+            self::assertStringContainsString($attendu, $fiche, 'La fiche technique doit contenir « '.$attendu.' ».');
+        }
+        self::assertSelectorExists('.badge-certificate');
+        $services = $crawler->filter('.product-services li')->each(static fn ($n): string => trim($n->text()));
+        self::assertSame(['Essai de 14 jours', 'Assurance du transport'], $services, 'Un service par ligne non vide.');
+    }
+
+    public function testLaFicheSansDonneesTechniquesNAffichePasLaFicheNiLeCertificat(): void
+    {
+        $produit = ProductFactory::createOne(['stock' => 1, 'imageFilename' => 'violon.jpg']);
+
+        $this->client->request('GET', '/produit/'.$produit->getId()->toRfc4122());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.product-specs');
+        self::assertSelectorNotExists('.badge-certificate');
+        self::assertSelectorNotExists('.product-services');
+    }
+
+    public function testLaCarteAfficheLeLuthierSeulementSiRenseigne(): void
+    {
+        ProductFactory::createOne(['name' => 'Avec luthier', 'maker' => 'Atelier Fictif', 'imageFilename' => 'violon.jpg']);
+        ProductFactory::createOne(['name' => 'Sans luthier', 'maker' => null, 'imageFilename' => 'violon.jpg']);
+
+        $crawler = $this->client->request('GET', '/catalogue');
+
+        self::assertResponseIsSuccessful();
+        $makers = $crawler->filter('.card__maker')->each(static fn ($n): string => trim($n->text()));
+        self::assertSame(['Atelier Fictif'], $makers);
     }
 }

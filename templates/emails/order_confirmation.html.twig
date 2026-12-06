@@ -1,21 +1,28 @@
-<h1>Merci pour votre commande</h1>
+<div style="background:#f6f3ed;padding:24px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:17px;color:#1a1917;">
+<div style="max-width:600px;margin:0 auto;background:#fbfaf7;border-top:1px solid #1a1917;padding:32px 28px;">
+<p style="margin:0 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;letter-spacing:4px;text-transform:uppercase;color:#1a1917;">{{ brand_name }}</p>
+<p style="margin:0 0 24px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#5c574f;border-bottom:1px solid #d8d2c7;padding-bottom:12px;">Lutherie d'art · Bruxelles</p>
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;color:#1a1917;font-size:30px;margin:0 0 16px;">Merci pour votre commande</h1>
 <p>Votre paiement pour la commande du {{ order.createdAt|date('d/m/Y') }} a bien été accepté.</p>
-<table>
+<table style="width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px;">
     <thead>
-        <tr><th align="left">Produit</th><th>Prix unitaire</th><th>Quantité</th><th>Total</th></tr>
+        <tr><th align="left" style="border-bottom:1px solid #1a1917;padding:6px;">Produit</th><th style="border-bottom:1px solid #1a1917;padding:6px;">Prix unitaire</th><th style="border-bottom:1px solid #1a1917;padding:6px;">Quantité</th><th style="border-bottom:1px solid #1a1917;padding:6px;">Total</th></tr>
     </thead>
     <tbody>
         {% for item in order.items %}
             <tr>
-                <td>{{ item.productName }}</td>
-                <td>{{ item.unitPriceInCents|price }}</td>
-                <td>{{ item.quantity }}</td>
-                <td>{{ item.lineTotalInCents|price }}</td>
+                <td style="padding:6px;border-bottom:1px solid #d8d2c7;">{{ item.productName }}</td>
+                <td style="padding:6px;border-bottom:1px solid #d8d2c7;">{{ item.unitPriceInCents|price }}</td>
+                <td style="padding:6px;border-bottom:1px solid #d8d2c7;">{{ item.quantity }}</td>
+                <td style="padding:6px;border-bottom:1px solid #d8d2c7;">{{ item.lineTotalInCents|price }}</td>
             </tr>
         {% endfor %}
     </tbody>
     <tfoot>
-        <tr><th colspan="3" align="left">Total</th><td><strong>{{ order.totalInCents|price }}</strong></td></tr>
+        <tr><th colspan="3" align="left" style="padding:6px;">Total</th><td style="padding:6px;"><strong>{{ order.totalInCents|price }}</strong></td></tr>
     </tfoot>
 </table>
-<p><a href="{{ url('app_order_show', {id: order.id}) }}">Consulter ma commande</a></p>
+<p style="margin-top:28px;"><a href="{{ url('app_order_show', {id: order.id}) }}" style="display:inline-block;background:#1a1917;color:#f6f3ed;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;">Consulter ma commande</a></p>
+<p style="margin:32px 0 0;padding-top:12px;border-top:1px solid #d8d2c7;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#5c574f;">Maison fictive, site de démonstration : aucun paiement réel n'a été effectué.</p>
+</div>
+</div>

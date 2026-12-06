@@ -3,31 +3,40 @@
 {% block title %}Connexion{% endblock %}
 
 {% block body %}
-    <h1>Connexion</h1>
-
-    {% if error %}
-        {# Blocage anti force brute : message distinct, sans révéler si le compte existe #}
-        {% if error.messageKey starts with "Too many failed login attempts" %}
-            <div class="flash flash--error" role="alert">Trop de tentatives, réessayez plus tard.</div>
-        {% else %}
-            <div class="flash flash--error" role="alert">Identifiants invalides.</div>
-        {% endif %}
-    {% endif %}
-
-    <form class="auth-form" method="post" action="{{ path('app_login') }}">
-        <div class="form-row">
-            <label for="username">Adresse e-mail</label>
-            <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+    <div class="auth">
+        <div class="auth__media">
+            <img class="auth__image" src="{{ asset('images/atelier-luthier.jpg') }}" alt="" width="1600" height="1067" loading="lazy">
+            <p class="auth__caption">« Un instrument se choisit comme on choisit un compagnon de route. »</p>
         </div>
-        <div class="form-row">
-            <label for="password">Mot de passe</label>
-            <input type="password" id="password" name="_password" autocomplete="current-password" required>
+        <div class="auth__panel">
+            <p class="eyebrow">Votre espace</p>
+            <h1>Connexion</h1>
+
+            {% if error %}
+                {# Blocage anti force brute : message distinct, sans révéler si le compte existe #}
+                {% if error.messageKey starts with "Too many failed login attempts" %}
+                    <div class="flash flash--error" role="alert">Trop de tentatives, réessayez plus tard.</div>
+                {% else %}
+                    <div class="flash flash--error" role="alert">Identifiants invalides.</div>
+                {% endif %}
+            {% endif %}
+
+            <form class="auth-form" method="post" action="{{ path('app_login') }}">
+                <div class="form-row">
+                    <label for="username">Adresse e-mail</label>
+                    <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+                </div>
+                <div class="form-row">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="_password" autocomplete="current-password" required>
+                </div>
+
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit" class="button">Se connecter</button>
+            </form>
+
+            <p class="auth__alt">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
         </div>
-
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-
-        <button type="submit" class="button">Se connecter</button>
-    </form>
-
-    <p>Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+    </div>
 {% endblock %}

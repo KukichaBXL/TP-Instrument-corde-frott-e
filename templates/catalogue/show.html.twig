@@ -3,14 +3,28 @@
 {% block title %}{{ product.name }}{% endblock %}
 
 {% block body %}
-    <p><a href="{{ path('app_catalogue', {category: product.category.value}) }}">&larr; {{ product.category.label }}s</a></p>
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{{ path('app_catalogue') }}">Catalogue</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ path('app_catalogue', {category: product.category.value}) }}">{{ product.category.label }}s</a>
+    </nav>
 
     <article class="product">
-        {{ include('_partials/product_image.html.twig', {product: product, filter: 'product_detail', class: 'product__image'}) }}
+        <div class="product__gallery">
+            <div class="product__frame">
+                {{ include('_partials/product_image.html.twig', {product: product, filter: 'product_detail', class: 'product__image', width: 960, height: 1200}) }}
+            </div>
+            {% if product.hasCertificate %}
+                <p class="badge-certificate">Certificat d'authenticité fourni</p>
+            {% endif %}
+        </div>
 
         <div class="product__info">
             <p class="card__category">{{ product.category.label }}</p>
             <h1>{{ product.name }}</h1>
+            {% if product.maker %}
+                <p class="product__maker">{{ product.maker }}</p>
+            {% endif %}
             <p class="product__price">{{ product.priceInCents|price }}</p>
 
             {% if product.stock > 0 %}
@@ -26,6 +40,55 @@
             {% if product.description %}
                 <div class="product__description">{{ product.description|nl2br }}</div>
             {% endif %}
+
+            {% if product.hasTechnicalSheet %}
+                <section class="product-section" aria-labelledby="fiche-technique">
+                    <h2 id="fiche-technique" class="product-section__title">Fiche technique</h2>
+                    <dl class="product-specs">
+                        {% if product.maker %}
+                            <div class="product-specs__row"><dt>Luthier / atelier</dt><dd>{{ product.maker }}</dd></div>
+                        {% endif %}
+                        {% if product.size %}
+                            <div class="product-specs__row"><dt>Taille / format</dt><dd>{{ product.size }}</dd></div>
+                        {% endif %}
+                        {% if product.yearMade %}
+                            <div class="product-specs__row"><dt>Année</dt><dd>{{ product.yearMade }}</dd></div>
+                        {% endif %}
+                        {% if product.origin %}
+                            <div class="product-specs__row"><dt>Origine</dt><dd>{{ product.origin }}</dd></div>
+                        {% endif %}
+                        {% if product.woods %}
+                            <div class="product-specs__row"><dt>Bois et matériaux</dt><dd>{{ product.woods }}</dd></div>
+                        {% endif %}
+                        {% if product.hasCertificate %}
+                            <div class="product-specs__row"><dt>Certificat d'authenticité</dt><dd>Fourni</dd></div>
+                        {% endif %}
+                    </dl>
+                </section>
+            {% endif %}
+
+            {% if product.provenance %}
+                <section class="product-section" aria-labelledby="provenance">
+                    <h2 id="provenance" class="product-section__title">Provenance</h2>
+                    <p class="product-provenance">{{ product.provenance|nl2br }}</p>
+                </section>
+            {% endif %}
+
+            {% set services = product.includedServicesList %}
+            {% if services|length > 0 %}
+                <section class="product-section" aria-labelledby="services-inclus">
+                    <h2 id="services-inclus" class="product-section__title">Services inclus</h2>
+                    <ul class="product-services">
+                        {% for service in services %}
+                            <li>{{ service }}</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
         </div>
     </article>
+
+    <section class="band" aria-label="Nos engagements">
+        {{ include('_partials/reassurance.html.twig', {compact: true}) }}
+    </section>
 {% endblock %}

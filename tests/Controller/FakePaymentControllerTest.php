@@ -115,7 +115,8 @@ final class FakePaymentControllerTest extends WebTestCase
         self::assertInstanceOf(Email::class, $email);
         self::assertEmailHeaderSame($email, 'to', $client->getEmail());
         self::assertEmailAddressContains($email, 'from', 'boutique@exemple.test');
-        self::assertSame('Boutique cordes frottées', $email->getFrom()[0]->getName(), "Nom d'expéditeur issu de app.mailer_from.");
+        self::assertSame(self::getContainer()->getParameter('app.brand_name'), $email->getFrom()[0]->getName(), "Nom d'expéditeur issu de app.mailer_from.");
+        self::assertSame("L'Âme & l'Archet", $email->getFrom()[0]->getName(), 'Le nom de la maison doit être celui de la marque.');
         self::assertEmailTextBodyContains($email, 'Violon A');
         self::assertEmailTextBodyContains($email, '598,00');
         self::assertSame(OrderStatus::Paid, $this->statutEnBase($commande->getId()));

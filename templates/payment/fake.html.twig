@@ -3,13 +3,16 @@
 {% block title %}Paiement simulé{% endblock %}
 
 {% block body %}
-    <h1>Paiement de la commande</h1>
+    <header class="page-header">
+        <p class="eyebrow">Paiement simulé</p>
+        <h1>Paiement de la commande</h1>
+    </header>
 
     <div class="flash flash--warning" role="note">
         Paiement simulé : aucune donnée bancaire n'est demandée, aucun débit n'est effectué.
     </div>
 
-    <p>Montant à payer : <strong>{{ order.totalInCents|price }}</strong></p>
+    <p class="amount">Montant à payer : <strong>{{ order.totalInCents|price }}</strong></p>
 
     {% set token = csrf_token('fake_payment_' ~ order.id) %}
     <div class="fake-payment">

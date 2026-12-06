@@ -1,0 +1,30 @@
+/*
+ * Back-office EasyAdmin : typographie seulement (ADR 0006 §9).
+ * Aucune couleur en dur : elles viennent de Theme (modes clair et sombre).
+ */
+.sidebar-header .logo,
+.main-header .content-header-title .title,
+.content-header-title h1,
+h1.title,
+.page-title,
+h1,
+h2 {
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+}
+
+.sidebar-header .logo {
+    font-size: 1.35rem;
+    line-height: 1.2;
+}
+
+.sidebar-header .logo small {
+    display: block;
+    font-family: system-ui, sans-serif;
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}

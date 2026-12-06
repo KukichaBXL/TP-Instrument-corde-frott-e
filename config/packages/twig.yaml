@@ -1,5 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        brand_name: '%app.brand_name%'
+        maison: '%app.maison%'
 
 when@test:
     twig:

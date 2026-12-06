@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}La Maison{% endblock %}
+{% block meta_description %}Histoire, atelier et valeurs de {{ brand_name }}, maison de lutherie d'art à Bruxelles (maison fictive, site de démonstration).{% endblock %}
+
+{% block layout %}
+    <header class="page-banner">
+        <div class="container page-banner__content">
+            <p class="eyebrow">La Maison</p>
+            <h1 class="page-banner__title">L'art de faire chanter le bois</h1>
+        </div>
+        <img class="page-banner__image" src="{{ asset('images/atelier-luthier.jpg') }}" alt="" width="1600" height="1067" fetchpriority="high">
+    </header>
+
+    <div class="container page prose-page">
+        <section class="prose" aria-labelledby="histoire">
+            <h2 id="histoire" class="prose__title">Une histoire d'atelier</h2>
+            <p class="prose__lead">{{ brand_name }} est née d'un établi, de quelques gouges et d'une conviction : un bon instrument est d'abord une rencontre entre un musicien et une pièce de bois qui a mûri.</p>
+            <p>Fondée à Bruxelles, la maison réunit des luthiers, un archetier et une équipe de musiciens. Ensemble, ils sélectionnent, restaurent et règlent des violons, altos, violoncelles, contrebasses et archets, neufs ou anciens, pour les élèves avancés comme pour les professionnels.</p>
+            <p>Nous ne cherchons pas à vendre beaucoup, mais à bien placer chaque instrument. C'est pourquoi la collection reste volontairement restreinte.</p>
+        </section>
+
+        <section class="split split--reverse" aria-labelledby="bois">
+            <div class="split__media">
+                <img class="split__image" src="{{ asset('images/maison.jpg') }}" alt="Planches d'érable flammé empilées, séchant avant d'être travaillées" width="1600" height="1200" loading="lazy">
+            </div>
+            <div class="split__text">
+                <h2 id="bois" class="prose__title">Le bois d'abord</h2>
+                <p>L'épicéa des tables vient de forêts d'altitude, à croissance lente ; l'érable ondé des fonds et des éclisses sèche plusieurs années avant de franchir la porte de l'atelier. Le vernis, à l'huile, se pose en fines couches et se patine avec le temps.</p>
+                <p>Pour les archets, la baguette est taillée dans un pernambouc choisi pour sa densité et son élasticité, la hausse en ébène, les garnitures en argent.</p>
+            </div>
+        </section>
+
+        <section class="values" aria-labelledby="valeurs">
+            <h2 id="valeurs" class="prose__title">Nos engagements</h2>
+            <ul class="values__list">
+                <li class="values__item">
+                    <h3 class="values__title">Transparence</h3>
+                    <p>Origine, année, restaurations et provenance sont consignées sur la fiche de chaque pièce, sans zone d'ombre.</p>
+                </li>
+                <li class="values__item">
+                    <h3 class="values__title">Accompagnement</h3>
+                    <p>Essai chez vous, réglage personnalisé, premier entretien offert : la vente n'est que le début de la relation.</p>
+                </li>
+                <li class="values__item">
+                    <h3 class="values__title">Transmission</h3>
+                    <p>Nous formons des apprentis luthiers et confions chaque année des instruments à de jeunes musiciens en conservatoire.</p>
+                </li>
+            </ul>
+        </section>
+
+        <section class="cta-box" aria-labelledby="cta-maison">
+            <h2 id="cta-maison" class="prose__title">Rencontrons-nous</h2>
+            <p>L'atelier est situé au {{ maison.address_street }}, {{ maison.address_city }}. {{ maison.hours }}</p>
+            <p><a class="button" href="{{ path('app_contact') }}">Nous écrire</a></p>
+        </section>
+
+        <p class="fiction-note">Maison fictive : les luthiers, ateliers et adresses cités sont inventés, à des fins de démonstration.</p>
+    </div>
+{% endblock %}

@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr">
+{# Liste blanche : seule une valeur connue du cookie `theme` atteint le HTML #}
+{% set theme = app.request.cookies.get('theme') %}
+<html lang="fr"{% if theme in ['light', 'dark'] %} data-theme="{{ theme }}"{% endif %}>
     <head>
         <meta charset="UTF-8">
+        <meta name="color-scheme" content="light dark">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Lutherie en ligne{% endblock %} | Cordes frottées</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.1em%22 font-size=%2290%22>🎻</text></svg>">
+        <meta name="description" content="{% block meta_description %}{{ brand_name }} : violons, altos, violoncelles, contrebasses, archets et accessoires d'exception, expertisés et réglés par l'atelier. Maison fictive, site de démonstration.{% endblock %}">
+        <title>{% block title %}Lutherie d'art{% endblock %} | {{ brand_name }}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/cormorant-garamond/cormorant-garamond-latin-500-normal.woff2') }}">
         {% block stylesheets %}{% endblock %}
 
         {% block javascripts %}
@@ -12,42 +17,100 @@
         {% endblock %}
     </head>
     <body>
+        <a class="skip-link" href="#contenu">Aller au contenu</a>
+
         <header class="site-header">
+            <div class="site-header__top">
+                <div class="container site-header__top-inner">
+                    <p class="site-header__tagline">Lutherie d'art · Bruxelles</p>
+                    <nav class="account-nav" aria-label="Compte et panier">
+                        {% if is_granted('IS_AUTHENTICATED') %}
+                            <a href="{{ path('app_order_index') }}">Mes commandes</a>
+                            <span class="nav-user">{{ app.user.userIdentifier }}</span>
+                            <form class="logout-form" method="post" action="{{ path('app_logout') }}">
+                                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                                <button type="submit" class="link-button">Déconnexion</button>
+                            </form>
+                        {% else %}
+                            <a href="{{ path('app_login') }}">Connexion</a>
+                            <a href="{{ path('app_register') }}">Inscription</a>
+                        {% endif %}
+                        <button type="button" class="theme-toggle" data-controller="theme" data-action="theme#toggle" hidden>Mode sombre</button>
+                        <twig:CartCounterComponent />
+                    </nav>
+                </div>
+            </div>
             <div class="container site-header__inner">
-                <a class="site-logo" href="{{ path('app_home') }}">Cordes frottées</a>
-                <nav aria-label="Navigation principale">
-                    <a href="{{ path('app_home') }}">Accueil</a>
+                <a class="site-logo" href="{{ path('app_home') }}">
+                    <span class="site-logo__name">{{ brand_name }}</span>
+                </a>
+                <nav class="main-nav" aria-label="Navigation principale">
                     <a href="{{ path('app_catalogue') }}">Catalogue</a>
-                    <twig:CartCounterComponent />
-                    {% if is_granted('IS_AUTHENTICATED') %}
-                        <a href="{{ path('app_order_index') }}">Mes commandes</a>
-                        <span class="nav-user">{{ app.user.userIdentifier }}</span>
-                        <form class="logout-form" method="post" action="{{ path('app_logout') }}">
-                            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
-                            <button type="submit" class="link-button">Déconnexion</button>
-                        </form>
-                    {% else %}
-                        <a href="{{ path('app_login') }}">Connexion</a>
-                        <a href="{{ path('app_register') }}">Inscription</a>
-                    {% endif %}
+                    <a href="{{ path('app_page_house') }}">La Maison</a>
+                    <a href="{{ path('app_page_services') }}">Services</a>
+                    <a href="{{ path('app_contact') }}">Contact</a>
                 </nav>
             </div>
         </header>
 
-        <main class="container">
-            {% for type, messages in app.flashes %}
-                {% for message in messages %}
-                    <div class="flash flash--{{ type }}" role="status">{{ message }}</div>
-                {% endfor %}
-            {% endfor %}
+        <main id="contenu" class="site-main">
+            {# app.flashes vide la session à la lecture : une seule lecture, stockée avant le test #}
+            {% set flashes = app.flashes %}
+            {% if flashes|length > 0 %}
+                <div class="container flashes">
+                    {% for type, messages in flashes %}
+                        {% for message in messages %}
+                            <div class="flash flash--{{ type }}" role="status">{{ message }}</div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
 
-            {% block body %}{% endblock %}
+            {% block layout %}
+                <div class="container page">
+                    {% block body %}{% endblock %}
+                </div>
+            {% endblock %}
         </main>
 
         <footer class="site-footer">
-            <div class="container">
-                <p>Violons, altos, violoncelles, contrebasses, archets et accessoires pour passionnés de musique.</p>
-                <p>Boutique de démonstration : aucun paiement réel.</p>
+            <div class="container site-footer__columns">
+                <section class="site-footer__col site-footer__col--brand" aria-labelledby="footer-maison">
+                    <h2 id="footer-maison" class="site-footer__title">{{ brand_name }}</h2>
+                    <p>Maison de lutherie d'art : instruments à cordes frottées expertisés, réglés et accompagnés par notre atelier.</p>
+                    <address>
+                        {{ maison.address_street }}<br>
+                        {{ maison.address_city }}, {{ maison.address_country }}
+                    </address>
+                </section>
+                <nav class="site-footer__col" aria-labelledby="footer-collection">
+                    <h2 id="footer-collection" class="site-footer__title">Collection</h2>
+                    <ul>
+                        {% for c in enum_cases('App\\Enum\\InstrumentCategory') %}
+                            <li><a href="{{ path('app_catalogue', {category: c.value}) }}">{{ c.label }}s</a></li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+                <nav class="site-footer__col" aria-labelledby="footer-maison-nav">
+                    <h2 id="footer-maison-nav" class="site-footer__title">La Maison</h2>
+                    <ul>
+                        <li><a href="{{ path('app_page_house') }}">Notre histoire</a></li>
+                        <li><a href="{{ path('app_page_services') }}">Services</a></li>
+                        <li><a href="{{ path('app_contact') }}">Contact</a></li>
+                        <li><a href="{{ path('app_page_credits') }}">Crédits photographiques</a></li>
+                    </ul>
+                </nav>
+                <section class="site-footer__col" aria-labelledby="footer-contact">
+                    <h2 id="footer-contact" class="site-footer__title">Contact</h2>
+                    <ul>
+                        <li>{{ maison.phone }}</li>
+                        <li><a href="mailto:{{ maison.email }}">{{ maison.email }}</a></li>
+                        <li>{{ maison.hours }}</li>
+                    </ul>
+                </section>
+            </div>
+            <div class="container site-footer__legal">
+                <p>Maison fictive, site de démonstration : aucun paiement réel, aucun instrument n'est vendu.</p>
             </div>
         </footer>
     </body>

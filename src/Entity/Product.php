@@ -52,6 +52,41 @@ class Product
     #[Assert\Image(maxSize: '5M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'])]
     private ?File $imageFile = null;
 
+    #[ORM\Column(length: 150, nullable: true)]
+    #[Assert\Length(max: 150)]
+    private ?string $maker = null;
+
+    #[ORM\Column(name: 'instrument_size', length: 30, nullable: true)]
+    #[Assert\Length(max: 30)]
+    private ?string $size = null;
+
+    #[ORM\Column(type: Types::SMALLINT, nullable: true, options: ['unsigned' => true])]
+    #[Assert\Range(min: 1550, max: 2100)]
+    private ?int $yearMade = null;
+
+    #[ORM\Column(length: 150, nullable: true)]
+    #[Assert\Length(max: 150)]
+    private ?string $origin = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
+    private ?string $woods = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 2000)]
+    private ?string $provenance = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $hasCertificate = false;
+
+    /** Un service par ligne. */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 2000)]
+    private ?string $includedServices = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $featured = false;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
@@ -142,6 +177,142 @@ class Product
         }
 
         $this->stock -= $quantity;
+    }
+
+    public function getMaker(): ?string
+    {
+        return $this->maker;
+    }
+
+    public function setMaker(?string $maker): static
+    {
+        $this->maker = $maker;
+
+        return $this;
+    }
+
+    public function getSize(): ?string
+    {
+        return $this->size;
+    }
+
+    public function setSize(?string $size): static
+    {
+        $this->size = $size;
+
+        return $this;
+    }
+
+    public function getYearMade(): ?int
+    {
+        return $this->yearMade;
+    }
+
+    public function setYearMade(?int $yearMade): static
+    {
+        $this->yearMade = $yearMade;
+
+        return $this;
+    }
+
+    public function getOrigin(): ?string
+    {
+        return $this->origin;
+    }
+
+    public function setOrigin(?string $origin): static
+    {
+        $this->origin = $origin;
+
+        return $this;
+    }
+
+    public function getWoods(): ?string
+    {
+        return $this->woods;
+    }
+
+    public function setWoods(?string $woods): static
+    {
+        $this->woods = $woods;
+
+        return $this;
+    }
+
+    public function getProvenance(): ?string
+    {
+        return $this->provenance;
+    }
+
+    public function setProvenance(?string $provenance): static
+    {
+        $this->provenance = $provenance;
+
+        return $this;
+    }
+
+    public function hasCertificate(): bool
+    {
+        return $this->hasCertificate;
+    }
+
+    public function setHasCertificate(bool $hasCertificate): static
+    {
+        $this->hasCertificate = $hasCertificate;
+
+        return $this;
+    }
+
+    public function getIncludedServices(): ?string
+    {
+        return $this->includedServices;
+    }
+
+    public function setIncludedServices(?string $includedServices): static
+    {
+        $this->includedServices = $includedServices;
+
+        return $this;
+    }
+
+    /**
+     * Services inclus, un par ligne : lignes nettoyées, lignes vides retirées.
+     *
+     * @return list<string>
+     */
+    public function getIncludedServicesList(): array
+    {
+        if (null === $this->includedServices) {
+            return [];
+        }
+
+        $lines = array_map('trim', preg_split('/\R/u', $this->includedServices) ?: []);
+
+        return array_values(array_filter($lines, static fn (string $line): bool => '' !== $line));
+    }
+
+    /** Vrai si au moins un champ de la fiche technique est renseigné (ou le certificat fourni). */
+    public function hasTechnicalSheet(): bool
+    {
+        foreach ([$this->maker, $this->size, $this->yearMade, $this->origin, $this->woods, $this->provenance] as $value) {
+            if (null !== $value && '' !== $value) {
+                return true;
+            }
+        }
+
+        return $this->hasCertificate;
+    }
+
+    public function isFeatured(): bool
+    {
+        return $this->featured;
+    }
+
+    public function setFeatured(bool $featured): static
+    {
+        $this->featured = $featured;
+
+        return $this;
     }
 
     public function getImageFilename(): ?string

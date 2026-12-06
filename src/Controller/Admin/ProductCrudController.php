@@ -8,9 +8,11 @@ use App\Entity\Product;
 use App\Enum\InstrumentCategory;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
@@ -34,7 +36,7 @@ class ProductCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('produit')
             ->setEntityLabelInPlural('produits')
-            ->setSearchFields(['name']);
+            ->setSearchFields(['name', 'maker']);
     }
 
     public function configureFields(string $pageName): iterable
@@ -44,6 +46,9 @@ class ProductCrudController extends AbstractCrudController
 
         yield TextField::new('name', 'Nom')
             ->setRequired(true);
+
+        yield TextField::new('maker', 'Luthier / atelier')
+            ->onlyOnIndex();
 
         yield TextareaField::new('description', 'Description')
             ->hideOnIndex();
@@ -68,6 +73,10 @@ class ProductCrudController extends AbstractCrudController
         yield IntegerField::new('stock', 'Stock')
             ->setFormTypeOption('disabled', Crud::PAGE_EDIT === $pageName);
 
+        yield BooleanField::new('featured', 'Sélection d\'exception')
+            ->renderAsSwitch(false)
+            ->onlyOnIndex();
+
         // Upload seul (formulaires). Pas de case « supprimer » : Vich ne supprime aucun fichier.
         yield Field::new('imageFile', 'Image')
             ->setFormType(VichImageType::class)
@@ -81,6 +90,43 @@ class ProductCrudController extends AbstractCrudController
         yield ImageField::new('imageFilename', 'Image')
             ->setBasePath('uploads/products')
             ->hideOnForm();
+
+        yield FormField::addFieldset('Fiche technique');
+
+        yield TextField::new('maker', 'Luthier / atelier')
+            ->hideOnIndex()
+            ->setRequired(false);
+
+        yield TextField::new('size', 'Taille / format')
+            ->hideOnIndex()
+            ->setHelp('Par exemple « 4/4 » ou « 40,5 cm ».');
+
+        yield IntegerField::new('yearMade', 'Année')
+            ->hideOnIndex()
+            ->setNumberFormat('%d');
+
+        yield TextField::new('origin', 'Origine (ville, pays)')
+            ->hideOnIndex();
+
+        yield TextField::new('woods', 'Bois et matériaux')
+            ->hideOnIndex();
+
+        yield TextareaField::new('provenance', 'Provenance / historique')
+            ->hideOnIndex();
+
+        yield BooleanField::new('hasCertificate', 'Certificat d\'authenticité')
+            ->renderAsSwitch(false)
+            ->hideOnIndex();
+
+        yield TextareaField::new('includedServices', 'Services inclus')
+            ->hideOnIndex()
+            ->setHelp('Un service par ligne.');
+
+        yield FormField::addFieldset('Mise en avant');
+
+        yield BooleanField::new('featured', 'Sélection d\'exception')
+            ->renderAsSwitch(false)
+            ->hideOnIndex();
 
         yield DateTimeField::new('createdAt', 'Créé le')
             ->onlyOnDetail();

@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Crédits photographiques{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <p class="eyebrow">Mentions</p>
+        <h1>Crédits photographiques</h1>
+        <p class="page-header__lead">Les photographies de ce site proviennent de Wikimedia Commons et sont reproduites sous leur licence d'origine. Elles ont été redimensionnées et recompressées ; les modifications éventuelles sont indiquées ci-dessous.</p>
+    </header>
+
+    <div class="credits-wrap">
+        <table class="credits">
+            <caption class="visually-hidden">Liste des photographies, auteurs et licences</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Image</th>
+                    <th scope="col">Auteur</th>
+                    <th scope="col">Licence</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">Modifications</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for credit in credits %}
+                    <tr>
+                        <th scope="row">{{ credit.subject }}</th>
+                        <td>{{ credit.author }}</td>
+                        <td><a href="{{ credit.licenceUrl }}" rel="noopener noreferrer">{{ credit.licence }}</a></td>
+                        <td><a href="{{ credit.sourceUrl }}" rel="noopener noreferrer">Wikimedia Commons</a></td>
+                        <td>{{ credit.modified }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

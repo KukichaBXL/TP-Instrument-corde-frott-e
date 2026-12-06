@@ -1,0 +1,14 @@
+{# Carte produit (catalogue, sélection d'exception). Paramètre : product #}
+<article class="card">
+    <a class="card__media" href="{{ path('app_product_show', {id: product.id}) }}" tabindex="-1" aria-hidden="true">
+        {{ include('_partials/product_image.html.twig', {product: product, filter: 'product_thumb', class: 'card__image'}) }}
+    </a>
+    <div class="card__body">
+        <p class="card__category">{{ product.category.label }}</p>
+        <h2 class="card__title"><a href="{{ path('app_product_show', {id: product.id}) }}">{{ product.name }}</a></h2>
+        {% if product.maker %}
+            <p class="card__maker">{{ product.maker }}</p>
+        {% endif %}
+        <p class="card__price">{{ product.priceInCents|price }}</p>
+    </div>
+</article>

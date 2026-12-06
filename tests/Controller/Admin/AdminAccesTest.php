@@ -83,6 +83,17 @@ final class AdminAccesTest extends WebTestCase
         self::assertResponseIsSuccessful('L\'index des commandes doit s\'afficher.');
     }
 
+    public function testLeTitreDuTableauDeBordPorteLeNomDeLaMaison(): void
+    {
+        $this->client->loginUser(UserFactory::new()->admin()->create());
+
+        $this->client->request('GET', '/admin/order');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.sidebar-header, header, body', 'L\'Âme & l\'Archet');
+        self::assertSelectorTextNotContains('body', 'Cordes frottées', 'L\'ancien nom ne doit plus apparaître.');
+    }
+
     public function testAdminVoitLesPagesDeProduit(): void
     {
         $admin = UserFactory::new()->admin()->create();

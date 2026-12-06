@@ -43,7 +43,8 @@ final class OrderConfirmationMailerTest extends KernelTestCase
         self::assertInstanceOf(Email::class, $email);
         self::assertEmailHeaderSame($email, 'to', $client->getEmail());
         self::assertEmailAddressContains($email, 'from', 'boutique@exemple.test');
-        self::assertSame('Boutique cordes frottées', $email->getFrom()[0]->getName(), "Nom d'expéditeur issu de app.mailer_from.");
+        self::assertSame(self::getContainer()->getParameter('app.brand_name'), $email->getFrom()[0]->getName(), "Nom d'expéditeur issu de app.mailer_from.");
+        self::assertSame("L'Âme & l'Archet", $email->getFrom()[0]->getName(), 'Le nom de la maison doit être celui de la marque.');
         self::assertEmailHeaderSame($email, 'subject', 'Confirmation de votre commande du '.$commande->getCreatedAt()->format('d/m/Y'));
         foreach (['Violon A', 'Archet B', '299,00', '598,00', '19,99', '617,99'] as $attendu) {
             self::assertEmailTextBodyContains($email, $attendu);

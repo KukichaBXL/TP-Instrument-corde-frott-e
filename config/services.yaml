@@ -7,7 +7,17 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
-    app.mailer_from: 'Boutique cordes frottées <boutique@exemple.test>'
+    app.brand_name: "L'Âme & l'Archet"
+    app.mailer_from: "%app.brand_name% <boutique@exemple.test>"
+    app.contact_to: 'maison@exemple.test'
+    # Coordonnées fictives de la maison (page Contact, pied de page) : source unique, exposée en global Twig `maison`.
+    app.maison:
+        address_street: '12, rue des Luthiers'
+        address_city: '1000 Bruxelles'
+        address_country: 'Belgique'
+        phone: '+32 2 000 00 00'
+        email: 'boutique@exemple.test'
+        hours: 'Atelier ouvert sur rendez-vous, du mardi au samedi.'
 
 services:
     # default configuration for services in *this* file

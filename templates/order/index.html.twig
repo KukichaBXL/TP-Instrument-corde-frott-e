@@ -3,10 +3,13 @@
 {% block title %}Mes commandes{% endblock %}
 
 {% block body %}
-    <h1>Mes commandes</h1>
+    <header class="page-header">
+        <p class="eyebrow">Votre espace</p>
+        <h1>Mes commandes</h1>
+    </header>
 
     {% if orders is empty %}
-        <p>Vous n'avez pas encore passé de commande.</p>
+        <p class="empty">Vous n'avez pas encore passé de commande.</p>
         <p><a href="{{ path('app_catalogue') }}">Parcourir le catalogue</a></p>
     {% else %}
         <table class="cart-table">

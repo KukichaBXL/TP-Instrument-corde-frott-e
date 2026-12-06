@@ -7,12 +7,15 @@ liip_imagine:
             filesystem:
                 data_root: '%kernel.project_dir%/public/uploads/products'
 
+    # Vignettes « vitrine » : cadre portrait 4:5 géré en CSS (passe-partout), l'image est seulement réduite
+    # pour tenir dans 4:5 (mode inset) sans recadrage : instruments verticaux et archets horizontaux restent entiers.
+    # Après modification : php bin/console liip:imagine:cache:remove
     filter_sets:
         product_thumb:
             quality: 80
             filters:
-                thumbnail: { size: [400, 300], mode: outbound }
+                thumbnail: { size: [480, 600], mode: inset }
         product_detail:
             quality: 85
             filters:
-                thumbnail: { size: [900, 675], mode: outbound }
+                thumbnail: { size: [960, 1200], mode: inset }

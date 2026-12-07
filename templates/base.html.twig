@@ -5,6 +5,8 @@
     <head>
         <meta charset="UTF-8">
         <meta name="color-scheme" content="light dark">
+        {# Turbo anime les changements de page avec les View Transitions (fondu court, morphing carte -> fiche) #}
+        <meta name="view-transition" content="same-origin">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="{% block meta_description %}{{ brand_name }} : violons, altos, violoncelles, contrebasses, archets et accessoires d'exception, expertisés et réglés par l'atelier. Maison fictive, site de démonstration.{% endblock %}">
         <title>{% block title %}Lutherie d'art{% endblock %} | {{ brand_name }}</title>
@@ -19,48 +21,70 @@
     <body>
         <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-        <header class="site-header">
-            <div class="site-header__top">
-                <div class="container site-header__top-inner">
-                    <p class="site-header__tagline">Lutherie d'art · Bruxelles</p>
-                    <nav class="account-nav" aria-label="Compte et panier">
-                        {% if is_granted('IS_AUTHENTICATED') %}
-                            <a href="{{ path('app_order_index') }}">Mes commandes</a>
-                            <span class="nav-user">{{ app.user.userIdentifier }}</span>
-                            <form class="logout-form" method="post" action="{{ path('app_logout') }}">
-                                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
-                                <button type="submit" class="link-button">Déconnexion</button>
-                            </form>
-                        {% else %}
-                            <a href="{{ path('app_login') }}">Connexion</a>
-                            <a href="{{ path('app_register') }}">Inscription</a>
+        <div class="site-topbar">
+            <div class="container site-topbar__inner">
+                <p class="site-topbar__tagline">{{ ux_icon('tabler:map-pin', {class: 'icon'}) }} Lutherie d'art · Bruxelles</p>
+                <nav class="account-nav" aria-label="Compte">
+                    {% if is_granted('IS_AUTHENTICATED') %}
+                        {% if is_granted('ROLE_ADMIN') %}
+                            {# Back-office : autre mise en page et autres assets, donc hors Turbo #}
+                            <a href="{{ path('admin') }}" data-turbo="false">{{ ux_icon('tabler:layout-dashboard', {class: 'icon'}) }} Administration</a>
                         {% endif %}
-                        <button type="button" class="theme-toggle" data-controller="theme" data-action="theme#toggle" hidden>Mode sombre</button>
-                        <twig:CartCounterComponent />
-                    </nav>
-                </div>
+                        <a href="{{ path('app_order_index') }}">{{ ux_icon('tabler:receipt', {class: 'icon'}) }} Mes commandes</a>
+                        <span class="nav-user">{{ ux_icon('tabler:user-circle', {class: 'icon'}) }} {{ app.user.userIdentifier }}</span>
+                        <form class="logout-form" method="post" action="{{ path('app_logout') }}">
+                            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                            <button type="submit" class="link-button">{{ ux_icon('tabler:logout', {class: 'icon'}) }} Déconnexion</button>
+                        </form>
+                    {% else %}
+                        <a href="{{ path('app_login') }}">{{ ux_icon('tabler:login', {class: 'icon'}) }} Connexion</a>
+                        <a href="{{ path('app_register') }}">{{ ux_icon('tabler:user-plus', {class: 'icon'}) }} Inscription</a>
+                    {% endif %}
+                </nav>
             </div>
+        </div>
+
+        {# En-tête collant, hauteur constante : seul l'aspect change au défilement (contrôleur « header »), sans décalage de mise en page #}
+        <header class="site-header" data-controller="header">
             <div class="container site-header__inner">
                 <a class="site-logo" href="{{ path('app_home') }}">
                     <span class="site-logo__name">{{ brand_name }}</span>
                 </a>
-                <nav class="main-nav" aria-label="Navigation principale">
+                <nav id="menu-principal" class="main-nav" aria-label="Navigation principale" data-header-target="menu">
                     <a href="{{ path('app_catalogue') }}">Catalogue</a>
                     <a href="{{ path('app_page_house') }}">La Maison</a>
                     <a href="{{ path('app_page_services') }}">Services</a>
                     <a href="{{ path('app_contact') }}">Contact</a>
                 </nav>
+                <div class="site-header__actions">
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a class="icon-button" href="{{ path('admin') }}" data-turbo="false" aria-label="Administration" title="Administration">{{ ux_icon('tabler:layout-dashboard', {class: 'icon'}) }}</a>
+                    {% endif %}
+                    <a class="icon-button" href="{{ is_granted('IS_AUTHENTICATED') ? path('app_order_index') : path('app_login') }}" aria-label="{{ is_granted('IS_AUTHENTICATED') ? 'Mes commandes' : 'Connexion' }}">{{ ux_icon('tabler:user', {class: 'icon'}) }}</a>
+                    <button type="button" class="theme-toggle icon-button" data-controller="theme" data-action="theme#toggle" hidden>
+                        {{ ux_icon('tabler:moon', {class: 'icon theme-toggle__moon'}) }}
+                        {{ ux_icon('tabler:sun', {class: 'icon theme-toggle__sun'}) }}
+                        <span class="visually-hidden" data-theme-target="label">Mode sombre</span>
+                    </button>
+                    <twig:CartCounterComponent />
+                    <button type="button" class="icon-button menu-toggle" data-header-target="toggle" data-action="header#toggleMenu" aria-expanded="false" aria-controls="menu-principal" aria-label="Menu" hidden>
+                        {{ ux_icon('tabler:menu-2', {class: 'icon menu-toggle__open'}) }}
+                        {{ ux_icon('tabler:x', {class: 'icon menu-toggle__close'}) }}
+                    </button>
+                </div>
             </div>
         </header>
 
         <main id="contenu" class="site-main">
-            {# app.flashes vide la session à la lecture : une seule lecture, stockée avant le test #}
+            {# app.flashes vide la session à la lecture : une seule lecture, stockée avant le test.
+               Toasts : le contrôleur « toast » les fait flotter, les ferme seul (succès, info) ou à la demande ;
+               data-turbo-temporary les retire du cache de page de Turbo (pas de réapparition au retour arrière). #}
             {% set flashes = app.flashes %}
             {% if flashes|length > 0 %}
-                <div class="container flashes">
+                <div class="container flashes" data-turbo-temporary>
                     {% for type, messages in flashes %}
                         {% for message in messages %}
-                            <div class="flash flash--{{ type }}" role="status">{{ message }}</div>
+                            {{ include('_partials/flash.html.twig', {type: type, text: message, toast: true}) }}
                         {% endfor %}
                     {% endfor %}
                 </div>
@@ -78,16 +102,16 @@
                 <section class="site-footer__col site-footer__col--brand" aria-labelledby="footer-maison">
                     <h2 id="footer-maison" class="site-footer__title">{{ brand_name }}</h2>
                     <p>Maison de lutherie d'art : instruments à cordes frottées expertisés, réglés et accompagnés par notre atelier.</p>
-                    <address>
-                        {{ maison.address_street }}<br>
-                        {{ maison.address_city }}, {{ maison.address_country }}
+                    <address class="site-footer__address">
+                        {{ ux_icon('tabler:map-pin', {class: 'icon'}) }}
+                        <span>{{ maison.address_street }}<br>{{ maison.address_city }}, {{ maison.address_country }}</span>
                     </address>
                 </section>
                 <nav class="site-footer__col" aria-labelledby="footer-collection">
                     <h2 id="footer-collection" class="site-footer__title">Collection</h2>
                     <ul>
                         {% for c in enum_cases('App\\Enum\\InstrumentCategory') %}
-                            <li><a href="{{ path('app_catalogue', {category: c.value}) }}">{{ c.label }}s</a></li>
+                            <li><a class="site-footer__link" href="{{ path('app_catalogue', {category: c.value}) }}">{{ ux_icon(c.icon, {class: 'icon'}) }} {{ c.label }}s</a></li>
                         {% endfor %}
                     </ul>
                 </nav>
@@ -103,14 +127,14 @@
                 <section class="site-footer__col" aria-labelledby="footer-contact">
                     <h2 id="footer-contact" class="site-footer__title">Contact</h2>
                     <ul>
-                        <li>{{ maison.phone }}</li>
-                        <li><a href="mailto:{{ maison.email }}">{{ maison.email }}</a></li>
-                        <li>{{ maison.hours }}</li>
+                        <li class="site-footer__item">{{ ux_icon('tabler:phone', {class: 'icon'}) }} <span>{{ maison.phone }}</span></li>
+                        <li class="site-footer__item">{{ ux_icon('tabler:mail', {class: 'icon'}) }} <a href="mailto:{{ maison.email }}">{{ maison.email }}</a></li>
+                        <li class="site-footer__item">{{ ux_icon('tabler:clock', {class: 'icon'}) }} <span>{{ maison.hours }}</span></li>
                     </ul>
                 </section>
             </div>
             <div class="container site-footer__legal">
-                <p>Maison fictive, site de démonstration : aucun paiement réel, aucun instrument n'est vendu.</p>
+                <p>{{ ux_icon('tabler:info-circle', {class: 'icon'}) }} Maison fictive, site de démonstration : aucun paiement réel, aucun instrument n'est vendu.</p>
             </div>
         </footer>
     </body>

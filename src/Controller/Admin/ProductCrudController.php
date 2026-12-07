@@ -61,7 +61,12 @@ class ProductCrudController extends AbstractCrudController
         yield ChoiceField::new('category', 'Catégorie')
             ->setChoices($categories)
             ->setRequired(true)
-            ->formatValue(static fn (mixed $value): string => $value instanceof InstrumentCategory ? $value->label() : '');
+            ->onlyOnForms();
+
+        // Index et détail : icône + libellé.
+        yield Field::new('category', 'Catégorie')
+            ->setTemplatePath('admin/field/category.html.twig')
+            ->hideOnForm();
 
         yield MoneyField::new('priceInCents', 'Prix')
             ->setCurrency('EUR')
@@ -71,7 +76,13 @@ class ProductCrudController extends AbstractCrudController
         // Stock saisi à la création seulement : en édition, le champ est désactivé (non soumis),
         // pour qu'un formulaire ouvert avant un paiement n'écrase pas le stock décrémenté (audit étape 11, M2).
         yield IntegerField::new('stock', 'Stock')
-            ->setFormTypeOption('disabled', Crud::PAGE_EDIT === $pageName);
+            ->setFormTypeOption('disabled', Crud::PAGE_EDIT === $pageName)
+            ->onlyOnForms();
+
+        // Index et détail : badge « Rupture » à 0.
+        yield Field::new('stock', 'Stock')
+            ->setTemplatePath('admin/field/stock.html.twig')
+            ->hideOnForm();
 
         yield BooleanField::new('featured', 'Sélection d\'exception')
             ->renderAsSwitch(false)

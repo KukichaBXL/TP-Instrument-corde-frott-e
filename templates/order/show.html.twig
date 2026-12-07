@@ -6,8 +6,10 @@
     <header class="page-header">
         <p class="eyebrow">Votre commande</p>
         <h1>Commande du {{ order.createdAt|date('d/m/Y à H:i') }}</h1>
-        <p class="page-header__lead">Statut : <strong>{{ order.status.label }}</strong></p>
+        <p class="page-header__lead">Statut : {{ include('_partials/status_badge.html.twig', {status: order.status}) }}</p>
     </header>
+
+    {{ include('_partials/order_timeline.html.twig', {status: order.status}) }}
 
     <table class="cart-table">
         <thead>
@@ -31,7 +33,7 @@
                     </td>
                     <td>{{ item.unitPriceInCents|price }}</td>
                     <td>{{ item.quantity }}</td>
-                    <td>{{ item.lineTotalInCents|price }}</td>
+                    <td class="cart-table__total">{{ item.lineTotalInCents|price }}</td>
                 </tr>
             {% endfor %}
         </tbody>
@@ -44,8 +46,8 @@
     </table>
 
     {% if order.pendingPayment %}
-        <p class="form-actions"><a class="button" href="{{ path('app_payment_start', {id: order.id}) }}">Payer</a></p>
+        <p class="form-actions"><a class="button" href="{{ path('app_payment_start', {id: order.id}) }}">{{ ux_icon('tabler:credit-card-pay', {class: 'icon button__icon'}) }}<span>Payer</span></a></p>
     {% endif %}
 
-    <p><a href="{{ path('app_order_index') }}">Retour à mes commandes</a></p>
+    <p><a class="back-link" href="{{ path('app_order_index') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Retour à mes commandes</span></a></p>
 {% endblock %}

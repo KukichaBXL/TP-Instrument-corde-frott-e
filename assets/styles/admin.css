@@ -28,3 +28,140 @@ h2 {
     text-transform: uppercase;
     opacity: 0.7;
 }
+
+/*
+ * Galerie vivante : tableau de bord, badges sobres, pictos et mouvement.
+ * Palette propre à l'admin (EasyAdmin ne charge pas app.css), déclarée une fois en clair et une fois en sombre.
+ * Les statuts ne sont jamais colorés : trait, icône et libellé les distinguent ; le bordeaux est réservé
+ * aux éléments « à traiter » (commande payée à expédier, rupture).
+ */
+:root {
+    --adm-ink: #1a1917;
+    --adm-paper: #f6f3ed;
+    --adm-line: #d8d2c7;
+    --adm-muted: #5c574f;
+    --adm-accent: #5a1a24;
+    --adm-lift: 0 1px 2px rgba(26, 25, 23, .06), 0 10px 24px -12px rgba(26, 25, 23, .25);
+    --adm-ease: cubic-bezier(.22, .7, .2, 1);
+}
+
+.ea-dark-scheme {
+    --adm-ink: #ece8e0;
+    --adm-paper: #141312;
+    --adm-line: #44403a;
+    --adm-muted: #a9a299;
+    --adm-accent: #d4a5a0;
+    --adm-lift: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 28px -12px rgba(0, 0, 0, .7);
+}
+
+/* Pictos */
+.adm-icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
+.adm-icon:not(:last-child) { margin-right: .4em; }
+
+/* Badges et pastilles */
+.adm-badge,
+.adm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .6rem;
+    border: 1px solid var(--adm-ink);
+    background: transparent;
+    color: var(--adm-ink);
+    font-size: .78rem;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.adm-badge .adm-icon, .adm-chip .adm-icon { margin: 0; }
+.adm-chip { border-color: var(--adm-line); color: var(--adm-muted); }
+
+.adm-badge--pending_payment { border-style: dashed; border-color: var(--adm-muted); color: var(--adm-muted); }
+.adm-badge--paid { border-color: var(--adm-ink); }
+.adm-badge--paid .adm-icon { color: var(--adm-accent); }
+.adm-badge--shipped { background: var(--adm-ink); border-color: var(--adm-ink); color: var(--adm-paper); }
+.adm-badge--cart { border-color: var(--adm-line); color: var(--adm-muted); }
+.adm-badge--cancelled { border-color: var(--adm-line); color: var(--adm-muted); opacity: .85; }
+.adm-badge--refunded { border-color: var(--adm-line); color: var(--adm-muted); font-style: italic; opacity: .85; }
+.adm-badge--out { border-color: var(--adm-accent); color: var(--adm-accent); font-weight: 600; }
+.adm-badge--admin { border-color: var(--adm-ink); }
+.adm-badge--client { border-color: var(--adm-line); color: var(--adm-muted); }
+
+.adm-number { font-variant-numeric: tabular-nums; }
+
+/* Actions de transition */
+.adm-action { transition: transform .2s var(--adm-ease), box-shadow .25s var(--adm-ease); }
+.adm-action:hover { transform: translateY(-1px); box-shadow: var(--adm-lift); }
+.adm-action--cancel, .adm-action--refund { border-color: var(--adm-accent); color: var(--adm-accent); }
+
+/* Tableau de bord */
+.adm-dashboard { display: grid; gap: 1.5rem; }
+.adm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+
+.adm-tile {
+    position: relative;
+    display: grid;
+    gap: .35rem;
+    padding: 1.25rem 1.25rem 1.1rem;
+    border: 1px solid var(--adm-line);
+    border-top: 2px solid var(--adm-ink);
+    background: var(--body-bg, transparent);
+    color: var(--adm-ink);
+    text-decoration: none;
+    transition: transform .3s var(--adm-ease), box-shadow .3s var(--adm-ease), border-color .25s;
+}
+a.adm-tile:hover, a.adm-tile:focus-visible { transform: translateY(-3px); box-shadow: var(--adm-lift); color: var(--adm-ink); }
+.adm-tile--attention { border-top-color: var(--adm-accent); }
+.adm-tile__icon { width: 1.6rem; height: 1.6rem; color: var(--adm-muted); transition: transform .35s var(--adm-ease), color .25s; }
+a.adm-tile:hover .adm-tile__icon { transform: translateY(-2px) rotate(-6deg); color: var(--adm-ink); }
+.adm-tile--attention .adm-tile__icon { color: var(--adm-accent); }
+.adm-tile__value {
+    font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    font-size: 2.4rem;
+    font-weight: 400;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.adm-tile__label { color: var(--adm-muted); font-size: .85rem; }
+
+.adm-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+.adm-panel { padding: 1.25rem; border: 1px solid var(--adm-line); background: var(--body-bg, transparent); }
+.adm-panel__title { display: flex; align-items: center; margin: 0 0 1rem; font-size: 1.35rem; }
+.adm-panel__title .adm-icon { margin-right: .5rem; color: var(--adm-muted); }
+
+.adm-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.adm-table th { padding: .4rem .6rem; border-bottom: 1px solid var(--adm-line); color: var(--adm-muted); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+.adm-table td { padding: .6rem; border-bottom: 1px solid var(--adm-line); }
+.adm-table tbody tr { transition: background-color .2s, box-shadow .25s var(--adm-ease); }
+.adm-table tbody tr:hover { background: color-mix(in srgb, var(--adm-ink) 5%, transparent); }
+.adm-table tbody tr:last-child td { border-bottom: 0; }
+
+.adm-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.adm-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .65rem .4rem; border-bottom: 1px solid var(--adm-line); transition: background-color .2s, transform .25s var(--adm-ease); }
+.adm-list li:hover { background: color-mix(in srgb, var(--adm-ink) 5%, transparent); transform: translateX(3px); }
+.adm-list li:last-child { border-bottom: 0; }
+.adm-empty, .adm-note { margin: 0; color: var(--adm-muted); font-size: .85rem; }
+.adm-note { margin-top: .9rem; }
+
+/* Lignes de l'index EasyAdmin et menu : survol doux */
+table.datagrid tbody tr { transition: background-color .2s; }
+.menu-item .menu-icon, .menu-item .icon { transition: transform .3s var(--adm-ease); }
+.menu-item:hover .menu-icon, .menu-item:hover .icon { transform: translateX(2px) scale(1.08); }
+.sidebar .menu-link, .sidebar .menu-item a { transition: background-color .2s, color .2s; }
+
+/* Mouvement : coupé si l'utilisateur demande moins d'animations */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes adm-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes adm-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    .adm-tile, .adm-panel { animation: adm-rise .6s var(--adm-ease) both; }
+    .adm-tile:nth-child(2) { animation-delay: .08s; }
+    .adm-tile:nth-child(3) { animation-delay: .16s; }
+    .adm-tile:nth-child(4) { animation-delay: .24s; }
+    .adm-panel:nth-child(1) { animation-delay: .32s; }
+    .adm-panel:nth-child(2) { animation-delay: .4s; }
+    .adm-tile__value { animation: adm-fade .9s ease-out .25s both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-tile, .adm-panel, .adm-action, .adm-list li, a.adm-tile:hover, a.adm-tile:hover .adm-tile__icon { animation: none; transition: none; transform: none; }
+}

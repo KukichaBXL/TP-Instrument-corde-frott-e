@@ -153,7 +153,7 @@ docker compose exec php php bin/phpunit --filter nomDeLaMethode
 
 Dans un terminal sans TTY (scripts, agents), ajouter `-T` : `docker compose exec -T php ...`.
 
-Comptes de démo (après fixtures) : `admin@exemple.test` (admin) et `client@exemple.test`, mot de passe `demo1234`.
+Comptes de démo (après fixtures) : administrateur `admin@admin.com` / `Webdev2026`, client `client@exemple.test` / `demo1234`.
 
 ## Démarrage sous WSL
 

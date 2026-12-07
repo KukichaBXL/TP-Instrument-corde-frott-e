@@ -1,0 +1,12 @@
+{# Champ de formulaire Symfony avec icône. Paramètres : field (FormView), icon (nom Tabler). Les erreurs gardent leur texte, l'icône les accompagne. #}
+<div class="form-row{{ field.vars.errors|length > 0 ? ' has-error' }}">
+    {{ form_label(field) }}
+    <div class="field{{ field.vars.errors|length > 0 ? ' field--error' }}">
+        {{ ux_icon(icon, {class: 'icon field__icon'}) }}
+        {{ form_widget(field) }}
+    </div>
+    {{ form_help(field) }}
+    {% for error in field.vars.errors %}
+        <p class="field-error">{{ ux_icon('tabler:alert-circle', {class: 'icon'}) }}<span>{{ error.message }}</span></p>
+    {% endfor %}
+</div>

@@ -1,0 +1,6 @@
+{# Champ « rôle » : badge Administrateur / Client. field.value : liste de rôles #}
+{% if 'ROLE_ADMIN' in field.value %}
+    <span class="adm-badge adm-badge--admin">{{ ux_icon('tabler:shield-check', {class: 'adm-icon'}) }}<span>Administrateur</span></span>
+{% else %}
+    <span class="adm-badge adm-badge--client">{{ ux_icon('tabler:user', {class: 'adm-icon'}) }}<span>Client</span></span>
+{% endif %}

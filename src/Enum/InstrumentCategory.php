@@ -27,4 +27,20 @@ enum InstrumentCategory: string
             self::Accessory => 'Accessoire',
         };
     }
+
+    /**
+     * Icône Tabler (importée dans assets/icons/tabler/) ; le jeu n'a pas d'instrument à cordes,
+     * on évoque donc la famille par la musique, la résonance et l'outil.
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Violin => 'tabler:music',
+            self::Viola => 'tabler:notes',
+            self::Cello => 'tabler:waveform',
+            self::DoubleBass => 'tabler:wave-sine',
+            self::Bow => 'tabler:wand',
+            self::Accessory => 'tabler:tools',
+        };
+    }
 }

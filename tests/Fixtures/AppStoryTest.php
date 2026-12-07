@@ -6,11 +6,13 @@ namespace App\Tests\Fixtures;
 
 use App\Entity\Order;
 use App\Entity\Product;
+use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Factory\ProductFactory;
 use App\Story\AppStory;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -18,6 +20,20 @@ final class AppStoryTest extends KernelTestCase
 {
     use Factories;
     use ResetDatabase;
+
+    /**
+     * Compte administrateur de démo fixé par l'utilisateur (2026-12-07) : il ne doit pas changer.
+     */
+    public function testLaStoryCreeLeCompteAdministrateurAdminAdminCom(): void
+    {
+        AppStory::load();
+
+        $admin = self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'admin@admin.com']);
+
+        self::assertInstanceOf(User::class, $admin, 'Le compte admin@admin.com doit exister après les fixtures.');
+        self::assertContains('ROLE_ADMIN', $admin->getRoles());
+        self::assertTrue(self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($admin, 'Webdev2026'), 'Le mot de passe du compte admin de démo doit rester Webdev2026.');
+    }
 
     public function testLaStoryProduitLesSixStatuts(): void
     {
@@ -42,17 +58,17 @@ final class AppStoryTest extends KernelTestCase
         $stock = static fn (int $i): int => $em->getRepository(Product::class)->findOneBy(['name' => $catalogue[$i]['name']])->getStock();
 
         // Commandes payées, expédiée et remboursée : stock initial diminué des quantités.
-        self::assertSame(1, $stock(5), 'Commande payée : 2 - 1.');
-        self::assertSame(2, $stock(9), 'Commande payée : 3 - 1.');
-        self::assertSame(1, $stock(3), 'Commande expédiée : 2 - 1.');
+        self::assertSame(0, $stock(5), 'Commande payée : 1 - 1.');
+        self::assertSame(0, $stock(9), 'Commande payée : 1 - 1.');
+        self::assertSame(0, $stock(3), 'Commande expédiée : 1 - 1.');
         self::assertSame(27, $stock(12), 'Commande expédiée : 30 - 3.');
         self::assertSame(18, $stock(13), 'Commande remboursée : 20 - 2.');
         self::assertSame(11, $stock(14), 'Commande remboursée : 12 - 1.');
 
         // Paniers, commande en attente et annulée : stock intact.
-        self::assertSame(2, $stock(0), 'Panier : stock inchangé.');
+        self::assertSame(1, $stock(0), 'Panier : stock inchangé.');
         self::assertSame(5, $stock(11), 'Panier : stock inchangé.');
-        self::assertSame(3, $stock(1), 'En attente : stock inchangé.');
+        self::assertSame(1, $stock(1), 'En attente : stock inchangé.');
         self::assertSame(1, $stock(7), 'Annulée : stock inchangé.');
 
         self::assertEmailCount(0);
@@ -80,12 +96,32 @@ final class AppStoryTest extends KernelTestCase
         self::assertCount(15, $images);
     }
 
-    public function testLeCatalogueNeCiteAucuneMarqueReelle(): void
+    public function testLesPhotosDesInstrumentsEtArchetsCorrespondentAuLuthier(): void
+    {
+        $racine = self::getContainer()->getParameter('kernel.project_dir');
+        /** @var list<array{fichier: string, auteur: string}> $credits */
+        $credits = json_decode((string) file_get_contents($racine.'/assets/images/credits.json'), true, 512, \JSON_THROW_ON_ERROR);
+        $auteurs = [];
+        foreach ($credits as $credit) {
+            $auteurs[$credit['fichier']] = $credit['auteur'];
+        }
+
+        $noms = ['Gemünder', 'Pique', 'Testore', 'Banks', 'Plumerel', 'Voirin', 'Lamy', 'Dodd'];
+        $catalogue = ProductFactory::catalogue();
+
+        foreach (\array_slice($catalogue, 0, 11, true) as $index => $fiche) {
+            $nom = array_values(array_filter($noms, static fn (string $n): bool => str_contains($fiche['maker'] ?? '', $n)));
+            self::assertCount(1, $nom, \sprintf('Fiche %d : luthier non reconnu (%s).', $index, $fiche['maker'] ?? 'aucun'));
+            self::assertStringContainsString($nom[0], $auteurs['fixtures/images/'.$fiche['image']] ?? '', \sprintf('Fiche %d : la photo ne correspond pas au luthier.', $index));
+        }
+    }
+
+    public function testLeCatalogueNeContientAucunNomFictifDeLAncienCatalogue(): void
     {
         $texte = json_encode(ProductFactory::catalogue(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE);
 
-        foreach (['Yamaha', 'Eastman', 'Stentor', 'Pirastro', 'Dominant', 'Gewa', 'Stradivari', 'Guarneri', 'Larsen', 'Cremona '] as $marque) {
-            self::assertStringNotContainsStringIgnoringCase($marque, $texte, 'Marque ou nom réel interdit dans le catalogue fictif : '.$marque);
+        foreach (['Marest-Valclair', 'Corvelle', 'Belcastri', 'Morgenthal', 'Saint-Aubrac', 'Brévannes', 'Valmontier', 'Orvanne', 'Delorme-Rives'] as $nom) {
+            self::assertStringNotContainsString($nom, $texte, 'Nom fictif de l\'ancien catalogue : '.$nom);
         }
     }
 
@@ -95,13 +131,13 @@ final class AppStoryTest extends KernelTestCase
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $catalogue = ProductFactory::catalogue();
-        $belcastri = $em->getRepository(Product::class)->findOneBy(['name' => $catalogue[2]['name']]);
+        $testore = $em->getRepository(Product::class)->findOneBy(['name' => $catalogue[2]['name']]);
 
-        self::assertSame('Ottavio Belcastri', $belcastri->getMaker());
-        self::assertSame(1926, $belcastri->getYearMade());
-        self::assertTrue($belcastri->hasCertificate());
-        self::assertTrue($belcastri->isFeatured());
-        self::assertSame('met-503045-violon.jpg', $belcastri->getImageFilename());
-        self::assertCount(5, $belcastri->getIncludedServicesList());
+        self::assertSame('Carlo Antonio Testore', $testore->getMaker());
+        self::assertSame(1737, $testore->getYearMade());
+        self::assertTrue($testore->hasCertificate());
+        self::assertTrue($testore->isFeatured());
+        self::assertSame('met-504514-violon.jpg', $testore->getImageFilename());
+        self::assertCount(5, $testore->getIncludedServicesList());
     }
 }

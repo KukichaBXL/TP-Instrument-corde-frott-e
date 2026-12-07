@@ -1,3 +1,11 @@
+{% set count = this.count %}
 <span{{ attributes.defaults({class: 'cart-counter'}) }}>
-    <a href="{{ path('app_cart') }}">Panier ({{ this.count }})</a>
+    <a class="cart-counter__link" href="{{ path('app_cart') }}" data-controller="pop" data-count="{{ count }}">
+        <span class="cart-counter__icon">
+            {{ ux_icon('tabler:shopping-bag', {class: 'icon'}) }}
+            <span class="cart-counter__badge{{ count == 0 ? ' is-empty' }}" aria-hidden="true">{{ count }}</span>
+        </span>
+        <span class="cart-counter__label" aria-hidden="true">Panier</span>
+        <span class="visually-hidden">Panier ({{ count }})</span>
+    </a>
 </span>

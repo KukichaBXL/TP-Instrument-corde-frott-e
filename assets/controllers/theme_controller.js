@@ -6,6 +6,8 @@ import { Controller } from '@hotwired/stimulus';
  * Le choix est conservé dans le cookie `theme` (light | dark), relu côté serveur par base.html.twig.
  */
 export default class extends Controller {
+    static targets = ['label'];
+
     connect() {
         this.element.hidden = false;
         this.refresh();
@@ -34,6 +36,13 @@ export default class extends Controller {
         const dark = this.effectiveTheme() === 'dark';
         // Le libellé annonce l'action (pas d'aria-pressed : un libellé qui change
         // en plus d'un état « enfoncé » serait ambigu pour les lecteurs d'écran).
-        this.element.textContent = dark ? 'Mode clair' : 'Mode sombre';
+        // data-mode pilote l'icône visible (lune en clair, soleil en sombre) côté CSS.
+        this.element.dataset.mode = dark ? 'dark' : 'light';
+        const libelle = dark ? 'Mode clair' : 'Mode sombre';
+        if (this.hasLabelTarget) {
+            this.labelTarget.textContent = libelle;
+        } else {
+            this.element.textContent = libelle;
+        }
     }
 }

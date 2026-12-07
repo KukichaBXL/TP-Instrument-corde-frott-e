@@ -8,27 +8,36 @@
         <h1>Paiement de la commande</h1>
     </header>
 
-    <div class="flash flash--warning" role="note">
-        Paiement simulé : aucune donnée bancaire n'est demandée, aucun débit n'est effectué.
-    </div>
-
-    <p class="amount">Montant à payer : <strong>{{ order.totalInCents|price }}</strong></p>
+    {{ include('_partials/flash.html.twig', {type: 'warning', role: 'note', text: 'Paiement simulé : aucune donnée bancaire n\'est demandée, aucun débit n\'est effectué.'}) }}
 
     {% set token = csrf_token('fake_payment_' ~ order.id) %}
-    <div class="fake-payment">
-        <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'succes'}) }}">
-            <input type="hidden" name="_token" value="{{ token }}">
-            <button type="submit" data-turbo-submits-with="Traitement…">Simuler succès</button>
-        </form>
-        <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'echec'}) }}">
-            <input type="hidden" name="_token" value="{{ token }}">
-            <button type="submit" data-turbo-submits-with="Traitement…">Simuler échec (fonds insuffisants)</button>
-        </form>
-        <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'abandon'}) }}">
-            <input type="hidden" name="_token" value="{{ token }}">
-            <button type="submit" data-turbo-submits-with="Traitement…">Simuler abandon</button>
-        </form>
-    </div>
+    <section class="gateway" aria-labelledby="gateway-title">
+        <header class="gateway__header">
+            <span class="gateway__logo">{{ ux_icon('tabler:lock', {class: 'icon'}) }}</span>
+            <div>
+                <h2 id="gateway-title" class="gateway__title">Passerelle de paiement sécurisée</h2>
+                <p class="gateway__sub">Environnement de démonstration</p>
+            </div>
+            {{ ux_icon('tabler:credit-card', {class: 'icon gateway__card'}) }}
+        </header>
 
-    <p><a href="{{ path('app_order_show', {id: order.id}) }}">Retour à la commande</a></p>
+        <p class="amount gateway__amount">Montant à payer : <strong>{{ order.totalInCents|price }}</strong></p>
+
+        <div class="fake-payment">
+            <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'succes'}) }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button type="submit" class="fake-payment__button fake-payment__button--success" data-turbo-submits-with="Traitement…">{{ ux_icon('tabler:circle-check', {class: 'icon'}) }}<span>Simuler succès</span></button>
+            </form>
+            <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'echec'}) }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button type="submit" class="fake-payment__button" data-turbo-submits-with="Traitement…">{{ ux_icon('tabler:circle-x', {class: 'icon'}) }}<span>Simuler échec (fonds insuffisants)</span></button>
+            </form>
+            <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'abandon'}) }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button type="submit" class="fake-payment__button" data-turbo-submits-with="Traitement…">{{ ux_icon('tabler:arrow-back-up', {class: 'icon'}) }}<span>Simuler abandon</span></button>
+            </form>
+        </div>
+    </section>
+
+    <p><a class="back-link" href="{{ path('app_order_show', {id: order.id}) }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Retour à la commande</span></a></p>
 {% endblock %}

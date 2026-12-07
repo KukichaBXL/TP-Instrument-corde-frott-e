@@ -13,11 +13,11 @@
             <h1>Créer un compte</h1>
 
             {{ form_start(form, {attr: {class: 'auth-form'}}) }}
-                {{ form_row(form.email) }}
-                {{ form_row(form.plainPassword.first) }}
-                {{ form_row(form.plainPassword.second) }}
+                {{ include('_partials/form_field.html.twig', {field: form.email, icon: 'tabler:mail'}) }}
+                {{ include('_partials/form_field.html.twig', {field: form.plainPassword.first, icon: 'tabler:lock'}) }}
+                {{ include('_partials/form_field.html.twig', {field: form.plainPassword.second, icon: 'tabler:shield-lock'}) }}
 
-                <button type="submit" class="button">S'inscrire</button>
+                <button type="submit" class="button">{{ ux_icon('tabler:user-plus', {class: 'icon button__icon'}) }}<span>S'inscrire</span></button>
             {{ form_end(form) }}
 
             <p class="auth__alt">Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>

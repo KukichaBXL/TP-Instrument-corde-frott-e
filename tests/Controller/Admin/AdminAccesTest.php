@@ -32,6 +32,18 @@ final class AdminAccesTest extends WebTestCase
         self::assertResponseRedirects('/connexion', null, 'Un anonyme doit être renvoyé vers /connexion.');
     }
 
+    public function testLeSiteAfficheUnLienAdministrationAuxSeulsAdministrateurs(): void
+    {
+        $this->client->loginUser(UserFactory::new()->admin()->create());
+        $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('a[href="/admin"]', 'Un administrateur doit trouver un lien vers le back-office dans l\'en-tête.');
+
+        $this->client->loginUser(UserFactory::createOne());
+        $this->client->request('GET', '/');
+        self::assertSelectorNotExists('a[href="/admin"]', 'Un client ne doit pas voir le lien vers le back-office.');
+    }
+
     public function testAnonymeSurUneUrlCrudEstRedirigeVersLaConnexion(): void
     {
         $this->client->request('GET', '/admin/product');
@@ -71,16 +83,17 @@ final class AdminAccesTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
-    public function testAdminAccedeAuDashboardQuiRedirigeVersLesCommandes(): void
+    public function testAdminVoitLeTableauDeBord(): void
     {
         $this->client->loginUser(UserFactory::new()->admin()->create());
 
         $this->client->request('GET', '/admin');
 
-        self::assertResponseRedirects();
-        self::assertStringContainsString('/admin/order', (string) $this->client->getResponse()->headers->get('Location'));
-        $this->client->followRedirect();
-        self::assertResponseIsSuccessful('L\'index des commandes doit s\'afficher.');
+        self::assertResponseIsSuccessful();
+        foreach (['a-expedier', 'en-attente', 'chiffre-affaires', 'ruptures'] as $indicateur) {
+            self::assertSelectorExists('[data-indicator="'.$indicateur.'"]', 'Indicateur manquant : '.$indicateur);
+        }
+        self::assertSelectorExists('.adm-tile svg', 'Les tuiles doivent porter un picto.');
     }
 
     public function testLeTitreDuTableauDeBordPorteLeNomDeLaMaison(): void

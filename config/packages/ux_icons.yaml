@@ -1,0 +1,25 @@
+# Icônes : jeu unique Tabler (MIT), enregistré localement dans assets/icons/tabler/.
+# Aucun appel réseau à l'exécution : le chargement à la demande (Iconify) est désactivé.
+# Pour ajouter une icône : `php bin/console ux:icons:import tabler:<nom>` (réseau requis, une seule fois), puis commit du SVG.
+ux_icons:
+    # Attributs HTML par défaut de toutes les icônes
+    default_icon_attributes:
+        # Couleur courante du texte
+        fill: none
+        stroke: currentColor
+        # Taille relative au texte
+        height: '1em'
+        width: '1em'
+        aria-hidden: 'true'
+        focusable: 'false'
+
+    iconify:
+        # Le service reste actif pour la commande d'import ; seul le chargement à l'exécution est coupé
+        on_demand: false
+
+    # Une icône manquante doit se voir (dev, test) ; masquée en production
+    ignore_not_found: false
+
+when@prod:
+    ux_icons:
+        ignore_not_found: true

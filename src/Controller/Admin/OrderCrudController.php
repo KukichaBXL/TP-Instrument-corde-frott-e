@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Entity\Order;
-use App\Enum\OrderStatus;
 use App\Service\AdminOrderTransitioner;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
-use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
@@ -57,9 +55,11 @@ class OrderCrudController extends AbstractCrudController
 
         // Jamais d'action `pay` ni `checkout` : liste blanche portée par AdminOrderTransitioner.
         $libelles = ['ship' => 'Expédier', 'cancel' => 'Annuler', 'refund' => 'Rembourser'];
+        $icones = ['ship' => 'truck-delivery', 'cancel' => 'ban', 'refund' => 'credit-card-refund'];
 
         foreach (AdminOrderTransitioner::TRANSITIONS as $transition) {
-            $action = Action::new('transition_'.$transition, $libelles[$transition])
+            $action = Action::new('transition_'.$transition, $libelles[$transition], $icones[$transition])
+                ->setCssClass('adm-action adm-action--'.$transition)
                 ->renderAsForm()
                 ->linkToUrl(fn (Order $order): string => $this->urlTransition($order, $transition))
                 ->displayIf(fn (Order $order): bool => $this->orderProcess->can($order, $transition));
@@ -91,12 +91,9 @@ class OrderCrudController extends AbstractCrudController
         yield TextField::new('customer.email', 'Client')
             ->hideOnForm();
 
-        // Affichage seul : jamais éditable.
-        yield ChoiceField::new('status', 'Statut')
-            ->setChoices(array_combine(
-                array_map(static fn (OrderStatus $s): string => $s->label(), OrderStatus::cases()),
-                OrderStatus::cases(),
-            ))
+        // Affichage seul : jamais éditable ; badge sobre (icône + libellé + style de trait).
+        yield Field::new('status', 'Statut')
+            ->setTemplatePath('admin/field/status.html.twig')
             ->hideOnForm();
 
         yield MoneyField::new('totalInCents', 'Total')

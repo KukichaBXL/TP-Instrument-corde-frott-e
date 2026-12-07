@@ -16,6 +16,10 @@ final class UserFactory extends PersistentObjectFactory
     /** Mot de passe de démo commun à tous les comptes créés par défaut. */
     public const string MOT_DE_PASSE_DEMO = 'demo1234';
 
+    /** Compte administrateur de démo, fixé par l'utilisateur (2026-12-07) : ne pas modifier. Dev uniquement. */
+    public const string ADMIN_EMAIL = 'admin@admin.com';
+    public const string ADMIN_MOT_DE_PASSE = 'Webdev2026';
+
     /** @var array<string, string> Hash mis en cache par mot de passe (le hachage est volontairement lent). */
     private static array $hashes = [];
 
@@ -30,11 +34,15 @@ final class UserFactory extends PersistentObjectFactory
     }
 
     /**
-     * Compte administrateur connu : admin@exemple.test.
+     * Compte administrateur connu : ADMIN_EMAIL / ADMIN_MOT_DE_PASSE.
      */
     public function admin(): static
     {
-        return $this->with(['email' => 'admin@exemple.test', 'roles' => ['ROLE_ADMIN']]);
+        return $this->with([
+            'email' => self::ADMIN_EMAIL,
+            'roles' => ['ROLE_ADMIN'],
+            'password' => $this->hasher(self::ADMIN_MOT_DE_PASSE),
+        ]);
     }
 
     /**

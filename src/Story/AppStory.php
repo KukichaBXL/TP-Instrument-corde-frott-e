@@ -13,7 +13,7 @@ use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
 
 /**
- * Données de démo : comptes connus (mot de passe `demo1234`), catalogue et commandes à divers statuts.
+ * Données de démo : comptes connus (admin `admin@admin.com` / `Webdev2026`, client `client@exemple.test` / `demo1234`), catalogue et commandes à divers statuts.
  */
 #[AsFixture(name: 'main')]
 final class AppStory extends Story

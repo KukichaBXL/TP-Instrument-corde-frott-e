@@ -9,10 +9,13 @@
     </header>
 
     {% if orders is empty %}
-        <p class="empty">Vous n'avez pas encore passé de commande.</p>
-        <p><a href="{{ path('app_catalogue') }}">Parcourir le catalogue</a></p>
+        <div class="empty-state empty-state--large">
+            {{ ux_icon('tabler:receipt', {class: 'icon empty-state__icon'}) }}
+            <p class="empty empty-state__title">Vous n'avez pas encore passé de commande.</p>
+            <p><a class="button" href="{{ path('app_catalogue') }}"><span>Parcourir le catalogue</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon button__icon button__icon--slide'}) }}</a></p>
+        </div>
     {% else %}
-        <table class="cart-table">
+        <table class="cart-table cart-table--orders">
             <thead>
                 <tr>
                     <th scope="col">Date</th>
@@ -25,9 +28,9 @@
                 {% for order in orders %}
                     <tr>
                         <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
-                        <td>{{ order.status.label }}</td>
-                        <td>{{ order.totalInCents|price }}</td>
-                        <td><a href="{{ path('app_order_show', {id: order.id}) }}">Voir</a></td>
+                        <td>{{ include('_partials/status_badge.html.twig', {status: order.status}) }}</td>
+                        <td class="cart-table__total">{{ order.totalInCents|price }}</td>
+                        <td><a class="row-link" href="{{ path('app_order_show', {id: order.id}) }}"><span>Voir</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></td>
                     </tr>
                 {% endfor %}
             </tbody>

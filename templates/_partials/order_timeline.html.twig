@@ -1,0 +1,13 @@
+{# Frise d'étapes d'une commande. Paramètre : status (OrderStatus). Les statuts finaux (annulée, remboursée) terminent la frise. #}
+{% set steps = status.timeline %}
+{% set current = 0 %}
+{% for step in steps %}{% if step == status %}{% set current = loop.index0 %}{% endif %}{% endfor %}
+<ol class="timeline" aria-label="Avancement de la commande">
+    {% for step in steps %}
+        {% set state = loop.index0 < current ? 'done' : (loop.index0 == current ? 'current' : 'todo') %}
+        <li class="timeline__step timeline__step--{{ state }}{{ state == 'current' ? ' timeline__step--' ~ step.tone }}"{{ state == 'current' ? ' aria-current="step"' }}>
+            <span class="timeline__dot">{{ ux_icon(state == 'done' ? 'tabler:check' : step.icon, {class: 'icon'}) }}</span>
+            <span class="timeline__label">{{ step.label }}<span class="visually-hidden"> ({{ state == 'done' ? 'étape franchie' : (state == 'current' ? 'étape en cours' : 'étape à venir') }})</span></span>
+        </li>
+    {% endfor %}
+</ol>

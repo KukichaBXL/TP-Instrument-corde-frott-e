@@ -63,6 +63,24 @@ final class CatalogueControllerTest extends WebTestCase
         self::assertGreaterThan(0, $crawler->filter('a[href="/catalogue"]')->count(), 'L\'accueil doit lier vers /catalogue.');
     }
 
+    public function testLeCatalogueAfficheLesBadgesVenduEtPieceUnique(): void
+    {
+        ProductFactory::createOne(['name' => 'Alto épuisé', 'category' => InstrumentCategory::Viola, 'stock' => 0, 'imageFilename' => 'alto.jpg']);
+        ProductFactory::createOne(['name' => 'Violon rare', 'category' => InstrumentCategory::Violin, 'stock' => 1, 'imageFilename' => 'violon.jpg']);
+
+        $crawler = $this->client->request('GET', '/catalogue');
+
+        self::assertResponseIsSuccessful();
+        $badges = $crawler->filter('.card')->each(static fn ($carte): array => [
+            trim($carte->filter('.card__title')->text()),
+            $carte->filter('.badge')->each(static fn ($b): string => trim($b->text())),
+        ]);
+        $parNom = array_column($badges, 1, 0);
+        self::assertContains('Vendu', $parNom['Alto épuisé'], 'Un produit épuisé doit porter le badge « Vendu ».');
+        self::assertContains('Pièce unique', $parNom['Violon rare'], 'Un produit en un exemplaire doit porter le badge « Pièce unique ».');
+        self::assertGreaterThan(0, $crawler->filter('.card svg')->count(), 'Les icônes SVG doivent être rendues côté serveur.');
+    }
+
     public function testUnCatalogueVideAfficheUnMessage(): void
     {
         $this->client->request('GET', '/catalogue');

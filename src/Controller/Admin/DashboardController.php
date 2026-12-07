@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Service\Admin\DashboardStats;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
@@ -13,9 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Option\GrayScale;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
 use EasyCorp\Bundle\EasyAdminBundle\Config\UserMenu;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
-use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -25,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class DashboardController extends AbstractDashboardController
 {
     public function __construct(
-        private readonly AdminUrlGenerator $adminUrlGenerator,
+        private readonly DashboardStats $stats,
         #[Autowire('%app.brand_name%')]
         private readonly string $brandName,
     ) {
@@ -33,11 +32,17 @@ class DashboardController extends AbstractDashboardController
 
     public function index(): Response
     {
-        $url = $this->adminUrlGenerator
-            ->setController(OrderCrudController::class)
-            ->generateUrl();
-
-        return new RedirectResponse($url);
+        return $this->render('admin/dashboard.html.twig', [
+            'orders_to_ship' => $this->stats->ordersToShip(),
+            'orders_pending' => $this->stats->ordersPendingPayment(),
+            'revenue_in_cents' => $this->stats->revenueInCents(),
+            'products_out_of_stock' => $this->stats->productsOutOfStock(),
+            'latest_orders' => $this->stats->latestOrders(),
+            'low_stock_products' => $this->stats->lowStockProducts(),
+            'low_stock_threshold' => DashboardStats::LOW_STOCK_THRESHOLD,
+            'order_crud' => OrderCrudController::class,
+            'product_crud' => ProductCrudController::class,
+        ]);
     }
 
     public function configureDashboard(): Dashboard
@@ -59,16 +64,20 @@ class DashboardController extends AbstractDashboardController
     {
         return Assets::new()
             ->addCssFile('styles/fonts.css')
-            ->addCssFile('styles/admin.css');
+            ->addCssFile('styles/admin.css')
+            // Icônes Tabler (Symfony UX Icons, SVG locaux) à la place de FontAwesome : noms sans préfixe.
+            ->useCustomIconSet('tabler');
     }
 
     public function configureMenuItems(): iterable
     {
-        yield MenuItem::linkTo(OrderCrudController::class, 'Commandes', 'fas fa-receipt');
-        yield MenuItem::linkTo(ProductCrudController::class, 'Produits', 'fas fa-music');
-        yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fas fa-users');
+        yield MenuItem::linkToDashboard('Tableau de bord', 'layout-dashboard');
+        yield MenuItem::section('Gestion');
+        yield MenuItem::linkTo(OrderCrudController::class, 'Commandes', 'receipt');
+        yield MenuItem::linkTo(ProductCrudController::class, 'Produits', 'music');
+        yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'users');
         yield MenuItem::section();
-        yield MenuItem::linkToRoute('Retour à la boutique', 'fas fa-arrow-left', 'app_home');
+        yield MenuItem::linkToRoute('Retour à la boutique', 'arrow-back-up', 'app_home');
     }
 
     public function configureUserMenu(UserInterface $user): UserMenu

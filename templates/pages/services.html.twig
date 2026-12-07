@@ -4,40 +4,45 @@
 {% block meta_description %}Expertise, entretien et réglages, location, essai et livraison assurée : les services de {{ brand_name }}.{% endblock %}
 
 {% block body %}
-    <header class="page-header">
+    <header class="page-header" data-controller="reveal">
         <p class="eyebrow">Services</p>
         <h1>Un instrument suivi toute sa vie</h1>
         <p class="page-header__lead">De l'achat à l'entretien, la maison reste à vos côtés.</p>
     </header>
 
-    <div class="services">
-        <article class="service">
+    <div class="services" data-controller="reveal">
+        <article class="service" data-reveal-item>
+            <span class="service__icon">{{ ux_icon('tabler:certificate', {class: 'icon'}) }}</span>
             <h2 class="service__title">Expertise &amp; certificat</h2>
             <p>Chaque instrument de la collection est examiné par nos luthiers : état de la table et du fond, fentes, restaurations, authenticité. Il vous est remis avec son certificat et un dossier documentant son origine.</p>
             <p>Vous possédez une pièce et souhaitez la faire expertiser ? Prenez rendez-vous à l'atelier.</p>
         </article>
-        <article class="service">
+        <article class="service" data-reveal-item>
+            <span class="service__icon">{{ ux_icon('tabler:tools', {class: 'icon'}) }}</span>
             <h2 class="service__title">Entretien &amp; réglages</h2>
             <p>Âme, chevalet, cordes, chevilles, touche : un instrument vit avec les saisons. Nous le réglons pour votre jeu, votre salle, votre archet. Le premier entretien est offert pour tout instrument acquis chez nous.</p>
         </article>
-        <article class="service">
+        <article class="service" data-reveal-item>
+            <span class="service__icon">{{ ux_icon('tabler:key', {class: 'icon'}) }}</span>
             <h2 class="service__title">Location</h2>
             <p>Pour un cycle de concerts, une année d'études ou pour grandir en confiance, nous louons des instruments de qualité, avec option d'achat et déduction des loyers versés.</p>
         </article>
-        <article class="service">
+        <article class="service" data-reveal-item>
+            <span class="service__icon">{{ ux_icon('tabler:calendar-check', {class: 'icon'}) }}</span>
             <h2 class="service__title">Essai de 14 jours</h2>
             <p>Un instrument se juge dans votre acoustique, sous vos doigts. Vous disposez de quatorze jours pour l'essayer chez vous avant de vous décider.</p>
         </article>
-        <article class="service">
+        <article class="service" data-reveal-item>
+            <span class="service__icon">{{ ux_icon('tabler:truck-delivery', {class: 'icon'}) }}</span>
             <h2 class="service__title">Livraison assurée</h2>
             <p>Emballage d'atelier, transporteur spécialisé et assurance à la valeur de la pièce : votre instrument voyage dans les meilleures conditions, en Belgique et en Europe.</p>
         </article>
     </div>
 
-    <section class="cta-box" aria-labelledby="cta-services">
+    <section class="cta-box" aria-labelledby="cta-services" data-controller="reveal">
         <h2 id="cta-services" class="prose__title">Une question, un rendez-vous&nbsp;?</h2>
         <p>Écrivez-nous, l'atelier vous répond avec soin.</p>
-        <p><a class="button" href="{{ path('app_contact') }}">Prendre contact</a></p>
+        <p><a class="button" href="{{ path('app_contact') }}">{{ ux_icon('tabler:mail', {class: 'icon button__icon'}) }}<span>Prendre contact</span></a></p>
     </section>
 
     <p class="fiction-note">Maison fictive : ces services sont décrits à titre de démonstration, aucune prestation réelle n'est proposée.</p>

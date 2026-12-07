@@ -12,6 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -65,7 +66,13 @@ class UserCrudController extends AbstractCrudController
             ->allowMultipleChoices()
             ->renderExpanded()
             ->setChoices(['Administrateur' => 'ROLE_ADMIN'])
-            ->setDisabled($isOwnAccount);
+            ->setDisabled($isOwnAccount)
+            ->onlyOnForms();
+
+        // Index et détail : badge Administrateur / Client.
+        yield Field::new('roles', 'Rôle')
+            ->setTemplatePath('admin/field/roles.html.twig')
+            ->hideOnForm();
 
         yield DateTimeField::new('createdAt', 'Inscrit le')
             ->hideOnForm();

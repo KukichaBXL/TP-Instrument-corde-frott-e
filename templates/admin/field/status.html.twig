@@ -1,0 +1,2 @@
+{# Champ « statut » (affichage seul, index et détail). field.value : OrderStatus #}
+{% if field.value is not null %}{{ include('admin/_status_badge.html.twig', {status: field.value}) }}{% endif %}

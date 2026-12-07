@@ -27,4 +27,45 @@ enum OrderStatus: string
             self::Refunded => 'Remboursée',
         };
     }
+
+    /** Icône Tabler du statut (jamais le seul porteur de l'information : le libellé reste affiché). */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Cart => 'tabler:shopping-bag',
+            self::PendingPayment => 'tabler:hourglass',
+            self::Paid => 'tabler:circle-check',
+            self::Shipped => 'tabler:truck-delivery',
+            self::Cancelled => 'tabler:ban',
+            self::Refunded => 'tabler:credit-card-refund',
+        };
+    }
+
+    /** Ton du badge : `success`, `warning`, `neutral` ou `danger` (correspond à `.badge--<ton>`). */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Cart => 'neutral',
+            self::PendingPayment => 'warning',
+            self::Paid, self::Shipped => 'success',
+            self::Cancelled => 'danger',
+            self::Refunded => 'neutral',
+        };
+    }
+
+    /**
+     * Étapes de la frise affichée sur le détail d'une commande. Le parcours nominal va jusqu'à l'expédition ;
+     * une commande annulée ou remboursée s'arrête sur son état final (l'historique exact n'est pas conservé :
+     * seules les étapes certainement franchies sont montrées).
+     *
+     * @return list<self>
+     */
+    public function timeline(): array
+    {
+        return match ($this) {
+            self::Cart, self::PendingPayment, self::Paid, self::Shipped => [self::Cart, self::PendingPayment, self::Paid, self::Shipped],
+            self::Cancelled => [self::Cart, self::PendingPayment, self::Cancelled],
+            self::Refunded => [self::Cart, self::PendingPayment, self::Paid, self::Refunded],
+        };
+    }
 }

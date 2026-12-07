@@ -3,21 +3,21 @@
 {% block title %}{{ category ? category.label ~ 's' : 'Catalogue' }}{% endblock %}
 
 {% block body %}
-    <header class="page-header">
+    <header class="page-header" data-controller="reveal">
         <p class="eyebrow">La collection</p>
         <h1>{{ category ? category.label ~ 's' : 'Notre catalogue' }}</h1>
         <p class="page-header__lead">Chaque pièce est choisie, expertisée et réglée par l'atelier avant de rejoindre la collection.</p>
     </header>
 
     <nav class="filters" aria-label="Filtrer par catégorie">
-        <a href="{{ path('app_catalogue') }}" class="{{ category is null ? 'is-active' }}">Tous</a>
+        <a href="{{ path('app_catalogue') }}" class="chip{{ category is null ? ' is-active' }}"{{ category is null ? ' aria-current="page"' }}>{{ ux_icon('tabler:building-store', {class: 'icon'}) }}<span>Tous</span></a>
         {% for c in categories %}
-            <a href="{{ path('app_catalogue', {category: c.value}) }}" class="{{ category == c ? 'is-active' }}">{{ c.label }}</a>
+            <a href="{{ path('app_catalogue', {category: c.value}) }}" class="chip{{ category == c ? ' is-active' }}"{{ category == c ? ' aria-current="page"' }}>{{ ux_icon(c.icon, {class: 'icon'}) }}<span>{{ c.label }}</span></a>
         {% endfor %}
     </nav>
 
     {% if products|length > 0 %}
-        <div class="grid">
+        <div class="grid" data-controller="reveal">
             {% for product in products %}
                 {{ include('_partials/product_card.html.twig', {product: product}) }}
             {% endfor %}
@@ -26,15 +26,18 @@
         {% if pages > 1 %}
             <nav class="pagination" aria-label="Pagination">
                 {% if page > 1 %}
-                    <a href="{{ path('app_catalogue', {category: category.value ?? null, page: page - 1}) }}">&larr; Précédent</a>
+                    <a class="pagination__link" href="{{ path('app_catalogue', {category: category.value ?? null, page: page - 1}) }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }} Précédent</a>
                 {% endif %}
                 <span>Page {{ page }} sur {{ pages }}</span>
                 {% if page < pages %}
-                    <a href="{{ path('app_catalogue', {category: category.value ?? null, page: page + 1}) }}">Suivant &rarr;</a>
+                    <a class="pagination__link" href="{{ path('app_catalogue', {category: category.value ?? null, page: page + 1}) }}">Suivant {{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a>
                 {% endif %}
             </nav>
         {% endif %}
     {% else %}
-        <p class="empty">Aucun produit dans cette catégorie pour le moment.</p>
+        <div class="empty-state">
+            {{ ux_icon('tabler:eye-off', {class: 'icon empty-state__icon'}) }}
+            <p class="empty">Aucun produit dans cette catégorie pour le moment.</p>
+        </div>
     {% endif %}
 {% endblock %}

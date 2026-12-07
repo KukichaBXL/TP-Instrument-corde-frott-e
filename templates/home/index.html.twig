@@ -6,12 +6,12 @@
     <section class="hero" aria-labelledby="hero-title">
         <div class="container hero__inner">
             <div class="hero__content">
-            <p class="eyebrow">Maison de lutherie · Bruxelles</p>
+            <p class="eyebrow hero__eyebrow">{{ ux_icon('tabler:sparkles', {class: 'icon'}) }}<span>Maison de lutherie · Bruxelles</span></p>
             <h1 id="hero-title" class="hero__title">{{ brand_name }}</h1>
             <p class="hero__text">Violons, altos, violoncelles, contrebasses et archets choisis un à un, réglés par nos luthiers, pour ceux qui font de la musique leur vie.</p>
             <p class="hero__actions">
-                <a class="button" href="{{ path('app_catalogue') }}">Découvrir la collection</a>
-                <a class="hero__link" href="{{ path('app_page_house') }}">Notre maison</a>
+                <a class="button" href="{{ path('app_catalogue') }}"><span>Découvrir la collection</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon button__icon button__icon--slide'}) }}</a>
+                <a class="hero__link" href="{{ path('app_page_house') }}"><span>Notre maison</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a>
                 </p>
             </div>
             <img class="hero__image" src="{{ asset('images/bandeau-volute.jpg') }}" alt="Volute d'un violon italien du XVIIe siècle" width="1200" height="1600" fetchpriority="high">
@@ -19,7 +19,7 @@
     </section>
 
     <section class="band band--tight" aria-label="Nos engagements">
-        <div class="container">
+        <div class="container" data-controller="reveal">
             {{ include('_partials/reassurance.html.twig') }}
         </div>
     </section>
@@ -27,29 +27,29 @@
     {% if featured|length > 0 %}
         <section class="section" aria-labelledby="selection-title">
             <div class="container">
-                <header class="section__header">
+                <header class="section__header" data-controller="reveal">
                     <p class="eyebrow">Sélection d'exception</p>
                     <h2 id="selection-title" class="section__title">Les pièces du moment</h2>
                     <p class="section__lead">Quelques instruments que l'atelier a choisi de mettre en lumière.</p>
                 </header>
-                <div class="grid grid--featured">
+                <div class="grid grid--featured" data-controller="reveal">
                     {% for product in featured %}
                         {{ include('_partials/product_card.html.twig', {product: product}) }}
                     {% endfor %}
                 </div>
-                <p class="section__more"><a class="more-link" href="{{ path('app_catalogue') }}">Voir toute la collection</a></p>
+                <p class="section__more"><a class="more-link" href="{{ path('app_catalogue') }}"><span>Voir toute la collection</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
             </div>
         </section>
     {% endif %}
 
     <section class="section section--alt" aria-labelledby="univers-title">
         <div class="container">
-            <header class="section__header">
+            <header class="section__header" data-controller="reveal">
                 <p class="eyebrow">Les univers</p>
                 <h2 id="univers-title" class="section__title">Une famille, six voix</h2>
                 <p class="section__lead">Du chant du violon à la profondeur de la contrebasse, chaque univers a son répertoire et ses artisans.</p>
             </header>
-            <ul class="universe">
+            <ul class="universe" data-controller="reveal">
                 {% set photos = {
                     violin: 'univers-violon.jpg',
                     viola: 'univers-alto.jpg',
@@ -83,12 +83,14 @@
                     accessory: 'Étui en bois d\'un violoncelle anglais du XVIIIe siècle',
                 } %}
                 {% for c in categories %}
-                    <li class="universe__item universe__item--{{ c.value }}">
+                    <li class="universe__item universe__item--{{ c.value }}" data-reveal-item>
                         <a class="universe__link" href="{{ path('app_catalogue', {category: c.value}) }}">
-                            <img class="universe__image" src="{{ asset('images/' ~ photos[c.value]) }}" alt="{{ alts[c.value] }}" width="{{ tailles[c.value][0] }}" height="{{ tailles[c.value][1] }}" loading="lazy">
+                            <span class="universe__media"><img class="universe__image" src="{{ asset('images/' ~ photos[c.value]) }}" alt="{{ alts[c.value] }}" width="{{ tailles[c.value][0] }}" height="{{ tailles[c.value][1] }}" loading="lazy"></span>
                             <span class="universe__caption">
+                                <span class="universe__icon">{{ ux_icon(c.icon, {class: 'icon'}) }}</span>
                                 <span class="universe__name">{{ c.label }}s</span>
                                 <span class="universe__legend">{{ legendes[c.value] }}</span>
+                                <span class="universe__go" aria-hidden="true">{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</span>
                             </span>
                         </a>
                     </li>
@@ -98,24 +100,24 @@
     </section>
 
     <section class="section" aria-labelledby="atelier-title">
-        <div class="container split">
-            <div class="split__media">
+        <div class="container split" data-controller="reveal">
+            <div class="split__media" data-reveal-item>
                 <img class="split__image" src="{{ asset('images/atelier-luthier.jpg') }}" alt="L'atelier d'un luthier : instruments en cours de montage, outils et bois de lutherie" width="1600" height="1067" loading="lazy">
                 <img class="split__image split__image--inset" src="{{ asset('images/atelier-detail.jpg') }}" alt="Éclisses d'un violon posées sur l'établi, gouges au mur" width="1600" height="1280" loading="lazy">
             </div>
-            <div class="split__text">
+            <div class="split__text" data-reveal-item>
                 <p class="eyebrow">Le savoir-faire</p>
                 <h2 id="atelier-title" class="section__title">Un atelier, des mains, du temps</h2>
                 <p>Un instrument ne quitte la maison qu'après avoir été examiné sous toutes ses coutures : table, fond, âme, chevalet, vernis. Nos luthiers le règlent, le jouent, puis le confient à un musicien de l'équipe avant de le proposer.</p>
                 <p>Nous travaillons avec des ateliers de Crémone, de Mirecourt et de Markneukirchen, et restaurons nous-mêmes les pièces anciennes, avec des matériaux et des gestes de leur époque.</p>
-                <p><a class="more-link" href="{{ path('app_page_house') }}">Découvrir la maison</a></p>
+                <p><a class="more-link" href="{{ path('app_page_house') }}"><span>Découvrir la maison</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
             </div>
         </div>
     </section>
 
     <section class="section section--alt" aria-labelledby="temoignages-title">
         <div class="container">
-            <header class="section__header">
+            <header class="section__header" data-controller="reveal">
                 <p class="eyebrow">Ils jouent chez nous</p>
                 <h2 id="temoignages-title" class="section__title">Paroles de musiciens</h2>
             </header>
@@ -125,12 +127,12 @@
 
     <section class="closing" aria-labelledby="closing-title">
         <img class="closing__image" src="{{ asset('images/bandeau-eclisse.jpg') }}" alt="Éclisse d'un violon crémonais du XVIIe siècle, vue de profil" width="1600" height="884" loading="lazy">
-        <div class="container closing__content">
+        <div class="container closing__content" data-controller="reveal">
             <h2 id="closing-title" class="closing__title">Venez essayer, à votre rythme</h2>
             <p class="closing__text">L'atelier reçoit sur rendez-vous : pour une expertise, un réglage, ou simplement pour entendre un instrument jouer.</p>
             <p class="hero__actions">
-                <a class="button" href="{{ path('app_contact') }}">Prendre rendez-vous</a>
-                <a class="hero__link" href="{{ path('app_page_services') }}">Nos services</a>
+                <a class="button" href="{{ path('app_contact') }}"><span>Prendre rendez-vous</span>{{ ux_icon('tabler:calendar-check', {class: 'icon button__icon'}) }}</a>
+                <a class="hero__link" href="{{ path('app_page_services') }}"><span>Nos services</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a>
             </p>
         </div>
     </section>

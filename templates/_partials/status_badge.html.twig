@@ -1,0 +1,2 @@
+{# Badge de statut de commande : icône + libellé (le libellé porte l'information, la couleur et l'icône la renforcent). Paramètre : status (OrderStatus) #}
+<span class="badge badge--status badge--{{ status.tone }} badge--st-{{ status.value }}">{{ ux_icon(status.icon, {class: 'icon'}) }}<span>{{ status.label }}</span></span>

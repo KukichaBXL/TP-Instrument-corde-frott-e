@@ -1,0 +1,14 @@
+{# Message d'état. Paramètres : type (success, danger, error, warning, info), text, toast (bool, défaut faux), role (optionnel).
+   L'icône complète le texte, elle ne le remplace jamais. #}
+{% set icons = {success: 'tabler:circle-check', danger: 'tabler:alert-circle', error: 'tabler:alert-circle', warning: 'tabler:alert-triangle', info: 'tabler:info-circle'} %}
+{% set is_toast = toast|default(false) %}
+{% set is_alert = type in ['danger', 'error'] %}
+<div class="flash flash--{{ type }}{{ is_toast ? ' flash--toast' }}"
+     role="{{ role|default(is_alert ? 'alert' : 'status') }}"
+     {% if is_toast %}data-controller="toast" data-toast-auto-close-value="{{ type in ['success', 'info'] ? 'true' : 'false' }}"{% endif %}>
+    {{ ux_icon(icons[type]|default('tabler:info-circle'), {class: 'icon flash__icon'}) }}
+    <span class="flash__text">{{ text }}</span>
+    {% if is_toast %}
+        <button type="button" class="flash__close" data-action="toast#close" aria-label="Fermer le message" hidden>{{ ux_icon('tabler:x', {class: 'icon'}) }}</button>
+    {% endif %}
+</div>

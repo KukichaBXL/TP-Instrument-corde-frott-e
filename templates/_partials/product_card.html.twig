@@ -1,14 +1,21 @@
 {# Carte produit (catalogue, sélection d'exception). Paramètre : product #}
-<article class="card">
-    <a class="card__media" href="{{ path('app_product_show', {id: product.id}) }}" tabindex="-1" aria-hidden="true">
-        {{ include('_partials/product_image.html.twig', {product: product, filter: 'product_thumb', class: 'card__image'}) }}
-    </a>
+{# Nom de transition de vue propre au produit : la photo « voyage » de la carte à la fiche (Turbo + View Transitions) #}
+<article class="card{{ product.stock == 0 ? ' card--sold' }}" data-reveal-item>
+    <div class="card__figure" style="view-transition-name: produit-{{ product.id.toRfc4122|replace({'-': ''}) }}">
+        <a class="card__media" href="{{ path('app_product_show', {id: product.id}) }}" tabindex="-1" aria-hidden="true">
+            {{ include('_partials/product_image.html.twig', {product: product, filter: 'product_thumb', class: 'card__image'}) }}
+        </a>
+        {{ include('_partials/product_badges.html.twig', {product: product}) }}
+    </div>
     <div class="card__body">
-        <p class="card__category">{{ product.category.label }}</p>
+        <p class="card__category">{{ ux_icon(product.category.icon, {class: 'icon'}) }}<span>{{ product.category.label }}</span></p>
         <h2 class="card__title"><a href="{{ path('app_product_show', {id: product.id}) }}">{{ product.name }}</a></h2>
         {% if product.maker %}
             <p class="card__maker">{{ product.maker }}</p>
         {% endif %}
-        <p class="card__price">{{ product.priceInCents|price }}</p>
+        <p class="card__price">
+            <span>{{ product.priceInCents|price }}</span>
+            <span class="card__more" aria-hidden="true">{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</span>
+        </p>
     </div>
 </article>

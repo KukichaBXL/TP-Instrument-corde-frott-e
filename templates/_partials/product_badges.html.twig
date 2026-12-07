@@ -1,0 +1,9 @@
+{# Pastilles posées sur la photo d'un produit (fond plein, jamais du texte nu sur la photo). Paramètre : product #}
+{% set badges = product_badges(product) %}
+{% if badges|length > 0 %}
+    <span class="badges">
+        {% for badge in badges %}
+            <span class="badge badge--{{ badge.tone }}">{{ ux_icon(badge.icon, {class: 'icon'}) }}<span>{{ badge.label }}</span></span>
+        {% endfor %}
+    </span>
+{% endif %}

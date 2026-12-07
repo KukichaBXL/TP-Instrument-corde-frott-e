@@ -281,6 +281,6 @@ final class AuthentificationTest extends WebTestCase
 
         $this->client->request('GET', '/admin');
 
-        self::assertResponseRedirects(null, null, 'Le tableau de bord redirige vers les commandes.');
+        self::assertResponseIsSuccessful('Le tableau de bord s\'affiche pour un administrateur.');
     }
 }

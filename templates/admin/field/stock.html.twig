@@ -1,0 +1,6 @@
+{# Champ « stock » : badge « Rupture » à 0, sinon la quantité. #}
+{% if field.value == 0 %}
+    <span class="adm-badge adm-badge--out">{{ ux_icon('tabler:package-off', {class: 'adm-icon'}) }}<span>Rupture</span></span>
+{% else %}
+    <span class="adm-number">{{ field.value }}</span>
+{% endif %}

@@ -26,7 +26,7 @@
                     </td>
                     <td>{{ line.product.priceInCents|price }}</td>
                     <td>{{ line.quantity }}</td>
-                    <td>{{ line.lineTotalInCents|price }}</td>
+                    <td class="cart-table__total">{{ line.lineTotalInCents|price }}</td>
                 </tr>
             {% endfor %}
         </tbody>
@@ -38,11 +38,11 @@
         </tfoot>
     </table>
 
-    <p class="note">Le paiement se fait à l'étape suivante, sur une passerelle simulée : aucune donnée bancaire n'est demandée.</p>
+    <p class="note note--icon">{{ ux_icon('tabler:shield-lock', {class: 'icon'}) }}<span>Le paiement se fait à l'étape suivante, sur une passerelle simulée : aucune donnée bancaire n'est demandée.</span></p>
 
     <form class="form-actions" method="post" action="{{ path('app_checkout_place') }}">
         <input type="hidden" name="_token" value="{{ csrf_token('checkout') }}">
-        <button type="submit" class="button">Confirmer la commande</button>
-        <a href="{{ path('app_cart') }}">Modifier le panier</a>
+        <button type="submit" class="button"><span>Confirmer la commande</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon button__icon button__icon--slide'}) }}</button>
+        <a class="back-link" href="{{ path('app_cart') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Modifier le panier</span></a>
     </form>
 {% endblock %}

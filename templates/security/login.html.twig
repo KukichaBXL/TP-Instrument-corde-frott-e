@@ -15,25 +15,31 @@
             {% if error %}
                 {# Blocage anti force brute : message distinct, sans révéler si le compte existe #}
                 {% if error.messageKey starts with "Too many failed login attempts" %}
-                    <div class="flash flash--error" role="alert">Trop de tentatives, réessayez plus tard.</div>
+                    {{ include('_partials/flash.html.twig', {type: 'error', text: 'Trop de tentatives, réessayez plus tard.'}) }}
                 {% else %}
-                    <div class="flash flash--error" role="alert">Identifiants invalides.</div>
+                    {{ include('_partials/flash.html.twig', {type: 'error', text: 'Identifiants invalides.'}) }}
                 {% endif %}
             {% endif %}
 
             <form class="auth-form" method="post" action="{{ path('app_login') }}">
                 <div class="form-row">
                     <label for="username">Adresse e-mail</label>
-                    <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+                    <div class="field">
+                        {{ ux_icon('tabler:mail', {class: 'icon field__icon'}) }}
+                        <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+                    </div>
                 </div>
                 <div class="form-row">
                     <label for="password">Mot de passe</label>
-                    <input type="password" id="password" name="_password" autocomplete="current-password" required>
+                    <div class="field">
+                        {{ ux_icon('tabler:lock', {class: 'icon field__icon'}) }}
+                        <input type="password" id="password" name="_password" autocomplete="current-password" required>
+                    </div>
                 </div>
 
                 <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
 
-                <button type="submit" class="button">Se connecter</button>
+                <button type="submit" class="button">{{ ux_icon('tabler:login', {class: 'icon button__icon'}) }}<span>Se connecter</span></button>
             </form>
 
             <p class="auth__alt">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>

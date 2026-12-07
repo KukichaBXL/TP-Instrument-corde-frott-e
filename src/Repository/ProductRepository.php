@@ -45,6 +45,38 @@ class ProductRepository extends ServiceEntityRepository
     }
 
     /**
+     * Nombre de produits en rupture (stock à 0).
+     */
+    public function countOutOfStock(): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->andWhere('p.stock = 0')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Accessoires dont le stock est inférieur ou égal au seuil, les plus dégarnis d'abord.
+     * Les instruments et archets sont des pièces uniques (stock 1 normal) : ils sont exclus.
+     *
+     * @return list<Product>
+     */
+    public function findAccessoriesLowStock(int $threshold, int $limit): array
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.category = :category')
+            ->andWhere('p.stock <= :threshold')
+            ->setParameter('category', InstrumentCategory::Accessory)
+            ->setParameter('threshold', $threshold)
+            ->orderBy('p.stock', 'ASC')
+            ->addOrderBy('p.name', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Sélection d'exception : produits mis en avant et en stock, du plus récent au plus ancien.
      *
      * @return list<Product>

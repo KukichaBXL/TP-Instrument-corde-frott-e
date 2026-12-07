@@ -81,33 +81,6 @@
         "modifications": "redimensionnée, recompressée, métadonnées supprimées"
     },
     {
-        "fichier": "fixtures/images/archet-1.jpg",
-        "titre": "Arc de violí.JPG",
-        "auteur": "Patian",
-        "licence": "CC BY-SA 3.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.fr",
-        "source": "https://commons.wikimedia.org/wiki/File:Arc_de_viol%C3%AD.JPG",
-        "modifications": "redimensionnée, recompressée, métadonnées supprimées"
-    },
-    {
-        "fichier": "fixtures/images/archet-2.jpg",
-        "titre": "Three bow frogs.jpg",
-        "auteur": "Just plain Bill (auteur présumé d'après les revendications de droits)",
-        "licence": "Domaine public",
-        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/deed.fr",
-        "source": "https://commons.wikimedia.org/wiki/File:Three_bow_frogs.jpg",
-        "modifications": "redimensionnée, recompressée, métadonnées supprimées"
-    },
-    {
-        "fichier": "fixtures/images/archet-3.jpg",
-        "titre": "Violin Bow MET 250535.jpg",
-        "auteur": "Auteur inconnu (The Metropolitan Museum of Art, New York)",
-        "licence": "CC0",
-        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
-        "source": "https://commons.wikimedia.org/wiki/File:Violin_Bow_MET_250535.jpg",
-        "modifications": "redimensionnée, recompressée, métadonnées supprimées"
-    },
-    {
         "fichier": "fixtures/images/accessoire-colophane.jpg",
         "titre": "Rosin.JPG",
         "auteur": "Jibi44 (retouchée par historicair)",
@@ -144,75 +117,30 @@
         "modifications": "redimensionnée, recompressée, métadonnées supprimées"
     },
     {
-        "fichier": "fixtures/images/met-503010-violon.jpg",
-        "titre": "\"Francesca\" Violin",
-        "auteur": "Antonio Stradivari, Crémone, 1694 (The Metropolitan Museum of Art, New York)",
-        "licence": "CC0 1.0 (domaine public)",
-        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
-        "source": "https://www.metmuseum.org/art/collection/search/503010",
-        "modifications": "redimensionnée, recompressée"
-    },
-    {
         "fichier": "fixtures/images/met-504514-violon.jpg",
         "titre": "Violin",
-        "auteur": "Carlo Antonio Testore, 1737 (The Metropolitan Museum of Art, New York)",
+        "auteur": "Carlo Antonio Testore, Milan, 1737 (The Metropolitan Museum of Art, New York)",
         "licence": "CC0 1.0 (domaine public)",
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
         "source": "https://www.metmuseum.org/art/collection/search/504514",
         "modifications": "redimensionnée, recompressée"
     },
     {
-        "fichier": "fixtures/images/met-503045-violon.jpg",
-        "titre": "\"Gould\" Violin",
-        "auteur": "Antonio Stradivari, Crémone, 1693 (The Metropolitan Museum of Art, New York)",
-        "licence": "CC0 1.0 (domaine public)",
-        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
-        "source": "https://www.metmuseum.org/art/collection/search/503045",
-        "modifications": "redimensionnée, recompressée"
-    },
-    {
-        "fichier": "fixtures/images/met-505718-alto.jpg",
-        "titre": "Viola",
-        "auteur": "Robert Horne, 1757 (The Metropolitan Museum of Art, New York)",
-        "licence": "CC0 1.0 (domaine public)",
-        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
-        "source": "https://www.metmuseum.org/art/collection/search/505718",
-        "modifications": "redimensionnée, recompressée"
-    },
-    {
         "fichier": "fixtures/images/met-503931-alto.jpg",
         "titre": "Viola",
-        "auteur": "Benjamin Banks, 1791 (The Metropolitan Museum of Art, New York)",
+        "auteur": "Benjamin Banks, Salisbury, 1791 (The Metropolitan Museum of Art, New York)",
         "licence": "CC0 1.0 (domaine public)",
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
         "source": "https://www.metmuseum.org/art/collection/search/503931",
         "modifications": "redimensionnée, recompressée"
     },
     {
-        "fichier": "fixtures/images/met-505461-violoncelle.jpg",
-        "titre": "Violoncello",
-        "auteur": "Jean Baptiste Vuillaume, milieu du XIXe siècle (The Metropolitan Museum of Art, New York)",
-        "licence": "CC0 1.0 (domaine public)",
-        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
-        "source": "https://www.metmuseum.org/art/collection/search/505461",
-        "modifications": "redimensionnée, recompressée"
-    },
-    {
         "fichier": "fixtures/images/met-503234-violoncelle.jpg",
         "titre": "Violoncello",
-        "auteur": "François-Louis Pique, vers 1800 (The Metropolitan Museum of Art, New York)",
+        "auteur": "Attribué à François-Louis Pique, Paris, vers 1800 (The Metropolitan Museum of Art, New York)",
         "licence": "CC0 1.0 (domaine public)",
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
         "source": "https://www.metmuseum.org/art/collection/search/503234",
-        "modifications": "redimensionnée, recompressée"
-    },
-    {
-        "fichier": "fixtures/images/met-503176-contrebasse.jpg",
-        "titre": "Double Bass",
-        "auteur": "Bartolomeo Cristofori, XVIIIe siècle (The Metropolitan Museum of Art, New York)",
-        "licence": "CC0 1.0 (domaine public)",
-        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
-        "source": "https://www.metmuseum.org/art/collection/search/503176",
         "modifications": "redimensionnée, recompressée"
     },
     {
@@ -232,5 +160,77 @@
         "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
         "source": "https://www.metmuseum.org/art/collection/search/503057",
         "modifications": "redimensionnée, recompressée"
+    },
+    {
+        "fichier": "fixtures/images/met-504401-violon.jpg",
+        "titre": "Violin",
+        "auteur": "August Martin Gemünder (August Gemünder & Sons), New York, 1893 (The Metropolitan Museum of Art, New York)",
+        "licence": "CC0 1.0 (domaine public)",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+        "source": "https://www.metmuseum.org/art/collection/search/504401",
+        "modifications": "redimensionnée, recompressée"
+    },
+    {
+        "fichier": "fixtures/images/met-504515-violon.jpg",
+        "titre": "Violin",
+        "auteur": "François-Louis Pique, Paris, 1803 (The Metropolitan Museum of Art, New York)",
+        "licence": "CC0 1.0 (domaine public)",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+        "source": "https://www.metmuseum.org/art/collection/search/504515",
+        "modifications": "redimensionnée, recompressée"
+    },
+    {
+        "fichier": "fixtures/images/met-504403-alto.jpg",
+        "titre": "Viola",
+        "auteur": "August Martin Gemünder (August Gemünder & Sons), New York, 1893 (The Metropolitan Museum of Art, New York)",
+        "licence": "CC0 1.0 (domaine public)",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+        "source": "https://www.metmuseum.org/art/collection/search/504403",
+        "modifications": "redimensionnée, recompressée"
+    },
+    {
+        "fichier": "fixtures/images/met-504404-violoncelle.jpg",
+        "titre": "Violoncello",
+        "auteur": "August Martin Gemünder (August Gemünder & Sons), New York, 1893 (The Metropolitan Museum of Art, New York)",
+        "licence": "CC0 1.0 (domaine public)",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+        "source": "https://www.metmuseum.org/art/collection/search/504404",
+        "modifications": "redimensionnée, recompressée"
+    },
+    {
+        "fichier": "fixtures/images/met-501551-contrebasse.jpg",
+        "titre": "Double Bass and Bow",
+        "auteur": "Charles Plumerel, Paris, seconde moitié du XVIIIe siècle (The Metropolitan Museum of Art, New York)",
+        "licence": "CC0 1.0 (domaine public)",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+        "source": "https://www.metmuseum.org/art/collection/search/501551",
+        "modifications": "redimensionnée, recompressée"
+    },
+    {
+        "fichier": "fixtures/images/met-504517-archet.jpg",
+        "titre": "Bow",
+        "auteur": "François Nicolas Voirin, Paris, 1860-1880 (The Metropolitan Museum of Art, New York)",
+        "licence": "CC0 1.0 (domaine public)",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+        "source": "https://www.metmuseum.org/art/collection/search/504517",
+        "modifications": "détourée, fond uniformisé, pivotée en diagonale et recadrée en 4:5 (1200 × 1500 px), recompressée"
+    },
+    {
+        "fichier": "fixtures/images/met-504518-archet.jpg",
+        "titre": "Bow",
+        "auteur": "Alfred Joseph Lamy, Paris, 1900-1920 (The Metropolitan Museum of Art, New York)",
+        "licence": "CC0 1.0 (domaine public)",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+        "source": "https://www.metmuseum.org/art/collection/search/504518",
+        "modifications": "détourée, fond uniformisé, pivotée en diagonale et recadrée en 4:5 (1200 × 1500 px), recompressée"
+    },
+    {
+        "fichier": "fixtures/images/met-503154-archet.jpg",
+        "titre": "Violoncello Bow",
+        "auteur": "James Dodd, Londres, début du XIXe siècle (The Metropolitan Museum of Art, New York)",
+        "licence": "CC0 1.0 (domaine public)",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+        "source": "https://www.metmuseum.org/art/collection/search/503154",
+        "modifications": "détourée, fond uniformisé, pivotée en diagonale et recadrée en 4:5 (1200 × 1500 px), recompressée"
     }
 ]

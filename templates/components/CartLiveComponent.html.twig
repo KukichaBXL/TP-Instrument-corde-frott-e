@@ -1,12 +1,16 @@
 {% set cart = this.cart %}
 <div{{ attributes }}>
     {% if cart.adjusted %}
-        <div class="flash flash--warning" role="status">Votre panier a été ajusté selon les disponibilités.</div>
+        {{ include('_partials/flash.html.twig', {type: 'warning', text: 'Votre panier a été ajusté selon les disponibilités.'}) }}
     {% endif %}
 
     {% if cart.isEmpty %}
-        <p>Votre panier est vide.</p>
-        <p><a href="{{ path('app_catalogue') }}">Parcourir le catalogue</a></p>
+        <div class="empty-state empty-state--large">
+            {{ ux_icon('tabler:shopping-bag', {class: 'icon empty-state__icon'}) }}
+            <p class="empty-state__title">Votre panier est vide.</p>
+            <p class="empty-state__text">Les instruments de la maison n'attendent que vous.</p>
+            <p><a class="button" href="{{ path('app_catalogue') }}"><span>Parcourir le catalogue</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon button__icon button__icon--slide'}) }}</a></p>
+        </div>
     {% else %}
         <table class="cart-table">
             <thead>
@@ -27,13 +31,15 @@
                         </td>
                         <td>{{ line.product.priceInCents|price }}</td>
                         <td class="cart-table__qty">
-                            <button type="button" class="button button--small" aria-label="Diminuer la quantité" data-action="live#action" data-live-action-param="decrement" data-live-product-id-param="{{ line.product.id }}">&minus;</button>
-                            <span>{{ line.quantity }}</span>
-                            <button type="button" class="button button--small" aria-label="Augmenter la quantité" data-action="live#action" data-live-action-param="increment" data-live-product-id-param="{{ line.product.id }}" {{ line.quantity >= min(line.product.stock, this.maxQuantity) ? 'disabled' }}>+</button>
+                            <span class="stepper">
+                                <button type="button" class="stepper__button" aria-label="Diminuer la quantité" data-action="live#action" data-live-action-param="decrement" data-live-product-id-param="{{ line.product.id }}">{{ ux_icon('tabler:minus', {class: 'icon'}) }}</button>
+                                <span class="stepper__value" aria-live="polite">{{ line.quantity }}</span>
+                                <button type="button" class="stepper__button" aria-label="Augmenter la quantité" data-action="live#action" data-live-action-param="increment" data-live-product-id-param="{{ line.product.id }}" {{ line.quantity >= min(line.product.stock, this.maxQuantity) ? 'disabled' }}>{{ ux_icon('tabler:plus', {class: 'icon'}) }}</button>
+                            </span>
                         </td>
-                        <td>{{ line.lineTotalInCents|price }}</td>
+                        <td class="cart-table__total">{{ line.lineTotalInCents|price }}</td>
                         <td>
-                            <button type="button" class="link-button" data-action="live#action" data-live-action-param="remove" data-live-product-id-param="{{ line.product.id }}">Retirer</button>
+                            <button type="button" class="icon-button icon-button--danger" aria-label="Retirer {{ line.product.name }} du panier" data-action="live#action" data-live-action-param="remove" data-live-product-id-param="{{ line.product.id }}">{{ ux_icon('tabler:trash', {class: 'icon'}) }}</button>
                         </td>
                     </tr>
                 {% endfor %}
@@ -41,16 +47,14 @@
             <tfoot>
                 <tr>
                     <th scope="row" colspan="3">Sous-total ({{ cart.totalQuantity }} article{{ cart.totalQuantity > 1 ? 's' }})</th>
-                    <td colspan="2"><strong>{{ cart.subtotalInCents|price }}</strong></td>
+                    <td colspan="2"><strong class="subtotal" data-controller="pop" data-count="{{ cart.subtotalInCents }}">{{ cart.subtotalInCents|price }}</strong></td>
                 </tr>
             </tfoot>
         </table>
 
-        <p>
-            <button type="button" class="link-button" data-action="live#action" data-live-action-param="clear">Vider le panier</button>
-        </p>
-        <p>
-            <a class="button" href="{{ path('app_checkout') }}">Commander</a>
-        </p>
+        <div class="cart-actions">
+            <button type="button" class="link-button" data-action="live#action" data-live-action-param="clear">{{ ux_icon('tabler:trash', {class: 'icon'}) }} Vider le panier</button>
+            <a class="button" href="{{ path('app_checkout') }}"><span>Commander</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon button__icon button__icon--slide'}) }}</a>
+        </div>
     {% endif %}
 </div>

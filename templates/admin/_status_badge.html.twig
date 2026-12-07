@@ -1,0 +1,2 @@
+{# Badge sobre de statut de commande (admin) : icône + libellé ; le style de trait différencie, pas la couleur. Paramètre : status (OrderStatus) #}
+<span class="adm-badge adm-badge--{{ status.value }}">{{ ux_icon(status.icon, {class: 'adm-icon'}) }}<span>{{ status.label }}</span></span>

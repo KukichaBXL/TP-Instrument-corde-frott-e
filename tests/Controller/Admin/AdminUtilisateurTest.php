@@ -87,6 +87,6 @@ final class AdminUtilisateurTest extends WebTestCase
         $valeurs['User']['roles'] = [];
         $this->client->request($formulaire->getMethod(), $formulaire->getUri(), $valeurs);
 
-        self::assertContains('ROLE_ADMIN', $this->rolesEnBase('admin@exemple.test'), 'L\'administrateur doit conserver ROLE_ADMIN.');
+        self::assertContains('ROLE_ADMIN', $this->rolesEnBase(UserFactory::ADMIN_EMAIL), 'L\'administrateur doit conserver ROLE_ADMIN.');
     }
 }

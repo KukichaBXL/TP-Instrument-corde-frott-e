@@ -1,18 +1,22 @@
 {# Les quatre engagements de la maison (accueil, fiche produit, panier). Paramètre optionnel : compact (bool). #}
 <ul class="reassurance{{ compact|default(false) ? ' reassurance--compact' }}">
-    <li class="reassurance__item">
+    <li class="reassurance__item" data-reveal-item>
+        <span class="reassurance__icon">{{ ux_icon('tabler:certificate', {class: 'icon'}) }}</span>
         <strong class="reassurance__title">Expertise &amp; certificat</strong>
         <span class="reassurance__text">Chaque pièce est examinée par notre atelier et remise avec son certificat d'authenticité.</span>
     </li>
-    <li class="reassurance__item">
+    <li class="reassurance__item" data-reveal-item>
+        <span class="reassurance__icon">{{ ux_icon('tabler:truck-delivery', {class: 'icon'}) }}</span>
         <strong class="reassurance__title">Livraison assurée</strong>
         <span class="reassurance__text">Emballage d'atelier et transport assuré à la valeur de l'instrument, de la porte de l'atelier à la vôtre.</span>
     </li>
-    <li class="reassurance__item">
+    <li class="reassurance__item" data-reveal-item>
+        <span class="reassurance__icon">{{ ux_icon('tabler:calendar-check', {class: 'icon'}) }}</span>
         <strong class="reassurance__title">Essai de 14 jours</strong>
         <span class="reassurance__text">Jouez-le chez vous, dans votre acoustique, avant de vous décider.</span>
     </li>
-    <li class="reassurance__item">
+    <li class="reassurance__item" data-reveal-item>
+        <span class="reassurance__icon">{{ ux_icon('tabler:tools', {class: 'icon'}) }}</span>
         <strong class="reassurance__title">Atelier d'entretien</strong>
         <span class="reassurance__text">Réglages, âme, chevalet, cordes : votre instrument reste suivi par nos luthiers.</span>
     </li>

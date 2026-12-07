@@ -12,34 +12,37 @@
         <div class="contact-page__columns">
             <div class="contact-form">
                 {% if limited %}
-                    <p class="flash flash--error" role="alert">Vous avez envoyé trop de messages en peu de temps. Veuillez patienter quelques minutes avant de réessayer.</p>
+                    {{ include('_partials/flash.html.twig', {type: 'error', text: 'Vous avez envoyé trop de messages en peu de temps. Veuillez patienter quelques minutes avant de réessayer.'}) }}
                 {% endif %}
 
                 {{ form_start(form, {attr: {class: 'contact-form__form', novalidate: 'novalidate'}}) }}
-                    {{ form_row(form.name) }}
-                    {{ form_row(form.email) }}
-                    {{ form_row(form.subject) }}
-                    {{ form_row(form.message) }}
+                    {{ include('_partials/form_field.html.twig', {field: form.name, icon: 'tabler:user'}) }}
+                    {{ include('_partials/form_field.html.twig', {field: form.email, icon: 'tabler:mail'}) }}
+                    {{ include('_partials/form_field.html.twig', {field: form.subject, icon: 'tabler:tag'}) }}
+                    {{ include('_partials/form_field.html.twig', {field: form.message, icon: 'tabler:message-circle'}) }}
                     {{ form_row(form.website) }}
 
-                    <button type="submit" class="button">Envoyer le message</button>
+                    <button type="submit" class="button">{{ ux_icon('tabler:send', {class: 'icon button__icon'}) }}<span>Envoyer le message</span></button>
                 {{ form_end(form) }}
             </div>
 
             <aside class="contact-aside">
                 <h2>La maison</h2>
                 <address class="contact-aside__address">
+                    {{ ux_icon('tabler:map-pin', {class: 'icon'}) }}
+                    <span>
                     {{ brand_name }}<br>
                     {{ maison.address_street }}<br>
                     {{ maison.address_city }}<br>
                     {{ maison.address_country }}
+                    </span>
                 </address>
                 <dl class="contact-aside__details">
-                    <dt>Téléphone</dt>
+                    <dt>{{ ux_icon('tabler:phone', {class: 'icon'}) }}<span>Téléphone</span></dt>
                     <dd>{{ maison.phone }}</dd>
-                    <dt>E-mail</dt>
+                    <dt>{{ ux_icon('tabler:mail', {class: 'icon'}) }}<span>E-mail</span></dt>
                     <dd><a href="mailto:{{ maison.email }}">{{ maison.email }}</a></dd>
-                    <dt>Horaires</dt>
+                    <dt>{{ ux_icon('tabler:clock', {class: 'icon'}) }}<span>Horaires</span></dt>
                     <dd>{{ maison.hours }}</dd>
                 </dl>
                 <p class="contact-aside__note">Maison fictive : ces coordonnées sont celles d'un site de démonstration.</p>

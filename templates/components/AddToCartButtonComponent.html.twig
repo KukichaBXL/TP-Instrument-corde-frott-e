@@ -1,12 +1,15 @@
 <div{{ attributes }}>
     {% if product.stock > 0 %}
-        <label for="qty-{{ product.id }}">Quantité</label>
-        <input id="qty-{{ product.id }}" type="number" min="1" max="{{ this.maxQuantity }}" data-model="quantity" value="{{ quantity }}" class="qty-input">
+        <div class="qty-field">
+            <label for="qty-{{ product.id }}">Quantité</label>
+            <input id="qty-{{ product.id }}" type="number" min="1" max="{{ this.maxQuantity }}" data-model="quantity" value="{{ quantity }}" class="qty-input">
+        </div>
     {% endif %}
     <button type="button" class="button" data-action="live#action" data-live-action-param="add" {{ product.stock == 0 ? 'disabled' }}>
-        {{ product.stock > 0 ? 'Ajouter au panier' : 'Indisponible' }}
+        {{ ux_icon(product.stock > 0 ? 'tabler:shopping-bag' : 'tabler:ban', {class: 'icon button__icon'}) }}
+        <span>{{ product.stock > 0 ? 'Ajouter au panier' : 'Indisponible' }}</span>
     </button>
     {% if feedback %}
-        <p class="cart-feedback" role="status">{{ feedback }}</p>
+        <p class="cart-feedback" role="status">{{ ux_icon('tabler:circle-check', {class: 'icon'}) }}<span>{{ feedback }}</span></p>
     {% endif %}
 </div>

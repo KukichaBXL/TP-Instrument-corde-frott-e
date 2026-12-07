@@ -1,0 +1,76 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Tableau de bord{% endblock %}
+
+{% block main %}
+    <div class="adm-dashboard">
+        <section class="adm-tiles" aria-label="Indicateurs">
+            <a class="adm-tile{{ orders_to_ship > 0 ? ' adm-tile--attention' }}" href="{{ ea_url().setController(order_crud).setAction('index').generateUrl() }}">
+                {{ ux_icon('tabler:truck-delivery', {class: 'adm-tile__icon'}) }}
+                <span class="adm-tile__value" data-indicator="a-expedier">{{ orders_to_ship }}</span>
+                <span class="adm-tile__label">Commandes à expédier</span>
+            </a>
+            <a class="adm-tile" href="{{ ea_url().setController(order_crud).setAction('index').generateUrl() }}">
+                {{ ux_icon('tabler:hourglass', {class: 'adm-tile__icon'}) }}
+                <span class="adm-tile__value" data-indicator="en-attente">{{ orders_pending }}</span>
+                <span class="adm-tile__label">En attente de paiement</span>
+            </a>
+            <div class="adm-tile">
+                {{ ux_icon('tabler:currency-euro', {class: 'adm-tile__icon'}) }}
+                <span class="adm-tile__value" data-indicator="chiffre-affaires">{{ revenue_in_cents|price }}</span>
+                <span class="adm-tile__label">Chiffre d'affaires encaissé</span>
+            </div>
+            <a class="adm-tile{{ products_out_of_stock > 0 ? ' adm-tile--attention' }}" href="{{ ea_url().setController(product_crud).setAction('index').generateUrl() }}">
+                {{ ux_icon('tabler:package-off', {class: 'adm-tile__icon'}) }}
+                <span class="adm-tile__value" data-indicator="ruptures">{{ products_out_of_stock }}</span>
+                <span class="adm-tile__label">Produits en rupture</span>
+            </a>
+        </section>
+
+        <div class="adm-panels">
+            <section class="adm-panel">
+                <h2 class="adm-panel__title">{{ ux_icon('tabler:receipt', {class: 'adm-icon'}) }}Dernières commandes</h2>
+                {% if latest_orders|length > 0 %}
+                    <table class="adm-table">
+                        <thead>
+                            <tr><th scope="col">Date</th><th scope="col">Client</th><th scope="col">Total</th><th scope="col">Statut</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for order in latest_orders %}
+                                <tr>
+                                    <td><a href="{{ ea_url().setController(order_crud).setAction('detail').setEntityId(order.id.toRfc4122).generateUrl() }}">{{ order.createdAt|date('d/m/Y H:i') }}</a></td>
+                                    <td>{{ order.customer.email }}</td>
+                                    <td class="adm-number">{{ order.totalInCents|price }}</td>
+                                    <td>{{ include('admin/_status_badge.html.twig', {status: order.status}) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="adm-empty">Aucune commande pour le moment.</p>
+                {% endif %}
+            </section>
+
+            <section class="adm-panel">
+                <h2 class="adm-panel__title">{{ ux_icon('tabler:alert-triangle', {class: 'adm-icon'}) }}Accessoires à réapprovisionner</h2>
+                {% if low_stock_products|length > 0 %}
+                    <ul class="adm-list">
+                        {% for product in low_stock_products %}
+                            <li>
+                                <a href="{{ ea_url().setController(product_crud).setAction('edit').setEntityId(product.id.toRfc4122).generateUrl() }}">{{ product.name }}</a>
+                                {% if product.stock == 0 %}
+                                    <span class="adm-badge adm-badge--out">{{ ux_icon('tabler:package-off', {class: 'adm-icon'}) }}<span>Rupture</span></span>
+                                {% else %}
+                                    <span class="adm-number">{{ product.stock }} en stock</span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <p class="adm-note">Accessoires dont le stock est de {{ low_stock_threshold }} ou moins. Les instruments et archets sont des pièces uniques : un stock de 1 est normal.</p>
+                {% else %}
+                    <p class="adm-empty">Aucun accessoire en stock faible.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

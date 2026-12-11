@@ -1,0 +1,7 @@
+{# Adresse postale. Paramètre : address (PostalAddress). Téléphone en dernière ligne si présent. #}
+<address class="postal-address">
+    {% for line in address.toLines %}
+        <span>{{ line }}</span>
+    {% endfor %}
+    {% if address.phone %}<span class="postal-address__phone">{{ ux_icon('tabler:phone', {class: 'icon'}) }} {{ address.phone }}</span>{% endif %}
+</address>

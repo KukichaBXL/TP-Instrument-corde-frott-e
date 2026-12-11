@@ -46,6 +46,14 @@ final class UserFactory extends PersistentObjectFactory
     }
 
     /**
+     * Compte dont l'adresse e-mail n'est pas confirmée (les comptes de démo sont vérifiés par défaut).
+     */
+    public function nonVerifie(): static
+    {
+        return $this->with(['verified' => false]);
+    }
+
+    /**
      * Définit le mot de passe en clair ; seul le hash est stocké.
      */
     public function withMotDePasse(string $motDePasse): static
@@ -58,6 +66,7 @@ final class UserFactory extends PersistentObjectFactory
         return [
             'email' => self::faker()->unique()->safeEmail(),
             'roles' => [],
+            'verified' => true,
             'password' => $this->hasher(self::MOT_DE_PASSE_DEMO),
         ];
     }

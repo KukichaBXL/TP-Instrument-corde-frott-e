@@ -57,23 +57,23 @@ class ProductRepository extends ServiceEntityRepository
     }
 
     /**
-     * Accessoires dont le stock est inférieur ou égal au seuil, les plus dégarnis d'abord.
-     * Les instruments et archets sont des pièces uniques (stock 1 normal) : ils sont exclus.
+     * Produits dont le stock a atteint leur seuil d'alerte (seuil défini seulement), les plus dégarnis d'abord.
      *
      * @return list<Product>
      */
-    public function findAccessoriesLowStock(int $threshold, int $limit): array
+    public function findLowStock(int $limit): array
     {
-        return $this->createQueryBuilder('p')
-            ->andWhere('p.category = :category')
-            ->andWhere('p.stock <= :threshold')
-            ->setParameter('category', InstrumentCategory::Accessory)
-            ->setParameter('threshold', $threshold)
+        /** @var list<Product> $products */
+        $products = $this->createQueryBuilder('p')
+            ->andWhere('p.lowStockThreshold IS NOT NULL')
+            ->andWhere('p.stock <= p.lowStockThreshold')
             ->orderBy('p.stock', 'ASC')
             ->addOrderBy('p.name', 'ASC')
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+
+        return $products;
     }
 
     /**

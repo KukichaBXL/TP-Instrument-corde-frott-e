@@ -7,6 +7,7 @@ namespace App\Tests\Workflow;
 use App\Entity\Order;
 use App\Entity\User;
 use App\Enum\OrderStatus;
+use App\Tests\Support\AdresseTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
@@ -14,6 +15,8 @@ use Symfony\Component\Workflow\WorkflowInterface;
 
 final class OrderProcessTest extends KernelTestCase
 {
+    use AdresseTestTrait;
+
     /** Chemin de transitions menant à chaque statut depuis une commande neuve. */
     private const array CHEMINS = [
         'cart' => [],
@@ -34,7 +37,7 @@ final class OrderProcessTest extends KernelTestCase
 
     private function commandeAuStatut(string $statut): Order
     {
-        $commande = new Order(new User());
+        $commande = new Order(new User(), self::adresse());
         foreach (self::CHEMINS[$statut] as $transition) {
             $this->workflow->apply($commande, $transition);
         }
@@ -52,7 +55,7 @@ final class OrderProcessTest extends KernelTestCase
 
     public function testUneCommandeNeuveEstAuStatutPanier(): void
     {
-        $commande = new Order(new User());
+        $commande = new Order(new User(), self::adresse());
 
         self::assertSame(OrderStatus::Cart, $commande->getStatus());
         self::assertSame(['cart' => 1], $this->workflow->getMarking($commande)->getPlaces());
@@ -125,7 +128,7 @@ final class OrderProcessTest extends KernelTestCase
 
     public function testApresApplyLeStatutEstUneEnumEtUpdatedAtEstRenseigne(): void
     {
-        $commande = new Order(new User());
+        $commande = new Order(new User(), self::adresse());
         self::assertNull($commande->getUpdatedAt());
 
         $this->workflow->apply($commande, 'checkout');

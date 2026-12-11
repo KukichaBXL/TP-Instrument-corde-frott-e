@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mot de passe oublié{% endblock %}
+
+{% block body %}
+    <div class="auth">
+        <div class="auth__media">
+            <img class="auth__image" src="{{ asset('images/atelier-luthier.jpg') }}" alt="" width="1600" height="1067" loading="lazy">
+            <p class="auth__caption">« Un instrument se choisit comme on choisit un compagnon de route. »</p>
+        </div>
+        <div class="auth__panel">
+            <p class="eyebrow">Votre espace</p>
+            <h1>Mot de passe oublié</h1>
+
+            {% if limited %}
+                {{ include('_partials/flash.html.twig', {type: 'error', text: 'Trop de demandes en peu de temps. Veuillez patienter quelques minutes avant de réessayer.'}) }}
+            {% endif %}
+
+            <p class="note">Saisissez l'adresse e-mail de votre compte : si elle correspond à un compte, vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+
+            {{ form_start(form, {attr: {class: 'auth-form', novalidate: 'novalidate'}}) }}
+                {{ include('_partials/form_field.html.twig', {field: form.email, icon: 'tabler:mail'}) }}
+
+                <button type="submit" class="button">{{ ux_icon('tabler:send', {class: 'icon button__icon'}) }}<span>Envoyer le lien</span></button>
+            {{ form_end(form) }}
+
+            <p class="auth__alt"><a href="{{ path('app_login') }}">Retour à la connexion</a></p>
+        </div>
+    </div>
+{% endblock %}

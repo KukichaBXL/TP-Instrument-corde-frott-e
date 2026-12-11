@@ -38,6 +38,12 @@ final class FakePaymentController extends AbstractController
     {
         $this->assertFakeGatewayActive();
 
+        if (!$order->getCustomer()->isVerified()) {
+            $this->addFlash('warning', 'Confirmez votre adresse e-mail avant de payer : un lien vous a été envoyé à l\'inscription.');
+
+            return $this->redirectToRoute('app_order_show', ['id' => $order->getId()]);
+        }
+
         if (!$order->isPendingPayment()) {
             $this->addFlash('warning', 'Cette commande n\'est pas en attente de paiement.');
 
@@ -58,6 +64,12 @@ final class FakePaymentController extends AbstractController
     public function submit(#[MapEntity(id: 'id')] Order $order, PaymentResult $result): Response
     {
         $this->assertFakeGatewayActive();
+
+        if (!$order->getCustomer()->isVerified()) {
+            $this->addFlash('warning', 'Confirmez votre adresse e-mail avant de payer : un lien vous a été envoyé à l\'inscription.');
+
+            return $this->redirectToRoute('app_order_show', ['id' => $order->getId()]);
+        }
 
         [$type, $message] = match ($this->resultHandler->handle($order, $result)) {
             PaymentOutcome::Paid => ['success', 'Paiement accepté. Un email de confirmation vous a été envoyé.'],

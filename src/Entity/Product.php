@@ -38,11 +38,19 @@ class Product
     /** Prix en centimes (ex. 1999 pour 19,99 €). */
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true])]
     #[Assert\PositiveOrZero]
+    #[Assert\LessThanOrEqual(100000000, message: 'Le prix ne peut pas dépasser 1 000 000 €.')]
     private int $priceInCents = 0;
 
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true, 'default' => 0])]
     #[Assert\PositiveOrZero]
+    #[Assert\LessThanOrEqual(100000, message: 'Le stock ne peut pas dépasser {{ compared_value }}.')]
     private int $stock = 0;
+
+    /** Seuil d'alerte de stock faible (inclus) ; null = aucune alerte (instruments, pièces uniques). */
+    #[ORM\Column(type: Types::SMALLINT, nullable: true, options: ['unsigned' => true])]
+    #[Assert\PositiveOrZero]
+    #[Assert\LessThanOrEqual(1000)]
+    private ?int $lowStockThreshold = null;
 
     /** Nom du fichier seul, renseigné par Vich. */
     #[ORM\Column(length: 255, nullable: true)]
@@ -157,6 +165,10 @@ class Product
         return $this->stock;
     }
 
+    /**
+     * @internal réservé à la saisie initiale (formulaire de création, fixtures) ; toute variation ultérieure
+     *           passe par App\Service\Stock\StockManager
+     */
     public function setStock(int $stock): static
     {
         $this->stock = $stock;
@@ -164,8 +176,28 @@ class Product
         return $this;
     }
 
+    public function getLowStockThreshold(): ?int
+    {
+        return $this->lowStockThreshold;
+    }
+
+    public function setLowStockThreshold(?int $lowStockThreshold): static
+    {
+        $this->lowStockThreshold = $lowStockThreshold;
+
+        return $this;
+    }
+
+    /** Vrai si un seuil est défini et que le stock l'atteint ou passe en dessous. */
+    public function isLowStock(): bool
+    {
+        return null !== $this->lowStockThreshold && $this->stock <= $this->lowStockThreshold;
+    }
+
     /**
-     * Décrémente le stock (garde-fou : la disponibilité est vérifiée sous verrou par le gestionnaire de paiement).
+     * Décrémente le stock (garde-fou : la disponibilité est vérifiée sous verrou par l'appelant).
+     *
+     * @internal réservé à App\Service\Stock\StockManager, qui journalise le mouvement
      */
     public function decreaseStock(int $quantity): void
     {
@@ -177,6 +209,20 @@ class Product
         }
 
         $this->stock -= $quantity;
+    }
+
+    /**
+     * Incrémente le stock.
+     *
+     * @internal réservé à App\Service\Stock\StockManager, qui journalise le mouvement
+     */
+    public function increaseStock(int $quantity): void
+    {
+        if ($quantity < 1) {
+            throw new \InvalidArgumentException('La quantité à ajouter au stock doit être positive.');
+        }
+
+        $this->stock += $quantity;
     }
 
     public function getMaker(): ?string

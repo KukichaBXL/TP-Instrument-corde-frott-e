@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Factory;
 
+use App\Entity\Address;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Enum\OrderStatus;
+use App\ValueObject\PostalAddress;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
@@ -73,10 +75,29 @@ final class OrderFactory extends PersistentObjectFactory
         };
     }
 
+    /**
+     * Livre à l'adresse du carnet donnée (copiée en snapshot dans la commande).
+     */
+    public function livreeA(Address $adresse): static
+    {
+        return $this->with(['shippingAddress' => $adresse->toPostalAddress()]);
+    }
+
     protected function defaults(): array
     {
         return [
             'customer' => UserFactory::new(),
+            'shippingAddress' => new PostalAddress(
+                self::faker()->firstName(),
+                self::faker()->lastName(),
+                null,
+                self::faker()->streetAddress(),
+                null,
+                (string) self::faker()->numberBetween(1000, 9999),
+                self::faker()->city(),
+                'BE',
+                null,
+            ),
         ];
     }
 }

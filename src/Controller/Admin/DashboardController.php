@@ -39,7 +39,6 @@ class DashboardController extends AbstractDashboardController
             'products_out_of_stock' => $this->stats->productsOutOfStock(),
             'latest_orders' => $this->stats->latestOrders(),
             'low_stock_products' => $this->stats->lowStockProducts(),
-            'low_stock_threshold' => DashboardStats::LOW_STOCK_THRESHOLD,
             'order_crud' => OrderCrudController::class,
             'product_crud' => ProductCrudController::class,
         ]);
@@ -75,6 +74,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Gestion');
         yield MenuItem::linkTo(OrderCrudController::class, 'Commandes', 'receipt');
         yield MenuItem::linkTo(ProductCrudController::class, 'Produits', 'music');
+        yield MenuItem::linkTo(StockMovementCrudController::class, 'Mouvements de stock', 'history');
         yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'users');
         yield MenuItem::section();
         yield MenuItem::linkToRoute('Retour à la boutique', 'arrow-back-up', 'app_home');

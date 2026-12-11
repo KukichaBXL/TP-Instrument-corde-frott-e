@@ -86,8 +86,45 @@ final class AuthentificationTest extends WebTestCase
         $this->inscrire('court@exemple.test', 'abc');
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('main', 'au moins 8 caractères');
+        self::assertSelectorTextContains('main', 'au moins 10 caractères');
         self::assertSame(0, $this->nombreDeComptes());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function motsDePasseFaibles(): iterable
+    {
+        yield 'huit espaces' => ['        '];
+        yield 'neuf caractères' => ['abcd3fgh9'];
+        yield 'répétition' => ['aaaaaaaaaaaa'];
+    }
+
+    #[DataProvider('motsDePasseFaibles')]
+    public function testInscriptionAvecMotDePasseFaibleEstRefusee(string $motDePasse): void
+    {
+        $this->inscrire('faible@exemple.test', $motDePasse);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(0, $this->nombreDeComptes(), 'Aucun compte ne doit être créé avec un mot de passe faible.');
+    }
+
+    public function testInscriptionNormaliseLEmailEnMinuscules(): void
+    {
+        $this->inscrire('  Nouveau.Client@Exemple.TEST ', 'motdepasse-solide');
+
+        self::assertResponseRedirects('/');
+        $utilisateur = self::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'nouveau.client@exemple.test']);
+        self::assertInstanceOf(User::class, $utilisateur, "L'e-mail doit être enregistré en minuscules.");
+    }
+
+    public function testUnEmailDejaPrisEnAutreCasseEstRefuse(): void
+    {
+        UserFactory::createOne(['email' => 'pris@exemple.test']);
+
+        $this->inscrire('PRIS@Exemple.test', 'motdepasse-solide');
+
+        self::assertSame(1, $this->nombreDeComptes(), 'Un doublon en casse différente ne doit pas être créé.');
     }
 
     public function testInscriptionAvecConfirmationDifferenteEstRefusee(): void

@@ -1,0 +1,11 @@
+{# Bandeau « adresse e-mail à confirmer » avec renvoi du lien. Paramètre facultatif : retour (« commande »). #}
+{% if app.user and not app.user.verified %}
+    <div class="verify-notice" role="status">
+        <p class="note note--icon">{{ ux_icon('tabler:alert-triangle', {class: 'icon'}) }}<span>Votre adresse e-mail n'est pas encore confirmée : un lien vous a été envoyé à l'inscription. Il est nécessaire pour passer commande et payer.</span></p>
+        <form method="post" action="{{ path('app_verify_email_resend') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('verify_email_resend') }}">
+            {% if retour|default(null) %}<input type="hidden" name="retour" value="{{ retour }}">{% endif %}
+            <button type="submit" class="button button--secondary"><span>Renvoyer le lien de confirmation</span>{{ ux_icon('tabler:send', {class: 'icon button__icon'}) }}</button>
+        </form>
+    </div>
+{% endif %}

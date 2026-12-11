@@ -25,6 +25,12 @@ final class PaymentController extends AbstractController
     #[IsGranted(OrderVoter::VIEW, 'order')]
     public function start(#[MapEntity(id: 'id')] Order $order): Response
     {
+        if (!$order->getCustomer()->isVerified()) {
+            $this->addFlash('warning', 'Confirmez votre adresse e-mail avant de payer : un lien vous a été envoyé à l\'inscription.');
+
+            return $this->redirectToRoute('app_order_show', ['id' => $order->getId()]);
+        }
+
         if (!$order->isPendingPayment()) {
             $this->addFlash('warning', 'Cette commande n\'est pas en attente de paiement.');
 

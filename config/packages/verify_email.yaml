@@ -1,0 +1,3 @@
+symfonycasts_verify_email:
+    # Lien de confirmation (inscription, changement d'e-mail) valable 1 heure (ADR 0007).
+    lifetime: 3600

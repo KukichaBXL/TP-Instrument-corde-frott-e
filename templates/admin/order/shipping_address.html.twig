@@ -1,0 +1,7 @@
+{# Adresse de livraison : snapshot de la commande (PostalAddress), ou mention si la commande est antérieure. #}
+{% if field.value %}
+    {% for ligne in field.value.toLines %}{{ ligne }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+    {% if field.value.phone %}<br>Tél. {{ field.value.phone }}{% endif %}
+{% else %}
+    <span class="text-muted">Adresse non renseignée</span>
+{% endif %}

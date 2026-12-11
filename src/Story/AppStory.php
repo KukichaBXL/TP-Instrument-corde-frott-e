@@ -6,6 +6,7 @@ namespace App\Story;
 
 use App\Entity\Product;
 use App\Enum\OrderStatus;
+use App\Factory\AddressFactory;
 use App\Factory\OrderFactory;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
@@ -32,6 +33,27 @@ final class AppStory extends Story
             $produits[] = ProductFactory::createOne($fiche);
         }
 
+        // Carnet d'adresses de démo : une adresse par défaut par compte, une seconde pour le client de démo.
+        $adresses = [];
+        foreach ([$client, ...$clients] as $utilisateur) {
+            $adresses[$utilisateur->getEmail()] = AddressFactory::new([
+                'owner' => $utilisateur,
+                'firstName' => 'Camille',
+                'lastName' => 'Dupont',
+            ])->parDefaut()->create();
+        }
+        AddressFactory::createOne([
+            'owner' => $client,
+            'label' => 'Atelier',
+            'firstName' => 'Camille',
+            'lastName' => 'Dupont',
+            'company' => 'Quatuor des Marolles',
+            'line1' => '8, rue Haute',
+            'postalCode' => '1000',
+            'city' => 'Bruxelles',
+            'countryCode' => 'BE',
+        ]);
+
         // Quelques commandes (lignes avec des produits distincts) dont le statut varie.
         $plan = [
             [$client, OrderStatus::Cart, [[0, 1], [11, 2]]],
@@ -44,6 +66,7 @@ final class AppStory extends Story
 
         foreach ($plan as [$utilisateur, $statut, $lignes]) {
             OrderFactory::new(['customer' => $utilisateur])
+                ->livreeA($adresses[$utilisateur->getEmail()])
                 ->withLignes(array_map(static fn (array $l): array => [$produits[$l[0]], $l[1]], $lignes))
                 ->withStatut($statut)
                 ->create();

@@ -8,6 +8,7 @@ use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
 use App\Enum\OrderStatus;
+use App\Factory\AddressFactory;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
 use App\Service\CartService;
@@ -75,13 +76,13 @@ final class CheckoutControllerTest extends WebTestCase
     {
         $produit = $this->produit();
         $client = UserFactory::createOne();
+        AddressFactory::new(['owner' => $client])->parDefaut()->create();
         $this->connecterAvecPanier($client, [$produit->getId()->toRfc4122() => 2]);
 
         $crawler = $this->client->request('GET', '/commande');
         self::assertResponseIsSuccessful("Le récapitulatif doit s'afficher.");
-        $jeton = $crawler->filter('input[name="_token"]')->attr('value');
 
-        $this->client->request('POST', '/commande', ['_token' => $jeton]);
+        $this->client->submit($crawler->selectButton('Confirmer la commande')->form());
 
         self::assertSame(1, $this->nombreDeCommandes());
         $commande = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Order::class)->findOneBy([]);
@@ -99,11 +100,14 @@ final class CheckoutControllerTest extends WebTestCase
     public function testJetonInvalideNeCreeAucuneCommande(): void
     {
         $produit = $this->produit();
-        $this->connecterAvecPanier(UserFactory::createOne(), [$produit->getId()->toRfc4122() => 1]);
+        $client = UserFactory::createOne();
+        $adresse = AddressFactory::new(['owner' => $client])->parDefaut()->create();
+        $this->connecterAvecPanier($client, [$produit->getId()->toRfc4122() => 1]);
 
-        $this->client->request('POST', '/commande', ['_token' => 'jeton-invalide']);
+        $this->client->request('POST', '/commande', ['checkout_form' => ['address' => (string) $adresse->getId(), '_token' => 'jeton-invalide']]);
 
-        self::assertResponseStatusCodeSame(302);
+        // Le jeton CSRF est celui du formulaire : invalide, il rend le formulaire invalide (422).
+        self::assertResponseStatusCodeSame(422);
         self::assertSame(0, $this->nombreDeCommandes(), 'Aucune commande ne doit être créée avec un jeton invalide.');
     }
 
@@ -120,12 +124,14 @@ final class CheckoutControllerTest extends WebTestCase
     public function testDoublePostNeCreeQuUneSeuleCommande(): void
     {
         $produit = $this->produit();
-        $this->connecterAvecPanier(UserFactory::createOne(), [$produit->getId()->toRfc4122() => 1]);
+        $client = UserFactory::createOne();
+        AddressFactory::new(['owner' => $client])->parDefaut()->create();
+        $this->connecterAvecPanier($client, [$produit->getId()->toRfc4122() => 1]);
         $crawler = $this->client->request('GET', '/commande');
-        $jeton = $crawler->filter('input[name="_token"]')->attr('value');
+        $formulaire = $crawler->selectButton('Confirmer la commande')->form();
 
-        $this->client->request('POST', '/commande', ['_token' => $jeton]);
-        $this->client->request('POST', '/commande', ['_token' => $jeton]);
+        $this->client->submit($formulaire);
+        $this->client->submit($formulaire);
 
         self::assertSame(1, $this->nombreDeCommandes(), 'Le second POST ne doit pas créer de commande.');
         self::assertResponseRedirects('/panier', null, 'Le second POST doit renvoyer vers le panier (vide).');

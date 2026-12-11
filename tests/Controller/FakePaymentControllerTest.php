@@ -8,6 +8,7 @@ use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
 use App\Enum\OrderStatus;
+use App\Factory\AddressFactory;
 use App\Factory\UserFactory;
 use App\Service\CartService;
 use App\Tests\Support\PaiementTestTrait;
@@ -295,6 +296,7 @@ final class FakePaymentControllerTest extends WebTestCase
     public function testParcoursCompletPanierCommandePaiement(): void
     {
         $client = UserFactory::createOne();
+        AddressFactory::new(['owner' => $client])->parDefaut()->create();
         $violon = $this->creerProduit();
         $this->client->loginUser($client);
         $cookie = $this->client->getCookieJar()->get('MOCKSESSID');
@@ -305,7 +307,7 @@ final class FakePaymentControllerTest extends WebTestCase
         $session->save();
 
         $crawler = $this->client->request('GET', '/commande');
-        $this->client->request('POST', '/commande', ['_token' => $crawler->filter('input[name="_token"]')->attr('value')]);
+        $this->client->submit($crawler->selectButton('Confirmer la commande')->form());
         self::assertResponseStatusCodeSame(302);
         $this->client->followRedirect(); // /paiement/{id}
         $crawler = $this->client->followRedirect(); // /paiement-factice/{id}

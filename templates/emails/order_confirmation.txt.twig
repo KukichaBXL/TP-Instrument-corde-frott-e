@@ -9,6 +9,13 @@ Votre paiement pour la commande du {{ order.createdAt|date('d/m/Y') }} a bien é
 {% endfor %}
 
 Total : {{ order.totalInCents|price }}
+{% if order.shippingAddress %}
+
+Livraison :
+{% for ligne in order.shippingAddress.toLines %}
+{{ ligne }}
+{% endfor %}
+{% endif %}
 
 Consulter ma commande : {{ url('app_order_show', {id: order.id}) }}
 

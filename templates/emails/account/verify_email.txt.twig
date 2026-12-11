@@ -1,0 +1,14 @@
+{{ brand_name }}
+
+Confirmez votre adresse e-mail
+
+Bonjour{% if user.fullName %} {{ user.fullName }}{% endif %},
+
+Bienvenue chez {{ brand_name }}. Pour pouvoir passer commande, confirmez votre adresse e-mail. Ce lien est valable 1 heure :
+
+{{ signature.signedUrl }}
+
+Si vous n'avez pas créé de compte, ignorez simplement ce message.
+
+--
+Maison fictive, site de démonstration.

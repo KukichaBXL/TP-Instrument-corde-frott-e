@@ -1,0 +1,14 @@
+{{ brand_name }}
+
+Confirmez votre nouvelle adresse e-mail
+
+Bonjour{% if user.fullName %} {{ user.fullName }}{% endif %},
+
+Une demande de changement d'adresse e-mail a été effectuée sur votre compte : la nouvelle adresse serait {{ newEmail }}. Confirmez-la avec ce lien, valable 1 heure (vous devez être connecté à votre compte) :
+
+{{ signature.signedUrl }}
+
+Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message : l'adresse du compte ne change pas.
+
+--
+Maison fictive, site de démonstration.

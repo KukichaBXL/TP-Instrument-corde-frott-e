@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau mot de passe{% endblock %}
+
+{% block body %}
+    <div class="auth">
+        <div class="auth__media">
+            <img class="auth__image" src="{{ asset('images/atelier-detail.jpg') }}" alt="" width="1600" height="1280" loading="lazy">
+            <p class="auth__caption">Choisissez un mot de passe solide, que vous n'utilisez nulle part ailleurs.</p>
+        </div>
+        <div class="auth__panel">
+            <p class="eyebrow">Votre espace</p>
+            <h1>Nouveau mot de passe</h1>
+
+            {{ form_start(form, {attr: {class: 'auth-form', novalidate: 'novalidate'}}) }}
+                {{ include('_partials/form_field.html.twig', {field: form.newPassword.first, icon: 'tabler:key'}) }}
+                {{ include('_partials/form_field.html.twig', {field: form.newPassword.second, icon: 'tabler:shield-lock'}) }}
+                {% for error in form.newPassword.vars.errors %}
+                    <p class="field-error">{{ ux_icon('tabler:alert-circle', {class: 'icon'}) }}<span>{{ error.message }}</span></p>
+                {% endfor %}
+
+                <button type="submit" class="button">{{ ux_icon('tabler:check', {class: 'icon button__icon'}) }}<span>Enregistrer le mot de passe</span></button>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

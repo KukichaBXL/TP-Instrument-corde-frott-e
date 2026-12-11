@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Changer mon adresse e-mail{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <p class="eyebrow">Votre espace</p>
+        <h1>Changer mon adresse e-mail</h1>
+    </header>
+
+    {{ include('account/_nav.html.twig', {current: 'email'}) }}
+
+    <div class="account-panel">
+        {% if limited %}
+            {{ include('_partials/flash.html.twig', {type: 'error', text: 'Trop de tentatives en peu de temps. Veuillez patienter quelques minutes avant de réessayer.'}) }}
+        {% endif %}
+
+        <p class="note">Adresse actuelle : <strong>{{ app.user.email }}</strong></p>
+        {% if app.user.pendingEmail %}
+            <p class="note note--icon">{{ ux_icon('tabler:hourglass', {class: 'icon'}) }}<span>Changement en attente de confirmation vers une nouvelle adresse : ouvrez le lien reçu sur cette adresse (valable 1 heure). Une nouvelle demande remplace la précédente.</span></p>
+        {% endif %}
+        <p class="note">Un lien de confirmation sera envoyé à la nouvelle adresse ; l'adresse du compte ne change qu'après ce clic.</p>
+
+        {{ form_start(form, {attr: {class: 'auth-form', novalidate: 'novalidate'}}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.newEmail, icon: 'tabler:mail'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.currentPassword, icon: 'tabler:lock'}) }}
+
+            <button type="submit" class="button"><span>Envoyer le lien de confirmation</span>{{ ux_icon('tabler:send', {class: 'icon button__icon'}) }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

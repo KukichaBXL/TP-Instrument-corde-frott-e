@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Fixtures;
 
+use App\Entity\Address;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Factory\ProductFactory;
+use App\Repository\AddressRepository;
 use App\Story\AppStory;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -33,6 +35,59 @@ final class AppStoryTest extends KernelTestCase
         self::assertInstanceOf(User::class, $admin, 'Le compte admin@admin.com doit exister après les fixtures.');
         self::assertContains('ROLE_ADMIN', $admin->getRoles());
         self::assertTrue(self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($admin, 'Webdev2026'), 'Le mot de passe du compte admin de démo doit rester Webdev2026.');
+    }
+
+    public function testLeCarnetDAdressesDeDemoAUneAdresseParDefautParClientEtDeuxPourLeClientDeDemo(): void
+    {
+        AppStory::load();
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $depot = self::getContainer()->get(AddressRepository::class);
+        $clients = array_filter($em->getRepository(User::class)->findAll(), static fn (User $u): bool => !\in_array('ROLE_ADMIN', $u->getRoles(), true));
+
+        self::assertCount(4, $clients, 'Le client de démo et trois autres clients.');
+        foreach ($clients as $client) {
+            $parDefaut = array_filter($depot->findByOwner($client), static fn (Address $a): bool => $a->isDefault());
+            self::assertCount(1, $parDefaut, 'Exactement une adresse par défaut pour '.$client->getEmail());
+            self::assertSame('client@exemple.test' === $client->getEmail() ? 2 : 1, $depot->countByOwner($client), 'Taille du carnet de '.$client->getEmail());
+        }
+    }
+
+    public function testTousLesComptesDeDemoOntUneAdresseEmailVerifiee(): void
+    {
+        AppStory::load();
+
+        $comptes = self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findAll();
+
+        self::assertNotSame([], $comptes);
+        foreach ($comptes as $compte) {
+            self::assertTrue($compte->isVerified(), 'Le compte de démo '.$compte->getEmail().' doit être vérifié pour pouvoir commander.');
+        }
+    }
+
+    public function testLeCompteAdministrateurDeDemoNALAucuneAdresse(): void
+    {
+        AppStory::load();
+
+        $admin = self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'admin@admin.com']);
+
+        self::assertSame(0, self::getContainer()->get(AddressRepository::class)->countByOwner($admin));
+    }
+
+    public function testLesCommandesDeDemoPortentLeSnapshotDeLAdresseParDefautDeLeurClient(): void
+    {
+        AppStory::load();
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $depot = self::getContainer()->get(AddressRepository::class);
+        $commandes = $em->getRepository(Order::class)->findAll();
+
+        self::assertCount(6, $commandes);
+        foreach ($commandes as $commande) {
+            $snapshot = $commande->getShippingAddress();
+            self::assertNotNull($snapshot, 'Chaque commande de démo doit avoir une adresse figée.');
+            self::assertEquals($depot->findDefaultByOwner($commande->getCustomer())->toPostalAddress(), $snapshot);
+        }
     }
 
     public function testLaStoryProduitLesSixStatuts(): void

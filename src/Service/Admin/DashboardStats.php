@@ -15,9 +15,6 @@ use App\Repository\ProductRepository;
  */
 final readonly class DashboardStats
 {
-    /** Stock en deçà duquel un accessoire est signalé comme faible (inclus). */
-    public const LOW_STOCK_THRESHOLD = 3;
-
     public const LATEST_ORDERS = 5;
     public const LOW_STOCK_LIMIT = 8;
 
@@ -58,6 +55,6 @@ final readonly class DashboardStats
     /** @return list<Product> */
     public function lowStockProducts(): array
     {
-        return $this->products->findAccessoriesLowStock(self::LOW_STOCK_THRESHOLD, self::LOW_STOCK_LIMIT);
+        return $this->products->findLowStock(self::LOW_STOCK_LIMIT);
     }
 }

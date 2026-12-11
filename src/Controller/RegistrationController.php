@@ -34,7 +34,7 @@ final class RegistrationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->registration->register($user, (string) $form->get('plainPassword')->getData());
 
-            $this->addFlash('success', 'Votre compte a été créé, bienvenue !');
+            $this->addFlash('success', 'Votre compte a été créé, bienvenue ! Un lien de confirmation de votre adresse e-mail vient de vous être envoyé : il est nécessaire pour commander.');
 
             // Connexion automatique : plus simple pour l'utilisateur qu'un second passage par /connexion.
             $this->security->login($user, 'form_login', 'main');

@@ -38,6 +38,23 @@ class OrderRepository extends ServiceEntityRepository
     }
 
     /**
+     * Dernières commandes d'un client, les plus récentes d'abord.
+     *
+     * @return list<Order>
+     */
+    public function findLatestByCustomer(User $customer, int $limit): array
+    {
+        return $this->createQueryBuilder('o')
+            ->andWhere('o.customer = :customer')
+            ->setParameter('customer', $customer->getId(), 'uuid')
+            ->orderBy('o.createdAt', 'DESC')
+            ->addOrderBy('o.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Nombre de commandes dans un statut donné (comptage SQL, aucune entité chargée).
      */
     public function countByStatus(OrderStatus $status): int

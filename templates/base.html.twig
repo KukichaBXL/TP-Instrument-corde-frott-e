@@ -30,8 +30,9 @@
                             {# Back-office : autre mise en page et autres assets, donc hors Turbo #}
                             <a href="{{ path('admin') }}" data-turbo="false">{{ ux_icon('tabler:layout-dashboard', {class: 'icon'}) }} Administration</a>
                         {% endif %}
+                        <a href="{{ path('app_account') }}">{{ ux_icon('tabler:user-circle', {class: 'icon'}) }} Mon compte</a>
                         <a href="{{ path('app_order_index') }}">{{ ux_icon('tabler:receipt', {class: 'icon'}) }} Mes commandes</a>
-                        <span class="nav-user">{{ ux_icon('tabler:user-circle', {class: 'icon'}) }} {{ app.user.userIdentifier }}</span>
+                        <span class="nav-user">{{ ux_icon('tabler:user', {class: 'icon'}) }} {{ app.user.userIdentifier }}</span>
                         <form class="logout-form" method="post" action="{{ path('app_logout') }}">
                             <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
                             <button type="submit" class="link-button">{{ ux_icon('tabler:logout', {class: 'icon'}) }} Déconnexion</button>
@@ -60,7 +61,7 @@
                     {% if is_granted('ROLE_ADMIN') %}
                         <a class="icon-button" href="{{ path('admin') }}" data-turbo="false" aria-label="Administration" title="Administration">{{ ux_icon('tabler:layout-dashboard', {class: 'icon'}) }}</a>
                     {% endif %}
-                    <a class="icon-button" href="{{ is_granted('IS_AUTHENTICATED') ? path('app_order_index') : path('app_login') }}" aria-label="{{ is_granted('IS_AUTHENTICATED') ? 'Mes commandes' : 'Connexion' }}">{{ ux_icon('tabler:user', {class: 'icon'}) }}</a>
+                    <a class="icon-button" href="{{ is_granted('IS_AUTHENTICATED') ? path('app_account') : path('app_login') }}" aria-label="{{ is_granted('IS_AUTHENTICATED') ? 'Mon compte' : 'Connexion' }}">{{ ux_icon('tabler:user', {class: 'icon'}) }}</a>
                     <button type="button" class="theme-toggle icon-button" data-controller="theme" data-action="theme#toggle" hidden>
                         {{ ux_icon('tabler:moon', {class: 'icon theme-toggle__moon'}) }}
                         {{ ux_icon('tabler:sun', {class: 'icon theme-toggle__sun'}) }}

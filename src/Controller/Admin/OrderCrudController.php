@@ -107,6 +107,11 @@ class OrderCrudController extends AbstractCrudController
         yield DateTimeField::new('updatedAt', 'Mise à jour le')
             ->onlyOnDetail();
 
+        // Adresse de livraison figée à la commande (objet-valeur), détail seulement.
+        yield Field::new('shippingAddress', 'Livraison')
+            ->setTemplatePath('admin/order/shipping_address.html.twig')
+            ->onlyOnDetail();
+
         // Snapshot des lignes (archive immuable) : template dédié, détail seulement.
         yield Field::new('items', 'Articles')
             ->setTemplatePath('admin/order/items.html.twig')

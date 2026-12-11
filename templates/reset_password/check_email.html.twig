@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vérifiez votre boîte mail{% endblock %}
+
+{% block body %}
+    <div class="auth">
+        <div class="auth__media">
+            <img class="auth__image" src="{{ asset('images/atelier-luthier.jpg') }}" alt="" width="1600" height="1067" loading="lazy">
+            <p class="auth__caption">« Un instrument se choisit comme on choisit un compagnon de route. »</p>
+        </div>
+        <div class="auth__panel">
+            <p class="eyebrow">Votre espace</p>
+            <h1>Vérifiez votre boîte mail</h1>
+
+            <p class="note note--icon">{{ ux_icon('tabler:mail', {class: 'icon'}) }}<span>Si un compte correspond à l'adresse saisie, un e-mail contenant un lien de réinitialisation vient de lui être envoyé. Ce lien est valable 30 minutes.</span></p>
+            <p class="note">Rien reçu ? Pensez à vérifier vos courriers indésirables ; vous pourrez demander un nouveau lien dans 15 minutes.</p>
+
+            <p class="auth__alt"><a href="{{ path('app_login') }}">Retour à la connexion</a></p>
+        </div>
+    </div>
+{% endblock %}

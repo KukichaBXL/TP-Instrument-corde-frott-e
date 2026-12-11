@@ -32,6 +32,7 @@ docker compose exec php php bin/console doctrine:migrations:migrate --env=test -
 - [Vue d'ensemble de l'architecture](docs/architecture/overview.md) : stack, découpage du code, flux principaux, workflow de commande
 - [Schéma de la base de données](docs/architecture/database-schema.md) et [décisions d'architecture](docs/architecture/decisions/)
 - [Environnement Docker de dev](docs/devops/docker-setup.md) : services, volumes, variables d'environnement, dépannage WSL
+- [Intégration continue GitHub Actions](docs/devops/github-actions.md) : lint, PHPStan, PHP-CS-Fixer, migrations et PHPUnit sur MariaDB éphémère
 
 ## Projet instruments de musique
 

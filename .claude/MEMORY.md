@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-2026-12-06 23:54, branche `feature/14-Design` : état des lieux complet (tout OK) puis catalogue de démo réattribué à de vrais luthiers historiques (photos Met cohérentes, prix de marchand), archets affichés entiers ; `verificateur` OK, 303 tests ; fixtures rechargées. Reste : contrôle visuel navigateur par l'utilisateur (vignettes d'archets, contrebasse en noir et blanc) puis fusion dans `main`. Mise en ligne (étape 13) à voir avec le formateur : CI GitHub Actions faisable sans information ; VPS = hébergeur, SSH, domaine. Comptes de démo : administrateur **`admin@admin.com` / `Webdev2026`** (fixé par l'utilisateur, ne pas changer), client `client@exemple.test` / `demo1234` (dev uniquement, voir H1).
+2026-12-11 10:53, branche `feature/15-CI` : CI GitHub Actions créée (`.github/workflows/ci.yml`, jobs `qualite` et `tests`) et documentée (`docs/devops/github-actions.md`) ; `verificateur` OK, 335 tests ; premier passage sur GitHub à confirmer après le push. Suite convenue avec l'utilisateur (pas d'accès VPS pour l'instant) : ADR 0007 (espace client) → ADR 0008 (back-office avancé) → préparation préproduction sans serveur (H1, H2, M1, `docs/devops/vps-preprod.md`) → traduction anglaise ; une branche par lot, créée par l'utilisateur. Déploiement VPS bloqué tant que le formateur n'a pas fourni hébergeur, SSH et domaine. Comptes de démo : administrateur **`admin@admin.com` / `Webdev2026`** (fixé par l'utilisateur, ne pas changer), client `client@exemple.test` / `demo1234` (dev uniquement, voir H1).
 
 ## À faire
 
@@ -12,11 +12,16 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony`
 - [x] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
 - [x] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
-- [ ] Mettre en place la CI GitHub Actions (préproduction)
+- [x] Mettre en place la CI GitHub Actions (préproduction) — 2026-12-11, premier passage vert sur GitHub à confirmer
+- [ ] ADR 0007 : espace client, adresses, réinitialisation du mot de passe
+- [ ] ADR 0008 : stock, expédition, exports, contact
+- [ ] Préparer la préproduction sans serveur (H1, H2, M1, `compose.preprod.yaml`, `docs/devops/vps-preprod.md`)
+- [ ] Traduction anglaise
 
 ## Décisions
 
 - Fixtures de démo : `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (2026-11-26).
+- CI (2026-12-11) : un workflow `.github/workflows/ci.yml`, push + pull_request sur toutes les branches, jobs `qualite` (lints, PHPStan, CS-Fixer, sans base) et `tests` (service `mariadb:11.4` éphémère en root avec mot de passe jetable, migrations + `doctrine:schema:validate` + PHPUnit) ; aucun secret GitHub ; `composer validate` absent tant que `name` / `description` manquent ; actions épinglées en version majeure.
 - **Compte admin de démo (2026-12-07, demande explicite de l'utilisateur, à conserver tel quel)** : `admin@admin.com` / `Webdev2026`, `ROLE_ADMIN` ; constantes `UserFactory::ADMIN_EMAIL` / `ADMIN_MOT_DE_PASSE`, créé par `AppStory` via `UserFactory::admin()` ; protégé par `AppStoryTest::testLaStoryCreeLeCompteAdministrateurAdminAdminCom`. Ne jamais le modifier ni le supprimer dans les futurs lots ; dev uniquement (H1 : ne pas charger `AppStory` en préproduction).
 - Poste de dev : PHP 8.4 minimum, Composer et Symfony CLI aussi installés dans WSL pour l'outillage local ; le projet s'exécute toujours dans Docker (commandes via `docker compose exec php`, pas de `symfony serve`) (2026-11-27).
 - Traçabilité : la session principale (jamais un sous-agent) rédige une fiche `documentation-dev/` par action ou enchaînement, selon `_modele.md`, à partir des comptes rendus « Fin de mission » normalisés des agents ; `redacteur-docs` se limite à `docs/` et `README.md` (2026-11-30).
@@ -62,7 +67,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Pas de healthcheck sur `php` et `nginx` : non trivial (`nginx:alpine` sans `curl`, php-fpm à configurer), à confier à `devops`.
 - `.env` reprend les valeurs par défaut de `compose.yaml` (`DATABASE_URL`, `MAILER_DSN`) : à garder synchronisés si `DB_USER` / `DB_PASSWORD` changent.
 - `declare(strict_types=1)` absent de `config/reference.php`, `importmap.php` et `config/bundles.php`, réécrits par Symfony / Flex : exception à valider (`architecte`).
-- Tests : 302 tests (mode sombre : `ThemeTest` ; ADR 0006 : fiche technique, sélection, contact, crédits, aucune ressource externe ; étape 12 : composants Live du panier, catalogue, authentification, `findByCustomer`, garde 404 passerelle, modèle). Toujours sans test : concurrence réelle à deux processus. `MAILER_DSN=null://null` forcé dans `phpunit.dist.xml`. Les tests utilisent `app_test` (vérifié : la base `app` n'est pas touchée) ; la base `app` a été trouvée vide une fois le 2026-12-04 au démarrage de la stack, cause non établie.
+- Tests : 335 tests au 2026-12-11 (mode sombre : `ThemeTest` ; ADR 0006 : fiche technique, sélection, contact, crédits, aucune ressource externe ; étape 12 : composants Live du panier, catalogue, authentification, `findByCustomer`, garde 404 passerelle, modèle). Toujours sans test : concurrence réelle à deux processus. `MAILER_DSN=null://null` forcé dans `phpunit.dist.xml`. Les tests utilisent `app_test` (vérifié : la base `app` n'est pas touchée) ; la base `app` a été trouvée vide une fois le 2026-12-04 au démarrage de la stack, cause non établie.
 - `composer validate` : `name` et `description` manquent dans `composer.json`.
 - Modèle de données (détail : `docs/architecture/database-schema.md`) : pas d'adresse de livraison (à prévoir au checkout, étape 9) ; `Order.customer` en `RESTRICT` bloque la suppression d'un compte (RGPD) ; pas de taxes / frais de port / devise ; pas de `Product.isActive`.
 - Données de démo : photos d'accessoires génériques (étui, colophane : ne montrent pas le produit de marque) et `univers-archet.jpg` hétérogènes face à la série grise du Met ; contrebasse Plumerel et archets en noir et blanc ; bandeaux et univers montrent encore des Stradivari / Amati (décor, pas des produits) ; `CREDITS.md` annonce 1200 px alors que les nouvelles photos font 1600 px ; fichiers anciens laissés dans `public/uploads/products/` (hors dépôt) ; 6 images génériques de repli ; `AppStory` référence les produits par index de `ProductFactory::catalogue()`.

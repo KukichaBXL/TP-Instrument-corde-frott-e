@@ -2,7 +2,7 @@
 
 Stack de dev définie par `compose.yaml` à la racine (nom de projet `tp-cordes-frottees`). Toutes les commandes PHP, Composer et Symfony s'exécutent dans le conteneur `php`.
 
-Voir aussi : [vue d'ensemble de l'architecture](../architecture/overview.md).
+Voir aussi : [vue d'ensemble de l'architecture](../architecture/overview.md), [intégration continue GitHub Actions](github-actions.md) (mêmes contrôles qualité et tests, lancés sur le runner).
 
 ## Services
 

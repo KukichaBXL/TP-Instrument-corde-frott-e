@@ -45,7 +45,18 @@
         </tfoot>
     </table>
 
-    {% if order.pendingPayment %}
+    <section class="order-address" aria-labelledby="titre-livraison">
+        <h2 id="titre-livraison">Adresse de livraison</h2>
+        {% if order.shippingAddress %}
+            {{ include('_partials/postal_address.html.twig', {address: order.shippingAddress}) }}
+        {% else %}
+            <p class="note">Adresse non renseignée.</p>
+        {% endif %}
+    </section>
+
+    {% if order.pendingPayment and not order.customer.verified %}
+        {{ include('account/_verify_notice.html.twig') }}
+    {% elseif order.pendingPayment %}
         <p class="form-actions"><a class="button" href="{{ path('app_payment_start', {id: order.id}) }}">{{ ux_icon('tabler:credit-card-pay', {class: 'icon button__icon'}) }}<span>Payer</span></a></p>
     {% endif %}
 

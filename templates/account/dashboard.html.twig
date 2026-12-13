@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <p class="eyebrow">Votre espace</p>
+        <h1>Mon compte</h1>
+        <p class="page-header__lead">{{ app.user.fullName ?? app.user.userIdentifier }}</p>
+    </header>
+
+    {{ include('account/_nav.html.twig', {current: 'dashboard'}) }}
+
+    {{ include('account/_verify_notice.html.twig') }}
+
+    <div class="account-grid">
+        <section class="account-card" aria-labelledby="titre-commandes">
+            <h2 id="titre-commandes">Dernières commandes</h2>
+            {% if orders is empty %}
+                <p class="note">Vous n'avez pas encore passé de commande.</p>
+                <p><a class="back-link" href="{{ path('app_catalogue') }}"><span>Parcourir le catalogue</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
+            {% else %}
+                <ul class="account-list">
+                    {% for order in orders %}
+                        <li>
+                            <a class="account-list__main" href="{{ path('app_order_show', {id: order.id}) }}">
+                                <span>{{ order.createdAt|date('d/m/Y') }}</span>
+                                <strong>{{ order.totalInCents|price }}</strong>
+                            </a>
+                            {{ include('_partials/status_badge.html.twig', {status: order.status}) }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p><a class="back-link" href="{{ path('app_order_index') }}"><span>Toutes mes commandes</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
+            {% endif %}
+        </section>
+
+        <section class="account-card" aria-labelledby="titre-adresse">
+            <h2 id="titre-adresse">Adresse par défaut</h2>
+            {% if defaultAddress %}
+                {{ include('_partials/postal_address.html.twig', {address: defaultAddress.toPostalAddress}) }}
+                <p><a class="back-link" href="{{ path('app_account_addresses') }}"><span>Gérer mes adresses</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
+            {% else %}
+                <p class="note">Aucune adresse enregistrée : ajoutez-en une pour commander.</p>
+                <p><a class="back-link" href="{{ path('app_account_address_new') }}"><span>Ajouter une adresse</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
+            {% endif %}
+        </section>
+
+        <section class="account-card" aria-labelledby="titre-infos">
+            <h2 id="titre-infos">Mes informations</h2>
+            <dl class="account-details">
+                <dt>E-mail</dt>
+                <dd>{{ app.user.email }}{% if not app.user.verified %} (non confirmée){% endif %}</dd>
+                <dt>Nom</dt>
+                <dd>{{ app.user.fullName ?? 'Non renseigné' }}</dd>
+                <dt>Téléphone</dt>
+                <dd>{{ app.user.phone ?? 'Non renseigné' }}</dd>
+            </dl>
+            <p>
+                <a class="back-link" href="{{ path('app_account_profile') }}"><span>Modifier mon profil</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a><br>
+                <a class="back-link" href="{{ path('app_account_email') }}"><span>Changer mon adresse e-mail</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a><br>
+                <a class="back-link" href="{{ path('app_account_password') }}"><span>Changer mon mot de passe</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a>
+            </p>
+        </section>
+    </div>
+{% endblock %}

@@ -6,6 +6,7 @@ namespace App\Entity;
 
 use App\Enum\OrderStatus;
 use App\Repository\OrderRepository;
+use App\ValueObject\PostalAddress;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -43,10 +44,48 @@ class Order
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    public function __construct(User $customer)
+    // Instantané de l'adresse de livraison (ni embeddable ni clé étrangère : archive immuable).
+    // Nullable : commandes antérieures à l'ADR 0007. Aucun setter.
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $shippingFirstName = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $shippingLastName = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $shippingCompany = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $shippingLine1 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $shippingLine2 = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $shippingPostalCode = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $shippingCity = null;
+
+    #[ORM\Column(length: 2, nullable: true, options: ['fixed' => true])]
+    private ?string $shippingCountryCode = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $shippingPhone = null;
+
+    public function __construct(User $customer, PostalAddress $shippingAddress)
     {
         $this->id = Uuid::v7();
         $this->customer = $customer;
+        $this->shippingFirstName = $shippingAddress->firstName;
+        $this->shippingLastName = $shippingAddress->lastName;
+        $this->shippingCompany = $shippingAddress->company;
+        $this->shippingLine1 = $shippingAddress->line1;
+        $this->shippingLine2 = $shippingAddress->line2;
+        $this->shippingPostalCode = $shippingAddress->postalCode;
+        $this->shippingCity = $shippingAddress->city;
+        $this->shippingCountryCode = $shippingAddress->countryCode;
+        $this->shippingPhone = $shippingAddress->phone;
         $this->items = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
     }
@@ -59,6 +98,29 @@ class Order
     public function getCustomer(): User
     {
         return $this->customer;
+    }
+
+    /**
+     * Adresse de livraison figée à la commande ; `null` pour les commandes antérieures à son introduction.
+     */
+    public function getShippingAddress(): ?PostalAddress
+    {
+        if (null === $this->shippingFirstName || null === $this->shippingLastName || null === $this->shippingLine1
+            || null === $this->shippingPostalCode || null === $this->shippingCity || null === $this->shippingCountryCode) {
+            return null;
+        }
+
+        return new PostalAddress(
+            $this->shippingFirstName,
+            $this->shippingLastName,
+            $this->shippingCompany,
+            $this->shippingLine1,
+            $this->shippingLine2,
+            $this->shippingPostalCode,
+            $this->shippingCity,
+            $this->shippingCountryCode,
+            $this->shippingPhone,
+        );
     }
 
     public function getStatus(): OrderStatus

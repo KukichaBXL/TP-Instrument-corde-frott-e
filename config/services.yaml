@@ -10,6 +10,8 @@ parameters:
     app.brand_name: "L'Âme & l'Archet"
     app.mailer_from: "%app.brand_name% <boutique@exemple.test>"
     app.contact_to: 'maison@exemple.test'
+    # Pays vers lesquels la maison livre (codes ISO 3166-1 alpha-2) : limite le choix du pays des adresses.
+    app.shipping_countries: ['FR', 'BE', 'LU', 'CH', 'MC']
     # Coordonnées fictives de la maison (page Contact, pied de page) : source unique, exposée en global Twig `maison`.
     app.maison:
         address_street: '12, rue des Luthiers'

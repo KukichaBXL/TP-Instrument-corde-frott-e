@@ -8,10 +8,13 @@ use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Entity\Product;
 use App\Entity\User;
+use App\Tests\Support\AdresseTestTrait;
 use PHPUnit\Framework\TestCase;
 
 final class OrderItemTest extends TestCase
 {
+    use AdresseTestTrait;
+
     private function produit(): Product
     {
         return (new Product())->setName('Violon A')->setPriceInCents(29900)->setStock(10)->setImageFilename('violon.jpg');
@@ -20,7 +23,7 @@ final class OrderItemTest extends TestCase
     public function testLaLigneCopieNomImageEtPrixDuProduit(): void
     {
         $produit = $this->produit();
-        $commande = new Order(new User());
+        $commande = new Order(new User(), self::adresse());
 
         $commande->addItem($produit, 2);
         $ligne = $commande->getItems()->first();
@@ -37,7 +40,7 @@ final class OrderItemTest extends TestCase
     public function testLeSnapshotResteFigeQuandLeProduitChangeEnMemoire(): void
     {
         $produit = $this->produit();
-        $commande = new Order(new User());
+        $commande = new Order(new User(), self::adresse());
         $commande->addItem($produit, 2);
         $ligne = $commande->getItems()->first();
 

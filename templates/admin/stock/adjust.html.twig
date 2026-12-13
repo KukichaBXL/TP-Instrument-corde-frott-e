@@ -1,0 +1,23 @@
+{# Ajustement de stock d'un produit : variation signée + motif (formulaire dédié, CSRF natif). #}
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% form_theme form '@EasyAdmin/crud/form_theme.html.twig' %}
+
+{% block content_title %}Ajuster le stock{% endblock %}
+
+{% block main %}
+    <div class="adm-panels">
+        <section class="adm-panel">
+            <h2 class="adm-panel__title">{{ ux_icon('tabler:package', {class: 'adm-icon'}) }}{{ product.name }}</h2>
+            <p>Stock actuel : <strong class="adm-number" data-indicator="stock-actuel">{{ product.stock }}</strong>
+                {% if product.lowStockThreshold is not null %}<span class="adm-note">(seuil d'alerte : {{ product.lowStockThreshold }})</span>{% endif %}
+            </p>
+
+            {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                {{ form_widget(form) }}
+                <button type="submit" class="btn btn-primary">{{ ux_icon('tabler:check', {class: 'adm-icon'}) }}Enregistrer l'ajustement</button>
+                <a class="btn btn-link" href="{{ back_url }}">Annuler</a>
+            {{ form_end(form) }}
+        </section>
+    </div>
+{% endblock %}

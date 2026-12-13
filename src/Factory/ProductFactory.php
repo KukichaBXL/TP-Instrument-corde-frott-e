@@ -44,7 +44,7 @@ final class ProductFactory extends PersistentObjectFactory
      * réellement vendue. La maison qui les propose, elle, reste fictive. Les positions 0 à 14 sont référencées
      * par AppStory.
      *
-     * @return list<array{name: string, category: InstrumentCategory, description: string, priceInCents: int, stock: int, image: string, maker?: string, size?: string, yearMade?: int, origin?: string, woods?: string, provenance?: string, hasCertificate?: bool, includedServices?: string, featured?: bool}>
+     * @return list<array{name: string, category: InstrumentCategory, description: string, priceInCents: int, stock: int, lowStockThreshold?: int, image: string, maker?: string, size?: string, yearMade?: int, origin?: string, woods?: string, provenance?: string, hasCertificate?: bool, includedServices?: string, featured?: bool}>
      */
     public static function catalogue(): array
     {
@@ -216,6 +216,7 @@ final class ProductFactory extends PersistentObjectFactory
                 'description' => "Étui de violon 4/4 de la gamme Hightech de BAM, de forme contoured. Une coque rigide et légère pour transporter l'instrument.",
                 'priceInCents' => 48000,
                 'stock' => 5,
+                'lowStockThreshold' => 3,
                 'image' => 'accessoire-etui.jpg',
                 'maker' => 'BAM',
                 'size' => '4/4',
@@ -227,6 +228,7 @@ final class ProductFactory extends PersistentObjectFactory
                 'description' => "Colophane de la maison Bernardel, utilisable sur les violons, altos et violoncelles. Un accessoire courant pour préparer les crins de l'archet.",
                 'priceInCents' => 1400,
                 'stock' => 30,
+                'lowStockThreshold' => 3,
                 'image' => 'accessoire-colophane.jpg',
                 'maker' => 'Bernardel',
                 'origin' => 'France',
@@ -237,6 +239,7 @@ final class ProductFactory extends PersistentObjectFactory
                 'description' => 'Jeu de cordes Pirastro de la gamme Oliv pour violon, à âme en boyau. Une référence appréciée des violonistes qui jouent sur cordes en boyau.',
                 'priceInCents' => 14000,
                 'stock' => 20,
+                'lowStockThreshold' => 3,
                 'image' => 'accessoire-cordes.jpg',
                 'maker' => 'Pirastro',
                 'size' => '4/4',
@@ -248,6 +251,7 @@ final class ProductFactory extends PersistentObjectFactory
                 'description' => "Deux sourdines de violon : une sourdine d'hôtel en métal, pour étudier sans gêner le voisinage, et une sourdine Tourte en caoutchouc, pour atténuer le son en concert.",
                 'priceInCents' => 2900,
                 'stock' => 12,
+                'lowStockThreshold' => 3,
                 'image' => 'accessoire-sourdine.jpg',
             ],
         ];
@@ -264,6 +268,7 @@ final class ProductFactory extends PersistentObjectFactory
             // Montant en centimes entier, jamais de flottant.
             'priceInCents' => self::faker()->numberBetween(500, 150000),
             'stock' => self::faker()->numberBetween(0, 30),
+            'lowStockThreshold' => null,
             'imageFilename' => $this->installerImageDeCategorie($categorie),
         ];
     }

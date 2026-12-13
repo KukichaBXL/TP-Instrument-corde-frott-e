@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <p class="eyebrow">Votre espace</p>
+        <h1>Mon profil</h1>
+    </header>
+
+    {{ include('account/_nav.html.twig', {current: 'profile'}) }}
+
+    <div class="account-panel">
+        {{ form_start(form, {attr: {class: 'auth-form', novalidate: 'novalidate'}}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.firstName, icon: 'tabler:user'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.lastName, icon: 'tabler:id'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.phone, icon: 'tabler:phone'}) }}
+
+            <p class="note">Adresse e-mail du compte : <strong>{{ app.user.email }}</strong> · <a href="{{ path('app_account_email') }}">Modifier</a></p>
+
+            <button type="submit" class="button"><span>Enregistrer</span>{{ ux_icon('tabler:check', {class: 'icon button__icon'}) }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

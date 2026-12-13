@@ -20,6 +20,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cet e-mail.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    /** Téléphone facultatif : chiffres, espaces et signes usuels, 6 à 30 caractères. */
+    public const string PHONE_PATTERN = '/^\+?[0-9 .()-]{6,30}$/';
+
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]
     private Uuid $id;
@@ -37,6 +40,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /** Hash du mot de passe uniquement, jamais le mot de passe en clair. */
     #[ORM\Column(length: 255)]
     private string $password = '';
+
+    #[ORM\Column(length: 100, nullable: true)]
+    #[Assert\Length(max: 100)]
+    private ?string $firstName = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    #[Assert\Length(max: 100)]
+    private ?string $lastName = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    #[Assert\Regex(pattern: self::PHONE_PATTERN, message: "Ce numéro de téléphone n'est pas valide.")]
+    private ?string $phone = null;
+
+    /** Nouvelle adresse e-mail en attente de confirmation (changement d'e-mail par lien signé). */
+    #[ORM\Column(length: 180, nullable: true)]
+    private ?string $pendingEmail = null;
+
+    /** Adresse e-mail confirmée par lien signé (inscription) ; requise pour commander. */
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $isVerified = false;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
@@ -59,7 +82,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setEmail(string $email): static
     {
-        $this->email = $email;
+        $this->email = mb_strtolower(trim($email));
 
         return $this;
     }
@@ -109,8 +132,86 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
     }
 
+    public function getFirstName(): ?string
+    {
+        return $this->firstName;
+    }
+
+    public function setFirstName(?string $firstName): static
+    {
+        $this->firstName = self::clean($firstName);
+
+        return $this;
+    }
+
+    public function getLastName(): ?string
+    {
+        return $this->lastName;
+    }
+
+    public function setLastName(?string $lastName): static
+    {
+        $this->lastName = self::clean($lastName);
+
+        return $this;
+    }
+
+    public function getPhone(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setPhone(?string $phone): static
+    {
+        $this->phone = self::clean($phone);
+
+        return $this;
+    }
+
+    public function getPendingEmail(): ?string
+    {
+        return $this->pendingEmail;
+    }
+
+    public function setPendingEmail(?string $pendingEmail): static
+    {
+        $this->pendingEmail = null === $pendingEmail ? null : mb_strtolower(trim($pendingEmail));
+
+        return $this;
+    }
+
+    /**
+     * Prénom et nom, ou `null` si les deux sont vides.
+     */
+    public function getFullName(): ?string
+    {
+        $nom = trim(($this->firstName ?? '').' '.($this->lastName ?? ''));
+
+        return '' === $nom ? null : $nom;
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->isVerified;
+    }
+
+    public function setVerified(bool $isVerified): static
+    {
+        $this->isVerified = $isVerified;
+
+        return $this;
+    }
+
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    /** Texte rogné ; chaîne vide ramenée à null. */
+    private static function clean(?string $value): ?string
+    {
+        $value = null === $value ? '' : trim($value);
+
+        return '' === $value ? null : $value;
     }
 }

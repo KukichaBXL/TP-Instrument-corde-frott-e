@@ -1,0 +1,14 @@
+{# Sous-navigation de l'espace client. Paramètre : current (clé de la page courante). #}
+{% set items = [
+    {key: 'dashboard', route: 'app_account', icon: 'tabler:layout-dashboard', label: 'Tableau de bord'},
+    {key: 'orders', route: 'app_order_index', icon: 'tabler:receipt', label: 'Mes commandes'},
+    {key: 'profile', route: 'app_account_profile', icon: 'tabler:user-circle', label: 'Profil'},
+    {key: 'addresses', route: 'app_account_addresses', icon: 'tabler:map-pin', label: 'Adresses'},
+    {key: 'email', route: 'app_account_email', icon: 'tabler:mail', label: 'E-mail'},
+    {key: 'password', route: 'app_account_password', icon: 'tabler:key', label: 'Mot de passe'},
+] %}
+<nav class="account-tabs" aria-label="Espace client">
+    {% for item in items %}
+        <a class="account-tabs__link{{ item.key == current ? ' is-current' }}" href="{{ path(item.route) }}"{{ item.key == current ? ' aria-current="page"' }}>{{ ux_icon(item.icon, {class: 'icon'}) }}<span>{{ item.label }}</span></a>
+    {% endfor %}
+</nav>

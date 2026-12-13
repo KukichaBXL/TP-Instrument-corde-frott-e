@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <p class="eyebrow">Votre espace</p>
+        <h1>{{ title }}</h1>
+    </header>
+
+    {{ include('account/_nav.html.twig', {current: 'addresses'}) }}
+
+    <div class="account-panel">
+        {{ form_start(form, {attr: {class: 'auth-form', novalidate: 'novalidate'}}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.label, icon: 'tabler:tag'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.firstName, icon: 'tabler:user'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.lastName, icon: 'tabler:id'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.company, icon: 'tabler:building-store'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.line1, icon: 'tabler:map-pin'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.line2, icon: 'tabler:map-pin'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.postalCode, icon: 'tabler:mail'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.city, icon: 'tabler:building-store'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.countryCode, icon: 'tabler:map'}) }}
+            {{ include('_partials/form_field.html.twig', {field: form.phone, icon: 'tabler:phone'}) }}
+
+            <div class="form-actions">
+                <button type="submit" class="button"><span>Enregistrer</span>{{ ux_icon('tabler:check', {class: 'icon button__icon'}) }}</button>
+                <a class="back-link" href="{{ backToCheckout ? path('app_checkout') : path('app_account_addresses') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Annuler</span></a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Entity\Address;
 use App\Entity\Order;
 use App\Entity\User;
 use App\Exception\CheckoutException;
@@ -24,10 +25,17 @@ final class CheckoutService
     }
 
     /**
-     * @throws CheckoutException panier vide ou ajusté (rien n'est écrit)
+     * @throws CheckoutException e-mail non confirmé, adresse étrangère au client, panier vide ou ajusté (rien n'est écrit)
      */
-    public function placeOrder(User $customer): Order
+    public function placeOrder(User $customer, Address $shippingAddress): Order
     {
+        if (!$customer->isVerified()) {
+            throw CheckoutException::emailNotVerified();
+        }
+        if (!$shippingAddress->getOwner()->getId()->equals($customer->getId())) {
+            throw CheckoutException::invalidAddress();
+        }
+
         $cart = $this->cartService->getCart();
 
         // Contrôles avant la transaction : wrapInTransaction() ferme l'EntityManager sur exception.
@@ -38,8 +46,8 @@ final class CheckoutService
             throw CheckoutException::cartAdjusted();
         }
 
-        $order = $this->entityManager->wrapInTransaction(function () use ($cart, $customer): Order {
-            $order = new Order($customer);
+        $order = $this->entityManager->wrapInTransaction(function () use ($cart, $customer, $shippingAddress): Order {
+            $order = new Order($customer, $shippingAddress->toPostalAddress());
             foreach ($cart->lines as $line) {
                 $order->addItem($line->product, $line->quantity);
             }

@@ -40,9 +40,45 @@
 
     <p class="note note--icon">{{ ux_icon('tabler:shield-lock', {class: 'icon'}) }}<span>Le paiement se fait à l'étape suivante, sur une passerelle simulée : aucune donnée bancaire n'est demandée.</span></p>
 
-    <form class="form-actions" method="post" action="{{ path('app_checkout_place') }}">
-        <input type="hidden" name="_token" value="{{ csrf_token('checkout') }}">
-        <button type="submit" class="button"><span>Confirmer la commande</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon button__icon button__icon--slide'}) }}</button>
-        <a class="back-link" href="{{ path('app_cart') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Modifier le panier</span></a>
-    </form>
+    {% if not app.user.verified %}
+        {{ include('account/_verify_notice.html.twig', {retour: 'commande'}) }}
+    {% else %}
+    <section class="checkout-address" aria-labelledby="titre-livraison">
+        <h2 id="titre-livraison">Adresse de livraison</h2>
+
+        {% if not hasAddress %}
+            <div class="empty-state">
+                {{ ux_icon('tabler:map-pin', {class: 'icon empty-state__icon'}) }}
+                <p class="empty empty-state__title">Ajoutez une adresse de livraison pour commander.</p>
+                <p><a class="button" href="{{ path('app_account_address_new', {retour: 'commande'}) }}"><span>Ajouter une adresse</span>{{ ux_icon('tabler:plus', {class: 'icon button__icon'}) }}</a></p>
+            </div>
+            <p><a class="back-link" href="{{ path('app_cart') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Modifier le panier</span></a></p>
+        {% else %}
+            {{ form_start(form, {action: path('app_checkout_place'), attr: {novalidate: 'novalidate'}}) }}
+                {% for error in form.address.vars.errors %}
+                    <p class="field-error">{{ ux_icon('tabler:alert-circle', {class: 'icon'}) }}<span>{{ error.message }}</span></p>
+                {% endfor %}
+                <div class="address-choices">
+                    {% for choice in form.address %}
+                        {% set address = form.address.vars.choices[loop.index0].data %}
+                        <label class="address-choice" for="{{ choice.vars.id }}">
+                            {{ form_widget(choice) }}
+                            <span class="address-choice__body">
+                                <strong>{{ address.label ?? 'Adresse' }}</strong>
+                                {{ include('_partials/postal_address.html.twig', {address: address.toPostalAddress}) }}
+                            </span>
+                        </label>
+                    {% endfor %}
+                </div>
+                <p><a class="back-link" href="{{ path('app_account_address_new', {retour: 'commande'}) }}">{{ ux_icon('tabler:plus', {class: 'icon'}) }}<span>Ajouter une autre adresse</span></a></p>
+
+                <div class="form-actions">
+                    <button type="submit" class="button"><span>Confirmer la commande</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon button__icon button__icon--slide'}) }}</button>
+                    <a class="back-link" href="{{ path('app_cart') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Modifier le panier</span></a>
+                </div>
+                {{ form_widget(form._token) }}
+            {{ form_end(form, {render_rest: false}) }}
+        {% endif %}
+    </section>
+    {% endif %}
 {% endblock %}

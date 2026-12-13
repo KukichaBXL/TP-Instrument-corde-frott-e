@@ -50,6 +50,7 @@ security:
         - { path: ^/commande, roles: ROLE_USER }
         - { path: ^/paiement, roles: ROLE_USER }
         - { path: ^/mes-commandes, roles: ROLE_USER }
+        - { path: ^/mon-compte, roles: ROLE_USER }
 
 when@test:
     security:

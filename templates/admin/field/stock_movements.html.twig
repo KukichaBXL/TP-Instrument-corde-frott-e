@@ -1,0 +1,25 @@
+{# Derniers mouvements de stock d'un produit (affichage seul). field.formattedValue : list<StockMovement> #}
+{% if field.formattedValue is empty %}
+    <span class="text-muted">Aucun mouvement.</span>
+{% else %}
+    <table class="table adm-table">
+        <thead>
+            <tr><th>Date</th><th>Type</th><th>Variation</th><th>Stock après</th><th>Détail</th></tr>
+        </thead>
+        <tbody>
+            {% for mouvement in field.formattedValue %}
+                <tr>
+                    <td>{{ mouvement.createdAt|date('d/m/Y H:i') }}</td>
+                    <td>{{ mouvement.type.label }}</td>
+                    <td class="adm-number">{{ mouvement.quantity > 0 ? '+' : '' }}{{ mouvement.quantity }}</td>
+                    <td class="adm-number">{{ mouvement.stockAfter }}</td>
+                    <td>
+                        {% if mouvement.reason %}{{ mouvement.reason.label }}{% endif %}
+                        {% if mouvement.comment %}{{ mouvement.reason ? ' — ' }}{{ mouvement.comment }}{% endif %}
+                        {% if mouvement.author %}<span class="adm-note">par {{ mouvement.author.email }}</span>{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}

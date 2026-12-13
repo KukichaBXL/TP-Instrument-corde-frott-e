@@ -14,6 +14,7 @@ use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
 use App\Service\CartService;
 use App\Service\CheckoutService;
+use App\Tests\Support\AdresseTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,6 +26,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class CheckoutServiceTest extends KernelTestCase
 {
+    use AdresseTestTrait;
     use Factories;
     use ResetDatabase;
 
@@ -58,6 +60,11 @@ final class CheckoutServiceTest extends KernelTestCase
         ]);
     }
 
+    private function passerCommande(User $client): Order
+    {
+        return $this->checkout->placeOrder($client, self::carnet($client));
+    }
+
     private function client(): User
     {
         return UserFactory::createOne();
@@ -81,7 +88,7 @@ final class CheckoutServiceTest extends KernelTestCase
         $this->cart->add($violon, 1);
         $this->cart->add($archet, 2);
 
-        $commande = $this->checkout->placeOrder($client);
+        $commande = $this->passerCommande($client);
         $idCommande = $commande->getId();
         $idClient = $client->getId();
         $this->em->clear();
@@ -98,7 +105,7 @@ final class CheckoutServiceTest extends KernelTestCase
         $this->cart->add($this->produit('Violon A', 29900, 5), 1);
         $this->cart->add($this->produit('Archet B', 1999, 5), 3);
 
-        $commande = $this->checkout->placeOrder($this->client());
+        $commande = $this->passerCommande($this->client());
 
         self::assertSame(35897, $commande->getTotalInCents(), 'Le total doit être la somme exacte des lignes en centimes (29900 + 3 x 1999).');
     }
@@ -108,7 +115,7 @@ final class CheckoutServiceTest extends KernelTestCase
         $produit = $this->produit('Violon A', 29900, 5);
         $this->cart->add($produit, 2);
 
-        $commande = $this->checkout->placeOrder($this->client());
+        $commande = $this->passerCommande($this->client());
         $idCommande = $commande->getId();
 
         $produit->setName('Violon renommé')->setPriceInCents(99999);
@@ -126,7 +133,7 @@ final class CheckoutServiceTest extends KernelTestCase
     {
         $this->cart->add($this->produit('Violon A', 29900, 5), 1);
 
-        $this->checkout->placeOrder($this->client());
+        $this->passerCommande($this->client());
 
         self::assertTrue($this->cart->getCart()->isEmpty(), 'Le panier doit être vidé après la commande.');
     }
@@ -134,7 +141,7 @@ final class CheckoutServiceTest extends KernelTestCase
     public function testUnPanierVideLeveUneExceptionSansEcriture(): void
     {
         try {
-            $this->checkout->placeOrder($this->client());
+            $this->passerCommande($this->client());
             self::fail('Une CheckoutException était attendue.');
         } catch (CheckoutException) {
         }
@@ -151,7 +158,7 @@ final class CheckoutServiceTest extends KernelTestCase
         $this->em->flush();
 
         try {
-            $this->checkout->placeOrder($this->client());
+            $this->passerCommande($this->client());
             self::fail('Une CheckoutException (panier ajusté) était attendue.');
         } catch (CheckoutException) {
         }
@@ -169,7 +176,7 @@ final class CheckoutServiceTest extends KernelTestCase
         $idProduit = $produit->getId();
         $this->cart->add($produit, 3);
 
-        $this->checkout->placeOrder($this->client());
+        $this->passerCommande($this->client());
         $this->em->clear();
 
         self::assertSame(5, $this->em->getRepository(Product::class)->find($idProduit)->getStock(), "Le stock ne doit être décrémenté qu'au paiement.");

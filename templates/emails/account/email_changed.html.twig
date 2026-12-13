@@ -1,0 +1,11 @@
+<div style="background:#f6f3ed;padding:24px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:17px;color:#1a1917;">
+<div style="max-width:600px;margin:0 auto;background:#fbfaf7;border-top:1px solid #1a1917;padding:32px 28px;">
+<p style="margin:0 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;letter-spacing:4px;text-transform:uppercase;color:#1a1917;">{{ brand_name }}</p>
+<p style="margin:0 0 24px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#5c574f;border-bottom:1px solid #d8d2c7;padding-bottom:12px;">Lutherie d'art · Bruxelles</p>
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;color:#1a1917;font-size:30px;margin:0 0 16px;">L'adresse e-mail de votre compte a changé</h1>
+<p>Bonjour{% if user.fullName %} {{ user.fullName }}{% endif %},</p>
+<p>L'adresse e-mail de votre compte est désormais <strong>{{ newEmail }}</strong>. Les prochains messages seront envoyés à cette adresse.</p>
+<p>Si vous n'êtes pas à l'origine de ce changement, <a href="{{ url('app_contact') }}" style="color:#1a1917;">contactez-nous sans attendre</a>.</p>
+<p style="margin:32px 0 0;padding-top:12px;border-top:1px solid #d8d2c7;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#5c574f;">Maison fictive, site de démonstration.</p>
+</div>
+</div>

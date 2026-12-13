@@ -52,7 +52,7 @@
             </section>
 
             <section class="adm-panel">
-                <h2 class="adm-panel__title">{{ ux_icon('tabler:alert-triangle', {class: 'adm-icon'}) }}Accessoires à réapprovisionner</h2>
+                <h2 class="adm-panel__title">{{ ux_icon('tabler:alert-triangle', {class: 'adm-icon'}) }}Stock faible</h2>
                 {% if low_stock_products|length > 0 %}
                     <ul class="adm-list">
                         {% for product in low_stock_products %}
@@ -61,14 +61,14 @@
                                 {% if product.stock == 0 %}
                                     <span class="adm-badge adm-badge--out">{{ ux_icon('tabler:package-off', {class: 'adm-icon'}) }}<span>Rupture</span></span>
                                 {% else %}
-                                    <span class="adm-number">{{ product.stock }} en stock</span>
+                                    <span class="adm-number">{{ product.stock }} en stock (seuil {{ product.lowStockThreshold }})</span>
                                 {% endif %}
                             </li>
                         {% endfor %}
                     </ul>
-                    <p class="adm-note">Accessoires dont le stock est de {{ low_stock_threshold }} ou moins. Les instruments et archets sont des pièces uniques : un stock de 1 est normal.</p>
+                    <p class="adm-note">Produits dont le stock a atteint le seuil d'alerte défini sur leur fiche. Sans seuil, aucune alerte.</p>
                 {% else %}
-                    <p class="adm-empty">Aucun accessoire en stock faible.</p>
+                    <p class="adm-empty">Aucun produit en stock faible.</p>
                 {% endif %}
             </section>
         </div>

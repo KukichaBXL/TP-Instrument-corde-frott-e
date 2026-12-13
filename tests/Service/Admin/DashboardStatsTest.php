@@ -65,13 +65,13 @@ final class DashboardStatsTest extends KernelTestCase
         self::assertCount(DashboardStats::LATEST_ORDERS, $stats->latestOrders());
     }
 
-    public function testStockFaibleNeConcerneQueLesAccessoires(): void
+    public function testStockFaibleSeBaseSurLeSeuilDeChaqueProduit(): void
     {
         self::bootKernel();
-        ProductFactory::createOne(['name' => 'Violon unique', 'category' => InstrumentCategory::Violin, 'stock' => 1]);
-        ProductFactory::createOne(['name' => 'Sourdine rare', 'category' => InstrumentCategory::Accessory, 'stock' => 2]);
-        ProductFactory::createOne(['name' => 'Colophane épuisée', 'category' => InstrumentCategory::Accessory, 'stock' => 0]);
-        ProductFactory::createOne(['name' => 'Cordes abondantes', 'category' => InstrumentCategory::Accessory, 'stock' => 20]);
+        ProductFactory::createOne(['name' => 'Violon unique', 'category' => InstrumentCategory::Violin, 'stock' => 1, 'lowStockThreshold' => null]);
+        ProductFactory::createOne(['name' => 'Sourdine rare', 'category' => InstrumentCategory::Accessory, 'stock' => 2, 'lowStockThreshold' => 3]);
+        ProductFactory::createOne(['name' => 'Colophane épuisée', 'category' => InstrumentCategory::Accessory, 'stock' => 0, 'lowStockThreshold' => 3]);
+        ProductFactory::createOne(['name' => 'Cordes abondantes', 'category' => InstrumentCategory::Accessory, 'stock' => 20, 'lowStockThreshold' => 3]);
 
         $noms = array_map(static fn ($p): string => $p->getName(), $this->stats()->lowStockProducts());
 

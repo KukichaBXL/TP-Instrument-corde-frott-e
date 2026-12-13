@@ -1,0 +1,12 @@
+{{ brand_name }}
+
+L'adresse e-mail de votre compte a changé
+
+Bonjour{% if user.fullName %} {{ user.fullName }}{% endif %},
+
+L'adresse e-mail de votre compte est désormais {{ newEmail }}. Les prochains messages seront envoyés à cette adresse.
+
+Si vous n'êtes pas à l'origine de ce changement, contactez-nous sans attendre : {{ url('app_contact') }}
+
+--
+Maison fictive, site de démonstration.

@@ -24,24 +24,24 @@ final class PasswordChangeFormType extends AbstractType
     {
         $builder
             ->add('currentPassword', PasswordType::class, [
-                'label' => 'Mot de passe actuel',
+                'label' => 'form.current_password',
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'current-password'],
                 'constraints' => [
-                    new NotBlank(message: 'Veuillez saisir votre mot de passe actuel.'),
-                    new UserPassword(message: 'Le mot de passe actuel est incorrect.'),
+                    new NotBlank(message: 'validator.password.current_blank'),
+                    new UserPassword(message: 'validator.password.current_wrong'),
                 ],
             ])
             ->add('newPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'empty_data' => '',
                 'first_options' => [
-                    'label' => 'Nouveau mot de passe',
-                    'help' => '8 caractères minimum, dont au moins un chiffre et un caractère spécial.',
+                    'label' => 'form.new_password',
+                    'help' => 'form.password_help',
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
-                'second_options' => ['label' => 'Confirmer le nouveau mot de passe', 'attr' => ['autocomplete' => 'new-password']],
-                'invalid_message' => 'Les deux mots de passe doivent être identiques.',
+                'second_options' => ['label' => 'form.new_password_confirm', 'attr' => ['autocomplete' => 'new-password']],
+                'invalid_message' => 'validator.password.mismatch',
                 'constraints' => [new StrongPassword()],
             ]);
     }

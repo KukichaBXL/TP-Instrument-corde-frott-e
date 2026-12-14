@@ -23,25 +23,25 @@ final class ProfileFormType extends AbstractType
     {
         $builder
             ->add('firstName', TextType::class, [
-                'label' => 'Prénom',
+                'label' => 'form.first_name',
                 'required' => false,
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'given-name', 'maxlength' => 100],
-                'constraints' => [new Length(max: 100, maxMessage: 'Le prénom ne doit pas dépasser {{ limit }} caractères.')],
+                'constraints' => [new Length(max: 100, maxMessage: 'validator.first_name_max')],
             ])
             ->add('lastName', TextType::class, [
-                'label' => 'Nom',
+                'label' => 'form.last_name',
                 'required' => false,
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'family-name', 'maxlength' => 100],
-                'constraints' => [new Length(max: 100, maxMessage: 'Le nom ne doit pas dépasser {{ limit }} caractères.')],
+                'constraints' => [new Length(max: 100, maxMessage: 'validator.last_name_max')],
             ])
             ->add('phone', TelType::class, [
-                'label' => 'Téléphone',
+                'label' => 'form.phone',
                 'required' => false,
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'tel', 'maxlength' => 30],
-                'constraints' => [new Regex(pattern: User::PHONE_PATTERN, message: "Ce numéro de téléphone n'est pas valide.")],
+                'constraints' => [new Regex(pattern: User::PHONE_PATTERN, message: 'validator.phone_invalid')],
             ]);
     }
 }

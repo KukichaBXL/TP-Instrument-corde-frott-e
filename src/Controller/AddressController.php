@@ -21,6 +21,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[IsGranted('ROLE_USER')]
 final class AddressController extends AbstractController
@@ -31,6 +32,7 @@ final class AddressController extends AbstractController
     public function __construct(
         private readonly AddressRepository $addresses,
         private readonly AddressBook $addressBook,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -58,19 +60,19 @@ final class AddressController extends AbstractController
             try {
                 $this->addressBook->add($user, $address);
             } catch (AddressBookException $exception) {
-                $this->addFlash('warning', $exception->getMessage());
+                $this->addFlash('warning', $this->translator->trans('flash.address.limit_reached', ['limit' => $exception->limit]));
 
                 return $this->redirectToRoute('app_account_addresses');
             }
 
-            $this->addFlash('success', 'Adresse enregistrée.');
+            $this->addFlash('success', 'flash.address.saved');
 
             return $backToCheckout ? $this->redirectToRoute('app_checkout') : $this->redirectToRoute('app_account_addresses');
         }
 
         return $this->render('account/address_form.html.twig', [
             'form' => $form,
-            'title' => 'Nouvelle adresse',
+            'title' => 'account.addresses.new_title',
             'backToCheckout' => $backToCheckout,
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
@@ -83,14 +85,14 @@ final class AddressController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->addressBook->save($address);
-            $this->addFlash('success', 'Adresse mise à jour.');
+            $this->addFlash('success', 'flash.address.updated');
 
             return $this->redirectToRoute('app_account_addresses');
         }
 
         return $this->render('account/address_form.html.twig', [
             'form' => $form,
-            'title' => "Modifier l'adresse",
+            'title' => 'account.addresses.edit_title',
             'backToCheckout' => false,
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
@@ -101,7 +103,7 @@ final class AddressController extends AbstractController
     public function delete(#[MapEntity(id: 'id')] Address $address): Response
     {
         $this->addressBook->remove($address);
-        $this->addFlash('success', 'Adresse supprimée.');
+        $this->addFlash('success', 'flash.address.deleted');
 
         return $this->redirectToRoute('app_account_addresses');
     }
@@ -112,7 +114,7 @@ final class AddressController extends AbstractController
     public function setDefault(#[MapEntity(id: 'id')] Address $address): Response
     {
         $this->addressBook->setDefault($address);
-        $this->addFlash('success', 'Adresse par défaut mise à jour.');
+        $this->addFlash('success', 'flash.address.default_updated');
 
         return $this->redirectToRoute('app_account_addresses');
     }

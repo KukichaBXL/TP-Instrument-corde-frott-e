@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 {# Liste blanche : seule une valeur connue du cookie `theme` atteint le HTML #}
 {% set theme = app.request.cookies.get('theme') %}
-<html lang="fr"{% if theme in ['light', 'dark'] %} data-theme="{{ theme }}"{% endif %}>
+<html lang="{{ app.request.locale }}"{% if theme in ['light', 'dark'] %} data-theme="{{ theme }}"{% endif %}>
     <head>
         <meta charset="UTF-8">
         <meta name="color-scheme" content="light dark">
         {# Turbo anime les changements de page avec les View Transitions (fondu court, morphing carte -> fiche) #}
         <meta name="view-transition" content="same-origin">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="{% block meta_description %}{{ brand_name }} : violons, altos, violoncelles, contrebasses, archets et accessoires d'exception, expertisés et réglés par l'atelier. Maison fictive, site de démonstration.{% endblock %}">
-        <title>{% block title %}Lutherie d'art{% endblock %} | {{ brand_name }}</title>
+        <meta name="description" content="{% block meta_description %}{{ 'meta.description'|trans({brand: brand_name}) }}{% endblock %}">
+        <title>{% block title %}{{ 'meta.title'|trans }}{% endblock %} | {{ brand_name }}</title>
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
         <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/cormorant-garamond/cormorant-garamond-latin-500-normal.woff2') }}">
         {% block stylesheets %}{% endblock %}
@@ -19,28 +19,36 @@
         {% endblock %}
     </head>
     <body>
-        <a class="skip-link" href="#contenu">Aller au contenu</a>
+        <a class="skip-link" href="#contenu">{{ 'a11y.skip_to_content'|trans }}</a>
 
         <div class="site-topbar">
             <div class="container site-topbar__inner">
-                <p class="site-topbar__tagline">{{ ux_icon('tabler:map-pin', {class: 'icon'}) }} Lutherie d'art · Bruxelles</p>
-                <nav class="account-nav" aria-label="Compte">
+                <p class="site-topbar__tagline">{{ ux_icon('tabler:map-pin', {class: 'icon'}) }} {{ 'site.tagline'|trans }}</p>
+                <nav class="account-nav" aria-label="{{ 'nav.account_aria'|trans }}">
                     {% if is_granted('IS_AUTHENTICATED') %}
                         {% if is_granted('ROLE_ADMIN') %}
                             {# Back-office : autre mise en page et autres assets, donc hors Turbo #}
-                            <a href="{{ path('admin') }}" data-turbo="false">{{ ux_icon('tabler:layout-dashboard', {class: 'icon'}) }} Administration</a>
+                            <a href="{{ path('admin') }}" data-turbo="false">{{ ux_icon('tabler:layout-dashboard', {class: 'icon'}) }} {{ 'nav.admin'|trans }}</a>
                         {% endif %}
-                        <a href="{{ path('app_account') }}">{{ ux_icon('tabler:user-circle', {class: 'icon'}) }} Mon compte</a>
-                        <a href="{{ path('app_order_index') }}">{{ ux_icon('tabler:receipt', {class: 'icon'}) }} Mes commandes</a>
+                        <a href="{{ path('app_account') }}">{{ ux_icon('tabler:user-circle', {class: 'icon'}) }} {{ 'nav.my_account'|trans }}</a>
+                        <a href="{{ path('app_order_index') }}">{{ ux_icon('tabler:receipt', {class: 'icon'}) }} {{ 'nav.my_orders'|trans }}</a>
                         <span class="nav-user">{{ ux_icon('tabler:user', {class: 'icon'}) }} {{ app.user.userIdentifier }}</span>
                         <form class="logout-form" method="post" action="{{ path('app_logout') }}">
                             <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
-                            <button type="submit" class="link-button">{{ ux_icon('tabler:logout', {class: 'icon'}) }} Déconnexion</button>
+                            <button type="submit" class="link-button">{{ ux_icon('tabler:logout', {class: 'icon'}) }} {{ 'nav.logout'|trans }}</button>
                         </form>
                     {% else %}
-                        <a href="{{ path('app_login') }}">{{ ux_icon('tabler:login', {class: 'icon'}) }} Connexion</a>
-                        <a href="{{ path('app_register') }}">{{ ux_icon('tabler:user-plus', {class: 'icon'}) }} Inscription</a>
+                        <a href="{{ path('app_login') }}">{{ ux_icon('tabler:login', {class: 'icon'}) }} {{ 'nav.login'|trans }}</a>
+                        <a href="{{ path('app_register') }}">{{ ux_icon('tabler:user-plus', {class: 'icon'}) }} {{ 'nav.register'|trans }}</a>
                     {% endif %}
+                    {# Sélecteur de langue : formulaire POST sans JavaScript, rechargement complet (data-turbo="false") pour que <html lang> suive #}
+                    {% set current_locale = app.request.locale %}
+                    <form class="locale-switch" method="post" data-turbo="false" aria-label="{{ 'locale.switch_aria'|trans }}">
+                        <input type="hidden" name="_locale_token" value="{{ csrf_token('locale_switch') }}">
+                        <input type="hidden" name="redirect" value="{{ app.request.requestUri }}">
+                        <button type="submit" class="locale-switch__option" formaction="{{ path('app_locale_switch', {locale: 'fr'}) }}" lang="fr" title="Français"{% if current_locale == 'fr' %} aria-current="true"{% endif %}>FR</button>
+                        <button type="submit" class="locale-switch__option" formaction="{{ path('app_locale_switch', {locale: 'en'}) }}" lang="en" title="English"{% if current_locale == 'en' %} aria-current="true"{% endif %}>EN</button>
+                    </form>
                 </nav>
             </div>
         </div>
@@ -51,24 +59,24 @@
                 <a class="site-logo" href="{{ path('app_home') }}">
                     <span class="site-logo__name">{{ brand_name }}</span>
                 </a>
-                <nav id="menu-principal" class="main-nav" aria-label="Navigation principale" data-header-target="menu">
-                    <a href="{{ path('app_catalogue') }}">Catalogue</a>
-                    <a href="{{ path('app_page_house') }}">La Maison</a>
-                    <a href="{{ path('app_page_services') }}">Services</a>
-                    <a href="{{ path('app_contact') }}">Contact</a>
+                <nav id="menu-principal" class="main-nav" aria-label="{{ 'nav.main_aria'|trans }}" data-header-target="menu">
+                    <a href="{{ path('app_catalogue') }}">{{ 'nav.catalogue'|trans }}</a>
+                    <a href="{{ path('app_page_house') }}">{{ 'nav.house'|trans }}</a>
+                    <a href="{{ path('app_page_services') }}">{{ 'nav.services'|trans }}</a>
+                    <a href="{{ path('app_contact') }}">{{ 'nav.contact'|trans }}</a>
                 </nav>
                 <div class="site-header__actions">
                     {% if is_granted('ROLE_ADMIN') %}
-                        <a class="icon-button" href="{{ path('admin') }}" data-turbo="false" aria-label="Administration" title="Administration">{{ ux_icon('tabler:layout-dashboard', {class: 'icon'}) }}</a>
+                        <a class="icon-button" href="{{ path('admin') }}" data-turbo="false" aria-label="{{ 'nav.admin_icon'|trans }}" title="{{ 'nav.admin_icon'|trans }}">{{ ux_icon('tabler:layout-dashboard', {class: 'icon'}) }}</a>
                     {% endif %}
-                    <a class="icon-button" href="{{ is_granted('IS_AUTHENTICATED') ? path('app_account') : path('app_login') }}" aria-label="{{ is_granted('IS_AUTHENTICATED') ? 'Mon compte' : 'Connexion' }}">{{ ux_icon('tabler:user', {class: 'icon'}) }}</a>
+                    <a class="icon-button" href="{{ is_granted('IS_AUTHENTICATED') ? path('app_account') : path('app_login') }}" aria-label="{{ is_granted('IS_AUTHENTICATED') ? 'nav.my_account'|trans : 'nav.login'|trans }}">{{ ux_icon('tabler:user', {class: 'icon'}) }}</a>
                     <button type="button" class="theme-toggle icon-button" data-controller="theme" data-action="theme#toggle" hidden>
                         {{ ux_icon('tabler:moon', {class: 'icon theme-toggle__moon'}) }}
                         {{ ux_icon('tabler:sun', {class: 'icon theme-toggle__sun'}) }}
-                        <span class="visually-hidden" data-theme-target="label">Mode sombre</span>
+                        <span class="visually-hidden" data-theme-target="label">{{ 'theme.dark'|trans }}</span>
                     </button>
                     <twig:CartCounterComponent />
-                    <button type="button" class="icon-button menu-toggle" data-header-target="toggle" data-action="header#toggleMenu" aria-expanded="false" aria-controls="menu-principal" aria-label="Menu" hidden>
+                    <button type="button" class="icon-button menu-toggle" data-header-target="toggle" data-action="header#toggleMenu" aria-expanded="false" aria-controls="menu-principal" aria-label="{{ 'nav.menu'|trans }}" hidden>
                         {{ ux_icon('tabler:menu-2', {class: 'icon menu-toggle__open'}) }}
                         {{ ux_icon('tabler:x', {class: 'icon menu-toggle__close'}) }}
                     </button>
@@ -102,40 +110,40 @@
             <div class="container site-footer__columns">
                 <section class="site-footer__col site-footer__col--brand" aria-labelledby="footer-maison">
                     <h2 id="footer-maison" class="site-footer__title">{{ brand_name }}</h2>
-                    <p>Maison de lutherie d'art : instruments à cordes frottées expertisés, réglés et accompagnés par notre atelier.</p>
+                    <p>{{ 'footer.about'|trans }}</p>
                     <address class="site-footer__address">
                         {{ ux_icon('tabler:map-pin', {class: 'icon'}) }}
-                        <span>{{ maison.address_street }}<br>{{ maison.address_city }}, {{ maison.address_country }}</span>
+                        <span>{{ maison.address_street }}<br>{{ 'maison.city'|trans }}, {{ 'maison.country'|trans }}</span>
                     </address>
                 </section>
                 <nav class="site-footer__col" aria-labelledby="footer-collection">
-                    <h2 id="footer-collection" class="site-footer__title">Collection</h2>
+                    <h2 id="footer-collection" class="site-footer__title">{{ 'footer.collection'|trans }}</h2>
                     <ul>
                         {% for c in enum_cases('App\\Enum\\InstrumentCategory') %}
-                            <li><a class="site-footer__link" href="{{ path('app_catalogue', {category: c.value}) }}">{{ ux_icon(c.icon, {class: 'icon'}) }} {{ c.label }}s</a></li>
+                            <li><a class="site-footer__link" href="{{ path('app_catalogue', {category: c.value}) }}">{{ ux_icon(c.icon, {class: 'icon'}) }} {{ c|enum_plural }}</a></li>
                         {% endfor %}
                     </ul>
                 </nav>
                 <nav class="site-footer__col" aria-labelledby="footer-maison-nav">
-                    <h2 id="footer-maison-nav" class="site-footer__title">La Maison</h2>
+                    <h2 id="footer-maison-nav" class="site-footer__title">{{ 'nav.house'|trans }}</h2>
                     <ul>
-                        <li><a href="{{ path('app_page_house') }}">Notre histoire</a></li>
-                        <li><a href="{{ path('app_page_services') }}">Services</a></li>
-                        <li><a href="{{ path('app_contact') }}">Contact</a></li>
-                        <li><a href="{{ path('app_page_credits') }}">Crédits photographiques</a></li>
+                        <li><a href="{{ path('app_page_house') }}">{{ 'footer.our_story'|trans }}</a></li>
+                        <li><a href="{{ path('app_page_services') }}">{{ 'nav.services'|trans }}</a></li>
+                        <li><a href="{{ path('app_contact') }}">{{ 'nav.contact'|trans }}</a></li>
+                        <li><a href="{{ path('app_page_credits') }}">{{ 'footer.photo_credits'|trans }}</a></li>
                     </ul>
                 </nav>
                 <section class="site-footer__col" aria-labelledby="footer-contact">
-                    <h2 id="footer-contact" class="site-footer__title">Contact</h2>
+                    <h2 id="footer-contact" class="site-footer__title">{{ 'nav.contact'|trans }}</h2>
                     <ul>
                         <li class="site-footer__item">{{ ux_icon('tabler:phone', {class: 'icon'}) }} <span>{{ maison.phone }}</span></li>
                         <li class="site-footer__item">{{ ux_icon('tabler:mail', {class: 'icon'}) }} <a href="mailto:{{ maison.email }}">{{ maison.email }}</a></li>
-                        <li class="site-footer__item">{{ ux_icon('tabler:clock', {class: 'icon'}) }} <span>{{ maison.hours }}</span></li>
+                        <li class="site-footer__item">{{ ux_icon('tabler:clock', {class: 'icon'}) }} <span>{{ 'maison.hours'|trans }}</span></li>
                     </ul>
                 </section>
             </div>
             <div class="container site-footer__legal">
-                <p>{{ ux_icon('tabler:info-circle', {class: 'icon'}) }} Maison fictive, site de démonstration : aucun paiement réel, aucun instrument n'est vendu.</p>
+                <p>{{ ux_icon('tabler:info-circle', {class: 'icon'}) }} {{ 'footer.disclaimer'|trans }}</p>
             </div>
         </footer>
     </body>

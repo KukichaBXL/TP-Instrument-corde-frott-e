@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
+use Symfony\Component\Translation\Translator;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -66,7 +67,7 @@ final class AccountMailerTest extends KernelTestCase
         self::bootKernel();
         $client = UserFactory::createOne(['email' => 'secret.client@exemple.test']);
         $journal = $this->journal();
-        $mailer = new AccountMailer($this->mailerQuiEchoue(), $journal, 'Boutique <boutique@exemple.test>');
+        $mailer = new AccountMailer($this->mailerQuiEchoue(), $journal, 'Boutique <boutique@exemple.test>', new Translator('fr'));
 
         $mailer->sendPasswordChanged($client);
 
@@ -85,7 +86,7 @@ final class AccountMailerTest extends KernelTestCase
         self::bootKernel();
         $client = UserFactory::createOne(['email' => 'adresse invalide']);
         $journal = $this->journal();
-        $mailer = new AccountMailer(self::getContainer()->get(MailerInterface::class), $journal, 'Boutique <boutique@exemple.test>');
+        $mailer = new AccountMailer(self::getContainer()->get(MailerInterface::class), $journal, 'Boutique <boutique@exemple.test>', new Translator('fr'));
 
         $mailer->sendPasswordChanged($client);
 

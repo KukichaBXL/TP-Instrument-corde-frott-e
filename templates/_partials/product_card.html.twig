@@ -8,7 +8,7 @@
         {{ include('_partials/product_badges.html.twig', {product: product}) }}
     </div>
     <div class="card__body">
-        <p class="card__category">{{ ux_icon(product.category.icon, {class: 'icon'}) }}<span>{{ product.category.label }}</span></p>
+        <p class="card__category">{{ ux_icon(product.category.icon, {class: 'icon'}) }}<span>{{ product.category|enum_label }}</span></p>
         <h2 class="card__title"><a href="{{ path('app_product_show', {id: product.id}) }}">{{ product.name }}</a></h2>
         {% if product.maker %}
             <p class="card__maker">{{ product.maker }}</p>

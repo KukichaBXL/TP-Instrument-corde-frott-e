@@ -24,22 +24,22 @@ final class EmailChangeFormType extends AbstractType
     {
         $builder
             ->add('newEmail', EmailType::class, [
-                'label' => 'Nouvelle adresse e-mail',
+                'label' => 'form.email_change.new_email',
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'email'],
                 'constraints' => [
-                    new NotBlank(message: 'Veuillez saisir la nouvelle adresse e-mail.'),
-                    new Email(message: "Cette adresse e-mail n'est pas valide."),
+                    new NotBlank(message: 'validator.email_change.blank'),
+                    new Email(message: 'validator.email_invalid'),
                     new Length(max: 180),
                 ],
             ])
             ->add('currentPassword', PasswordType::class, [
-                'label' => 'Mot de passe actuel',
+                'label' => 'form.current_password',
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'current-password'],
                 'constraints' => [
-                    new NotBlank(message: 'Veuillez saisir votre mot de passe actuel.'),
-                    new UserPassword(message: 'Le mot de passe actuel est incorrect.'),
+                    new NotBlank(message: 'validator.password.current_blank'),
+                    new UserPassword(message: 'validator.password.current_wrong'),
                 ],
             ]);
     }

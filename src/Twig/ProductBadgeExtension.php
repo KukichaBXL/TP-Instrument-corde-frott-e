@@ -16,7 +16,7 @@ final class ProductBadgeExtension
     private const MAX = 2;
 
     /**
-     * @return list<array{label: string, icon: string, tone: string}>
+     * @return list<array{label: string, key: string, icon: string, tone: string}>
      */
     #[AsTwigFunction('product_badges')]
     public function badges(Product $product): array
@@ -24,15 +24,15 @@ final class ProductBadgeExtension
         $badges = [];
 
         if (0 === $product->getStock()) {
-            $badges[] = ['label' => 'Vendu', 'icon' => 'tabler:ban', 'tone' => 'sold'];
+            $badges[] = ['label' => 'Vendu', 'key' => 'product.badge.sold', 'icon' => 'tabler:ban', 'tone' => 'sold'];
         } elseif (1 === $product->getStock() && InstrumentCategory::Accessory !== $product->getCategory()) {
-            $badges[] = ['label' => 'Pièce unique', 'icon' => 'tabler:sparkles', 'tone' => 'unique'];
+            $badges[] = ['label' => 'Pièce unique', 'key' => 'product.badge.unique', 'icon' => 'tabler:sparkles', 'tone' => 'unique'];
         }
         if ($product->hasCertificate()) {
-            $badges[] = ['label' => 'Certificat', 'icon' => 'tabler:certificate', 'tone' => 'neutral'];
+            $badges[] = ['label' => 'Certificat', 'key' => 'product.badge.certificate', 'icon' => 'tabler:certificate', 'tone' => 'neutral'];
         }
         if ($product->isFeatured()) {
-            $badges[] = ['label' => 'Sélection', 'icon' => 'tabler:award', 'tone' => 'neutral'];
+            $badges[] = ['label' => 'Sélection', 'key' => 'product.badge.featured', 'icon' => 'tabler:award', 'tone' => 'neutral'];
         }
 
         return \array_slice($badges, 0, self::MAX);

@@ -3,10 +3,10 @@
 {% block title %}{{ product.name }}{% endblock %}
 
 {% block body %}
-    <nav class="breadcrumb" aria-label="Fil d'Ariane">
-        <a href="{{ path('app_catalogue') }}">Catalogue</a>
+    <nav class="breadcrumb" aria-label="{{ 'catalogue.breadcrumb_aria'|trans }}">
+        <a href="{{ path('app_catalogue') }}">{{ 'nav.catalogue'|trans }}</a>
         {{ ux_icon('tabler:arrow-narrow-right', {class: 'icon breadcrumb__sep'}) }}
-        <a href="{{ path('app_catalogue', {category: product.category.value}) }}">{{ product.category.label }}s</a>
+        <a href="{{ path('app_catalogue', {category: product.category.value}) }}">{{ product.category|enum_plural }}</a>
     </nav>
 
     <article class="product">
@@ -17,12 +17,12 @@
                 {{ include('_partials/product_badges.html.twig', {product: product}) }}
             </div>
             {% if product.hasCertificate %}
-                <p class="badge-certificate">{{ ux_icon('tabler:certificate', {class: 'icon'}) }}<span>Certificat d'authenticité fourni</span></p>
+                <p class="badge-certificate">{{ ux_icon('tabler:certificate', {class: 'icon'}) }}<span>{{ 'product.certificate_provided'|trans }}</span></p>
             {% endif %}
         </div>
 
         <div class="product__info">
-            <p class="card__category">{{ ux_icon(product.category.icon, {class: 'icon'}) }}<span>{{ product.category.label }}</span></p>
+            <p class="card__category">{{ ux_icon(product.category.icon, {class: 'icon'}) }}<span>{{ product.category|enum_label }}</span></p>
             <h1>{{ product.name }}</h1>
             {% if product.maker %}
                 <p class="product__maker">{{ product.maker }}</p>
@@ -33,9 +33,9 @@
                 <p class="product__price">{{ product.priceInCents|price }}</p>
 
                 {% if product.stock > 0 %}
-                    <p class="stock stock--ok">{{ ux_icon('tabler:circle-check', {class: 'icon'}) }}<span>Disponible ({{ product.stock }} en stock)</span></p>
+                    <p class="stock stock--ok">{{ ux_icon('tabler:circle-check', {class: 'icon'}) }}<span>{{ 'product.available'|trans({count: product.stock}) }}</span></p>
                 {% else %}
-                    <p class="stock stock--out">{{ ux_icon('tabler:ban', {class: 'icon'}) }}<span>Rupture de stock</span></p>
+                    <p class="stock stock--out">{{ ux_icon('tabler:ban', {class: 'icon'}) }}<span>{{ 'product.out_of_stock'|trans }}</span></p>
                 {% endif %}
 
                 <div class="product__actions">
@@ -43,8 +43,8 @@
                 </div>
 
                 <ul class="buybox__perks">
-                    <li>{{ ux_icon('tabler:truck-delivery', {class: 'icon'}) }}<span>Livraison assurée</span></li>
-                    <li>{{ ux_icon('tabler:calendar-check', {class: 'icon'}) }}<span>Essai de 14 jours</span></li>
+                    <li>{{ ux_icon('tabler:truck-delivery', {class: 'icon'}) }}<span>{{ 'reassurance.delivery.title'|trans }}</span></li>
+                    <li>{{ ux_icon('tabler:calendar-check', {class: 'icon'}) }}<span>{{ 'reassurance.trial.title'|trans }}</span></li>
                 </ul>
             </div>
 
@@ -58,25 +58,25 @@
 
             {% if product.hasTechnicalSheet %}
                 <section class="product-section" aria-labelledby="fiche-technique" data-reveal-item>
-                    <h2 id="fiche-technique" class="product-section__title">Fiche technique</h2>
+                    <h2 id="fiche-technique" class="product-section__title">{{ 'product.spec.title'|trans }}</h2>
                     <dl class="product-specs">
                         {% if product.maker %}
-                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:hammer', {class: 'icon'}) }}<span>Luthier / atelier</span></dt><dd>{{ product.maker }}</dd></div>
+                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:hammer', {class: 'icon'}) }}<span>{{ 'product.spec.maker'|trans }}</span></dt><dd>{{ product.maker }}</dd></div>
                         {% endif %}
                         {% if product.size %}
-                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:ruler-2', {class: 'icon'}) }}<span>Taille / format</span></dt><dd>{{ product.size }}</dd></div>
+                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:ruler-2', {class: 'icon'}) }}<span>{{ 'product.spec.size'|trans }}</span></dt><dd>{{ product.size }}</dd></div>
                         {% endif %}
                         {% if product.yearMade %}
-                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:calendar', {class: 'icon'}) }}<span>Année</span></dt><dd>{{ product.yearMade }}</dd></div>
+                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:calendar', {class: 'icon'}) }}<span>{{ 'product.spec.year'|trans }}</span></dt><dd>{{ product.yearMade }}</dd></div>
                         {% endif %}
                         {% if product.origin %}
-                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:map-pin', {class: 'icon'}) }}<span>Origine</span></dt><dd>{{ product.origin }}</dd></div>
+                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:map-pin', {class: 'icon'}) }}<span>{{ 'product.spec.origin'|trans }}</span></dt><dd>{{ product.origin }}</dd></div>
                         {% endif %}
                         {% if product.woods %}
-                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:tree', {class: 'icon'}) }}<span>Bois et matériaux</span></dt><dd>{{ product.woods }}</dd></div>
+                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:tree', {class: 'icon'}) }}<span>{{ 'product.spec.woods'|trans }}</span></dt><dd>{{ product.woods }}</dd></div>
                         {% endif %}
                         {% if product.hasCertificate %}
-                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:certificate', {class: 'icon'}) }}<span>Certificat d'authenticité</span></dt><dd>Fourni</dd></div>
+                            <div class="product-specs__row"><dt>{{ ux_icon('tabler:certificate', {class: 'icon'}) }}<span>{{ 'product.spec.certificate'|trans }}</span></dt><dd>{{ 'product.spec.certificate_value'|trans }}</dd></div>
                         {% endif %}
                     </dl>
                 </section>
@@ -84,7 +84,7 @@
 
             {% if product.provenance %}
                 <section class="product-section" aria-labelledby="provenance" data-reveal-item>
-                    <h2 id="provenance" class="product-section__title">Provenance</h2>
+                    <h2 id="provenance" class="product-section__title">{{ 'product.provenance'|trans }}</h2>
                     <p class="product-provenance">{{ product.provenance|nl2br }}</p>
                 </section>
             {% endif %}
@@ -92,7 +92,7 @@
             {% set services = product.includedServicesList %}
             {% if services|length > 0 %}
                 <section class="product-section" aria-labelledby="services-inclus" data-reveal-item>
-                    <h2 id="services-inclus" class="product-section__title">Services inclus</h2>
+                    <h2 id="services-inclus" class="product-section__title">{{ 'product.services_included'|trans }}</h2>
                     <ul class="product-services">
                         {% for service in services %}
                             <li>{{ ux_icon('tabler:check', {class: 'icon'}) }}<span>{{ service }}</span></li>
@@ -103,7 +103,7 @@
         </div>
     </article>
 
-    <section class="band" aria-label="Nos engagements" data-controller="reveal">
+    <section class="band" aria-label="{{ 'home.commitments_aria'|trans }}" data-controller="reveal">
         {{ include('_partials/reassurance.html.twig', {compact: true}) }}
     </section>
 {% endblock %}

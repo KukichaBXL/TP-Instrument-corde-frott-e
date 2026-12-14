@@ -1,24 +1,24 @@
 {{ brand_name }}
 
-Votre commande est en route
+{{ 'email.order_shipped.title'|trans }}
 
-Votre commande du {{ order.createdAt|date('d/m/Y') }} a été expédiée{% if order.shippedAt %} le {{ order.shippedAt|date('d/m/Y') }}{% endif %}.
+{{ 'email.order_shipped.intro'|trans({shipped: order.shippedAt ? 'yes' : 'no', date: order.createdAt|date('d/m/Y'), shipped_date: order.shippedAt ? order.shippedAt|date('d/m/Y') : ''}) }}
 {% if order.shippingCarrier %}
 
-Transporteur : {{ order.shippingCarrier.label }}
+{{ 'email.order_shipped.carrier'|trans }} {{ order.shippingCarrier|enum_label }}
 {% if order.trackingNumber %}
-Numéro de suivi : {{ order.trackingNumber }}
+{{ 'email.order_shipped.tracking'|trans }} {{ order.trackingNumber }}
 {% endif %}
 {% endif %}
 {% if order.shippingAddress %}
 
-Livraison :
-{% for ligne in order.shippingAddress.toLines %}
+{{ 'email.delivery_colon'|trans }}
+{% for ligne in order.shippingAddress.toLines(order.customer.locale) %}
 {{ ligne }}
 {% endfor %}
 {% endif %}
 
-Consulter ma commande : {{ url('app_order_show', {id: order.id}) }}
+{{ 'email.view_order_colon'|trans }} {{ url('app_order_show', {id: order.id}) }}
 
 --
-Maison fictive, site de démonstration : aucun paiement réel n'a été effectué.
+{{ 'email.note_no_payment'|trans }}

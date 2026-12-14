@@ -23,12 +23,12 @@ final class ResetPasswordFormType extends AbstractType
             'type' => PasswordType::class,
             'empty_data' => '',
             'first_options' => [
-                'label' => 'Nouveau mot de passe',
-                'help' => '8 caractères minimum, dont au moins un chiffre et un caractère spécial.',
+                'label' => 'form.new_password',
+                'help' => 'form.password_help',
                 'attr' => ['autocomplete' => 'new-password'],
             ],
-            'second_options' => ['label' => 'Confirmer le nouveau mot de passe', 'attr' => ['autocomplete' => 'new-password']],
-            'invalid_message' => 'Les deux mots de passe doivent être identiques.',
+            'second_options' => ['label' => 'form.new_password_confirm', 'attr' => ['autocomplete' => 'new-password']],
+            'invalid_message' => 'validator.password.mismatch',
             'constraints' => [new StrongPassword()],
         ]);
     }

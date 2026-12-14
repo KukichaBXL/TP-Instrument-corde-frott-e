@@ -34,7 +34,7 @@ final class CheckoutController extends AbstractController
     {
         $cart = $this->cartService->getCart();
         if ($cart->isEmpty()) {
-            $this->addFlash('warning', 'Votre panier est vide.');
+            $this->addFlash('warning', 'flash.cart.empty');
 
             return $this->redirectToRoute('app_cart');
         }
@@ -48,7 +48,7 @@ final class CheckoutController extends AbstractController
     public function place(Request $request, #[CurrentUser] User $user): Response
     {
         if (!$user->isVerified()) {
-            $this->addFlash('warning', CheckoutException::emailNotVerified()->getMessage());
+            $this->addFlash('warning', CheckoutException::emailNotVerified()->translationKey);
 
             return $this->redirectToRoute('app_checkout');
         }
@@ -62,12 +62,12 @@ final class CheckoutController extends AbstractController
             try {
                 $order = $this->checkoutService->placeOrder($user, $data['address']);
             } catch (CheckoutException $exception) {
-                $this->addFlash('warning', $exception->getMessage());
+                $this->addFlash('warning', $exception->translationKey);
 
                 return $this->redirectToRoute('app_cart');
             }
 
-            $this->addFlash('success', 'Commande enregistrée : procédez au paiement.');
+            $this->addFlash('success', 'flash.checkout.placed');
 
             return $this->redirectToRoute('app_payment_start', ['id' => $order->getId()]);
         }

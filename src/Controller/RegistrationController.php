@@ -29,12 +29,13 @@ final class RegistrationController extends AbstractController
         }
 
         $user = new User();
+        $user->setLocale($request->getLocale());
         $form = $this->createForm(RegistrationFormType::class, $user)->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->registration->register($user, (string) $form->get('plainPassword')->getData());
 
-            $this->addFlash('success', 'Votre compte a été créé, bienvenue ! Un lien de confirmation de votre adresse e-mail vient de vous être envoyé : il est nécessaire pour commander.');
+            $this->addFlash('success', 'flash.register.done');
 
             // Connexion automatique : plus simple pour l'utilisateur qu'un second passage par /connexion.
             $this->security->login($user, 'form_login', 'main');

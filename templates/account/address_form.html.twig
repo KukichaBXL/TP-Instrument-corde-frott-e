@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ title|trans }}{% endblock %}
 
 {% block body %}
     <header class="page-header">
-        <p class="eyebrow">Votre espace</p>
-        <h1>{{ title }}</h1>
+        <p class="eyebrow">{{ 'account.eyebrow'|trans }}</p>
+        <h1>{{ title|trans }}</h1>
     </header>
 
     {{ include('account/_nav.html.twig', {current: 'addresses'}) }}
@@ -24,8 +24,8 @@
             {{ include('_partials/form_field.html.twig', {field: form.phone, icon: 'tabler:phone'}) }}
 
             <div class="form-actions">
-                <button type="submit" class="button"><span>Enregistrer</span>{{ ux_icon('tabler:check', {class: 'icon button__icon'}) }}</button>
-                <a class="back-link" href="{{ backToCheckout ? path('app_checkout') : path('app_account_addresses') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Annuler</span></a>
+                <button type="submit" class="button"><span>{{ 'common.save'|trans }}</span>{{ ux_icon('tabler:check', {class: 'icon button__icon'}) }}</button>
+                <a class="back-link" href="{{ backToCheckout ? path('app_checkout') : path('app_account_addresses') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>{{ 'common.cancel'|trans }}</span></a>
             </div>
         {{ form_end(form) }}
     </div>

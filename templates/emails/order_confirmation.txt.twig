@@ -1,23 +1,23 @@
 {{ brand_name }}
 
-Merci pour votre commande
+{{ 'email.order_confirmation.title'|trans }}
 
-Votre paiement pour la commande du {{ order.createdAt|date('d/m/Y') }} a bien été accepté.
+{{ 'email.order_confirmation.intro'|trans({date: order.createdAt|date('d/m/Y')}) }}
 
 {% for item in order.items %}
 - {{ item.productName }} : {{ item.quantity }} x {{ item.unitPriceInCents|price }} = {{ item.lineTotalInCents|price }}
 {% endfor %}
 
-Total : {{ order.totalInCents|price }}
+{{ 'email.total_colon'|trans }} {{ order.totalInCents|price }}
 {% if order.shippingAddress %}
 
-Livraison :
-{% for ligne in order.shippingAddress.toLines %}
+{{ 'email.delivery_colon'|trans }}
+{% for ligne in order.shippingAddress.toLines(order.customer.locale) %}
 {{ ligne }}
 {% endfor %}
 {% endif %}
 
-Consulter ma commande : {{ url('app_order_show', {id: order.id}) }}
+{{ 'email.view_order_colon'|trans }} {{ url('app_order_show', {id: order.id}) }}
 
 --
-Maison fictive, site de démonstration : aucun paiement réel n'a été effectué.
+{{ 'email.note_no_payment'|trans }}

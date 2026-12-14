@@ -144,7 +144,7 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 ## Plus tard
 
-- [ ] Traduction (Symfony Translation) dans les langues choisies à l'étape 0.
+- [x] Traduction (Symfony Translation) dans les langues choisies à l'étape 0. (2026-12-14 : vitrine, espace client et emails client ; admin en français)
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
 - [ ] Expédition simulée (transition `shipped`) et remboursements (`refunded`) : transitions `ship` / `refund` déjà disponibles dans le back-office (étape 11) ; reste la remise en stock et l'appel passerelle au remboursement.
 - [ ] Production.

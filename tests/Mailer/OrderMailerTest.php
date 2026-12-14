@@ -17,6 +17,7 @@ use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
+use Symfony\Component\Translation\Translator;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -109,7 +110,7 @@ final class OrderMailerTest extends KernelTestCase
                 $this->entrees[] = [(string) $level, (string) $message, $context];
             }
         };
-        $mailer = new OrderMailer($mailerQuiEchoue, $logger, 'Boutique <boutique@exemple.test>');
+        $mailer = new OrderMailer($mailerQuiEchoue, $logger, 'Boutique <boutique@exemple.test>', new Translator('fr'));
 
         $mailer->schedule($commande, OrderEmail::Confirmation);
         $mailer->sendScheduled();

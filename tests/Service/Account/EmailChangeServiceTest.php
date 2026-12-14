@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Translation\Translator;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
@@ -62,7 +63,7 @@ final class EmailChangeServiceTest extends TestCase
 
         $this->service = new EmailChangeService(
             $assistant,
-            new AccountMailer($this->mailer, new NullLogger(), 'boutique@exemple.test'),
+            new AccountMailer($this->mailer, new NullLogger(), 'boutique@exemple.test', new Translator('fr')),
             $this->users,
             $this->entityManager,
         );

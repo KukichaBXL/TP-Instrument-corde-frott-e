@@ -41,9 +41,9 @@ final class EmailVerificationController extends AbstractController
         }
 
         if (null === $user) {
-            $this->addFlash('danger', 'Ce lien de confirmation est invalide ou a expiré. Connectez-vous pour en recevoir un nouveau.');
+            $this->addFlash('danger', 'flash.verify.invalid');
         } else {
-            $this->addFlash('success', 'Votre adresse e-mail est confirmée : vous pouvez passer commande.');
+            $this->addFlash('success', 'flash.verify.done');
         }
 
         return $this->redirectToRoute(null !== $this->getUser() ? 'app_account' : 'app_login');
@@ -61,12 +61,12 @@ final class EmailVerificationController extends AbstractController
         $route = self::RETOURS[$retour] ?? 'app_account';
 
         if ($user->isVerified()) {
-            $this->addFlash('info', 'Votre adresse e-mail est déjà confirmée.');
+            $this->addFlash('info', 'flash.verify.already');
         } elseif (!$this->resendLimiter->create((string) $user->getId())->consume()->isAccepted()) {
-            $this->addFlash('warning', 'Trop de demandes : patientez quelques minutes avant de redemander un lien.');
+            $this->addFlash('warning', 'flash.verify.too_many');
         } else {
             $this->verifier->sendVerification($user);
-            $this->addFlash('success', 'Un nouveau lien de confirmation vient de vous être envoyé.');
+            $this->addFlash('success', 'flash.verify.resent');
         }
 
         return $this->redirectToRoute($route);

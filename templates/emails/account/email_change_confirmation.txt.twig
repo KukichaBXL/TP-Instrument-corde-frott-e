@@ -1,14 +1,14 @@
 {{ brand_name }}
 
-Confirmez votre nouvelle adresse e-mail
+{{ 'email.email_change_confirmation.title'|trans }}
 
-Bonjour{% if user.fullName %} {{ user.fullName }}{% endif %},
+{{ 'email.greeting'|trans({hasName: user.fullName ? 'yes' : 'no', name: user.fullName ?? ''}) }}
 
-Une demande de changement d'adresse e-mail a été effectuée sur votre compte : la nouvelle adresse serait {{ newEmail }}. Confirmez-la avec ce lien, valable 1 heure (vous devez être connecté à votre compte) :
+{{ 'email.email_change_confirmation.body'|trans({email: newEmail}) }} :
 
 {{ signature.signedUrl }}
 
-Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message : l'adresse du compte ne change pas.
+{{ 'email.email_change_confirmation.ignore'|trans }}
 
 --
-Maison fictive, site de démonstration.
+{{ 'email.note_fiction'|trans }}

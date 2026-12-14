@@ -27,19 +27,19 @@ final class StrongPassword extends Compound
     protected function getConstraints(array $options): array
     {
         return [
-            new NotBlank(message: 'Veuillez saisir un mot de passe.'),
+            new NotBlank(message: 'validator.password.blank'),
             new Length(
                 min: self::MIN_LENGTH,
                 max: 4096,
-                minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.',
+                minMessage: 'validator.password.min',
             ),
             new Regex(
                 pattern: '/\d/',
-                message: 'Le mot de passe doit contenir au moins un chiffre.',
+                message: 'validator.password.digit',
             ),
             new Regex(
                 pattern: '/[^\p{L}\p{N}\s]/u',
-                message: 'Le mot de passe doit contenir au moins un caractère spécial (par exemple ! ? @ # $ % & * - _).',
+                message: 'validator.password.special',
             ),
         ];
     }

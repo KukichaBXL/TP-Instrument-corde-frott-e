@@ -3,7 +3,7 @@
 {% if badges|length > 0 %}
     <span class="badges">
         {% for badge in badges %}
-            <span class="badge badge--{{ badge.tone }}">{{ ux_icon(badge.icon, {class: 'icon'}) }}<span>{{ badge.label }}</span></span>
+            <span class="badge badge--{{ badge.tone }}">{{ ux_icon(badge.icon, {class: 'icon'}) }}<span>{{ badge.key|trans }}</span></span>
         {% endfor %}
     </span>
 {% endif %}

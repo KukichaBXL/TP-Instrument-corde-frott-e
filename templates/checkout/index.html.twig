@@ -1,20 +1,20 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Commande{% endblock %}
+{% block title %}{{ 'checkout.title'|trans }}{% endblock %}
 
 {% block body %}
     <header class="page-header">
-        <p class="eyebrow">Étape finale</p>
-        <h1>Récapitulatif de votre commande</h1>
+        <p class="eyebrow">{{ 'checkout.eyebrow'|trans }}</p>
+        <h1>{{ 'checkout.heading'|trans }}</h1>
     </header>
 
     <table class="cart-table">
         <thead>
             <tr>
-                <th scope="col">Produit</th>
-                <th scope="col">Prix unitaire</th>
-                <th scope="col">Quantité</th>
-                <th scope="col">Total</th>
+                <th scope="col">{{ 'cart.col.product'|trans }}</th>
+                <th scope="col">{{ 'cart.col.unit_price'|trans }}</th>
+                <th scope="col">{{ 'cart.quantity'|trans }}</th>
+                <th scope="col">{{ 'cart.col.total'|trans }}</th>
             </tr>
         </thead>
         <tbody>
@@ -32,27 +32,27 @@
         </tbody>
         <tfoot>
             <tr>
-                <th scope="row" colspan="3">Total</th>
+                <th scope="row" colspan="3">{{ 'cart.col.total'|trans }}</th>
                 <td><strong>{{ cart.subtotalInCents|price }}</strong></td>
             </tr>
         </tfoot>
     </table>
 
-    <p class="note note--icon">{{ ux_icon('tabler:shield-lock', {class: 'icon'}) }}<span>Le paiement se fait à l'étape suivante, sur une passerelle simulée : aucune donnée bancaire n'est demandée.</span></p>
+    <p class="note note--icon">{{ ux_icon('tabler:shield-lock', {class: 'icon'}) }}<span>{{ 'checkout.payment_note'|trans }}</span></p>
 
     {% if not app.user.verified %}
         {{ include('account/_verify_notice.html.twig', {retour: 'commande'}) }}
     {% else %}
     <section class="checkout-address" aria-labelledby="titre-livraison">
-        <h2 id="titre-livraison">Adresse de livraison</h2>
+        <h2 id="titre-livraison">{{ 'address.delivery'|trans }}</h2>
 
         {% if not hasAddress %}
             <div class="empty-state">
                 {{ ux_icon('tabler:map-pin', {class: 'icon empty-state__icon'}) }}
-                <p class="empty empty-state__title">Ajoutez une adresse de livraison pour commander.</p>
-                <p><a class="button" href="{{ path('app_account_address_new', {retour: 'commande'}) }}"><span>Ajouter une adresse</span>{{ ux_icon('tabler:plus', {class: 'icon button__icon'}) }}</a></p>
+                <p class="empty empty-state__title">{{ 'checkout.add_address_prompt'|trans }}</p>
+                <p><a class="button" href="{{ path('app_account_address_new', {retour: 'commande'}) }}"><span>{{ 'address.add'|trans }}</span>{{ ux_icon('tabler:plus', {class: 'icon button__icon'}) }}</a></p>
             </div>
-            <p><a class="back-link" href="{{ path('app_cart') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Modifier le panier</span></a></p>
+            <p><a class="back-link" href="{{ path('app_cart') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>{{ 'checkout.edit_cart'|trans }}</span></a></p>
         {% else %}
             {{ form_start(form, {action: path('app_checkout_place'), attr: {novalidate: 'novalidate'}}) }}
                 {% for error in form.address.vars.errors %}
@@ -64,17 +64,17 @@
                         <label class="address-choice" for="{{ choice.vars.id }}">
                             {{ form_widget(choice) }}
                             <span class="address-choice__body">
-                                <strong>{{ address.label ?? 'Adresse' }}</strong>
+                                <strong>{{ address.label ?? 'address.default_label'|trans }}</strong>
                                 {{ include('_partials/postal_address.html.twig', {address: address.toPostalAddress}) }}
                             </span>
                         </label>
                     {% endfor %}
                 </div>
-                <p><a class="back-link" href="{{ path('app_account_address_new', {retour: 'commande'}) }}">{{ ux_icon('tabler:plus', {class: 'icon'}) }}<span>Ajouter une autre adresse</span></a></p>
+                <p><a class="back-link" href="{{ path('app_account_address_new', {retour: 'commande'}) }}">{{ ux_icon('tabler:plus', {class: 'icon'}) }}<span>{{ 'address.add_another'|trans }}</span></a></p>
 
                 <div class="form-actions">
-                    <button type="submit" class="button"><span>Confirmer la commande</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon button__icon button__icon--slide'}) }}</button>
-                    <a class="back-link" href="{{ path('app_cart') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Modifier le panier</span></a>
+                    <button type="submit" class="button"><span>{{ 'checkout.confirm'|trans }}</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon button__icon button__icon--slide'}) }}</button>
+                    <a class="back-link" href="{{ path('app_cart') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>{{ 'checkout.edit_cart'|trans }}</span></a>
                 </div>
                 {{ form_widget(form._token) }}
             {{ form_end(form, {render_rest: false}) }}

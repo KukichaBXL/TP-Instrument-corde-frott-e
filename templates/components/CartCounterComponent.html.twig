@@ -5,7 +5,7 @@
             {{ ux_icon('tabler:shopping-bag', {class: 'icon'}) }}
             <span class="cart-counter__badge{{ count == 0 ? ' is-empty' }}" aria-hidden="true">{{ count }}</span>
         </span>
-        <span class="cart-counter__label" aria-hidden="true">Panier</span>
-        <span class="visually-hidden">Panier ({{ count }})</span>
+        <span class="cart-counter__label" aria-hidden="true">{{ 'cart.title'|trans }}</span>
+        <span class="visually-hidden">{{ 'cart.counter_label'|trans({count: count}) }}</span>
     </a>
 </span>

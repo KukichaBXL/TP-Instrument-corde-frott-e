@@ -1,0 +1,46 @@
+# Messages des contraintes du projet (fr). Format Symfony classique : {{ limit }} est remplacé par le validateur.
+validator:
+  address:
+    label_max: "Le libellé ne doit pas dépasser {{ limit }} caractères."
+    first_name_blank: "Veuillez indiquer le prénom."
+    last_name_blank: "Veuillez indiquer le nom."
+    company_max: "La société ne doit pas dépasser {{ limit }} caractères."
+    line1_blank: "Veuillez indiquer l'adresse."
+    line1_max: "L'adresse ne doit pas dépasser {{ limit }} caractères."
+    line2_max: "Le complément ne doit pas dépasser {{ limit }} caractères."
+    postcode_blank: "Veuillez indiquer le code postal."
+    postcode_max: "Le code postal ne doit pas dépasser {{ limit }} caractères."
+    city_blank: "Veuillez indiquer la ville."
+    city_max: "La ville ne doit pas dépasser {{ limit }} caractères."
+    country_blank: "Veuillez choisir un pays."
+    country_invalid: "Ce pays n'est pas valide."
+    country_not_delivered: "Nous ne livrons pas ce pays."
+  first_name_max: "Le prénom ne doit pas dépasser {{ limit }} caractères."
+  last_name_max: "Le nom ne doit pas dépasser {{ limit }} caractères."
+  phone_invalid: "Ce numéro de téléphone n'est pas valide."
+  user:
+    email_unique: "Un compte existe déjà avec cet e-mail."
+  password:
+    blank: "Veuillez saisir un mot de passe."
+    min: "Le mot de passe doit contenir au moins {{ limit }} caractères."
+    digit: "Le mot de passe doit contenir au moins un chiffre."
+    special: "Le mot de passe doit contenir au moins un caractère spécial (par exemple ! ? @ # $ % & * - _)."
+    current_blank: "Veuillez saisir votre mot de passe actuel."
+    current_wrong: "Le mot de passe actuel est incorrect."
+    mismatch: "Les deux mots de passe doivent être identiques."
+  checkout:
+    address_invalid: "Cette adresse de livraison n'est pas valide."
+    address_blank: "Veuillez choisir une adresse de livraison."
+  contact:
+    name_blank: "Veuillez indiquer votre nom."
+    email_blank: "Veuillez indiquer votre adresse e-mail."
+    subject_invalid: "Veuillez choisir un objet dans la liste."
+    message_blank: "Veuillez écrire votre message."
+    message_min: "Votre message doit contenir au moins {{ limit }} caractères."
+    message_max: "Votre message ne doit pas dépasser {{ limit }} caractères."
+  email_invalid: "Cette adresse e-mail n'est pas valide."
+  email_max: "L'adresse e-mail ne doit pas dépasser {{ limit }} caractères."
+  email_change:
+    blank: "Veuillez saisir la nouvelle adresse e-mail."
+  forgot:
+    email_blank: "Veuillez saisir votre adresse e-mail."

@@ -22,15 +22,17 @@ enum OrderEmail: string
         return 'emails/order_'.$this->value;
     }
 
-    public function subject(Order $order): string
+    /** Clé de traduction du sujet (paramètre `date` : date de la commande, `jj/mm/aaaa`). */
+    public function subjectKey(): string
     {
-        $date = $order->getCreatedAt()->format('d/m/Y');
+        return 'email.order_'.$this->value.'.subject';
+    }
 
-        return match ($this) {
-            self::Confirmation => 'Confirmation de votre commande du '.$date,
-            self::Shipped => 'Votre commande du '.$date.' a été expédiée',
-            self::Cancelled => 'Votre commande du '.$date.' a été annulée',
-            self::Refunded => 'Remboursement de votre commande du '.$date,
-        };
+    /**
+     * @return array{date: string}
+     */
+    public function subjectParameters(Order $order): array
+    {
+        return ['date' => $order->getCreatedAt()->format('d/m/Y')];
     }
 }

@@ -1,24 +1,24 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Crédits photographiques{% endblock %}
+{% block title %}{{ 'footer.photo_credits'|trans }}{% endblock %}
 
 {% block body %}
     <header class="page-header">
-        <p class="eyebrow">{{ ux_icon('tabler:eye', {class: 'icon'}) }}<span>Mentions</span></p>
-        <h1>Crédits photographiques</h1>
-        <p class="page-header__lead">Les photographies de ce site proviennent de Wikimedia Commons et du Metropolitan Museum of Art (Open Access) et sont reproduites sous leur licence d'origine. Les instruments et archets du catalogue sont des pièces des collections du Met, du luthier indiqué, montrées à titre d'illustration. Elles ont été redimensionnées et recompressées ; les modifications éventuelles sont indiquées ci-dessous.</p>
+        <p class="eyebrow">{{ ux_icon('tabler:eye', {class: 'icon'}) }}<span>{{ 'credits.eyebrow'|trans }}</span></p>
+        <h1>{{ 'footer.photo_credits'|trans }}</h1>
+        <p class="page-header__lead">{{ 'credits.lead'|trans }}</p>
     </header>
 
     <div class="credits-wrap">
         <table class="credits">
-            <caption class="visually-hidden">Liste des photographies, auteurs et licences</caption>
+            <caption class="visually-hidden">{{ 'credits.caption'|trans }}</caption>
             <thead>
                 <tr>
-                    <th scope="col">Image</th>
-                    <th scope="col">Auteur</th>
-                    <th scope="col">Licence</th>
-                    <th scope="col">Source</th>
-                    <th scope="col">Modifications</th>
+                    <th scope="col">{{ 'credits.col.image'|trans }}</th>
+                    <th scope="col">{{ 'credits.col.author'|trans }}</th>
+                    <th scope="col">{{ 'credits.col.licence'|trans }}</th>
+                    <th scope="col">{{ 'credits.col.source'|trans }}</th>
+                    <th scope="col">{{ 'credits.col.modifications'|trans }}</th>
                 </tr>
             </thead>
             <tbody>

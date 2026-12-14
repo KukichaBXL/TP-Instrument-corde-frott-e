@@ -36,9 +36,9 @@ final class CheckoutFormType extends AbstractType
             'choice_label' => static fn (Address $address): string => $address->getLabel() ?? $address->getLine1(),
             'expanded' => true,
             'multiple' => false,
-            'label' => 'Adresse de livraison',
-            'invalid_message' => "Cette adresse de livraison n'est pas valide.",
-            'constraints' => [new NotNull(message: 'Veuillez choisir une adresse de livraison.')],
+            'label' => 'address.delivery',
+            'invalid_message' => 'validator.checkout.address_invalid',
+            'constraints' => [new NotNull(message: 'validator.checkout.address_blank')],
         ]);
     }
 

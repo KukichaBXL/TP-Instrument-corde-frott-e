@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\Mailer;
 
 use App\Entity\Order;
+use App\Enum\OrderEmail;
 use App\Enum\OrderStatus;
 use App\Factory\AddressFactory;
 use App\Factory\OrderFactory;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
-use App\Mailer\OrderConfirmationMailer;
+use App\Mailer\OrderMailer;
 use App\Tests\Support\CommandeSansAdresseTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -20,7 +21,7 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 /**
  * L'email de confirmation reprend l'adresse de livraison figée de la commande.
  */
-final class OrderConfirmationMailerAdresseTest extends KernelTestCase
+final class OrderMailerAdresseTest extends KernelTestCase
 {
     use CommandeSansAdresseTestTrait;
     use Factories;
@@ -45,8 +46,8 @@ final class OrderConfirmationMailerAdresseTest extends KernelTestCase
 
     private function envoyer(Order $commande): void
     {
-        $mailer = self::getContainer()->get(OrderConfirmationMailer::class);
-        $mailer->schedule($commande);
+        $mailer = self::getContainer()->get(OrderMailer::class);
+        $mailer->schedule($commande, OrderEmail::Confirmation);
         $mailer->sendScheduled();
     }
 

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Mailer;
 
+use App\Enum\Carrier;
+use App\Enum\OrderEmail;
+use App\Enum\OrderStatus;
 use App\Factory\UserFactory;
-use App\Mailer\OrderConfirmationMailer;
+use App\Mailer\OrderMailer;
 use App\Tests\Support\PaiementTestTrait;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\AbstractLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\Envelope;
@@ -16,7 +20,7 @@ use Symfony\Component\Mime\RawMessage;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
-final class OrderConfirmationMailerTest extends KernelTestCase
+final class OrderMailerTest extends KernelTestCase
 {
     use Factories;
     use PaiementTestTrait;
@@ -29,13 +33,13 @@ final class OrderConfirmationMailerTest extends KernelTestCase
         $violon = $this->creerProduit('Violon A', 29900, 5);
         $archet = $this->creerProduit('Archet B', 1999, 5);
         $commande = $this->creerCommande($client, [[$violon, 2], [$archet, 1]]);
-        $mailer = self::getContainer()->get(OrderConfirmationMailer::class);
+        $mailer = self::getContainer()->get(OrderMailer::class);
 
         // Le produit change après la commande : l'email doit rester fidèle au snapshot.
         $violon->setName('Nom modifié');
         $violon->setPriceInCents(99900);
 
-        $mailer->schedule($commande);
+        $mailer->schedule($commande, OrderEmail::Confirmation);
         $mailer->sendScheduled();
 
         self::assertEmailCount(1);
@@ -59,9 +63,9 @@ final class OrderConfirmationMailerTest extends KernelTestCase
     {
         self::bootKernel();
         $commande = $this->creerCommande(UserFactory::createOne(), [[$this->creerProduit(), 1]]);
-        $mailer = self::getContainer()->get(OrderConfirmationMailer::class);
+        $mailer = self::getContainer()->get(OrderMailer::class);
 
-        $mailer->schedule($commande);
+        $mailer->schedule($commande, OrderEmail::Confirmation);
         $mailer->discardScheduled();
         $mailer->sendScheduled();
 
@@ -72,9 +76,9 @@ final class OrderConfirmationMailerTest extends KernelTestCase
     {
         self::bootKernel();
         $commande = $this->creerCommande(UserFactory::createOne(), [[$this->creerProduit(), 1]]);
-        $mailer = self::getContainer()->get(OrderConfirmationMailer::class);
+        $mailer = self::getContainer()->get(OrderMailer::class);
 
-        $mailer->schedule($commande);
+        $mailer->schedule($commande, OrderEmail::Confirmation);
         $mailer->reset();
         $mailer->sendScheduled();
 
@@ -105,9 +109,9 @@ final class OrderConfirmationMailerTest extends KernelTestCase
                 $this->entrees[] = [(string) $level, (string) $message, $context];
             }
         };
-        $mailer = new OrderConfirmationMailer($mailerQuiEchoue, $logger, 'Boutique <boutique@exemple.test>');
+        $mailer = new OrderMailer($mailerQuiEchoue, $logger, 'Boutique <boutique@exemple.test>');
 
-        $mailer->schedule($commande);
+        $mailer->schedule($commande, OrderEmail::Confirmation);
         $mailer->sendScheduled();
 
         self::assertCount(1, $logger->entrees, 'Un seul log d\'erreur attendu.');
@@ -125,11 +129,97 @@ final class OrderConfirmationMailerTest extends KernelTestCase
         // Adresse invalide : la construction du message lève une exception hors transport.
         $client = UserFactory::createOne(['email' => 'adresse invalide']);
         $commande = $this->creerCommande($client, [[$this->creerProduit(), 1]]);
-        $mailer = self::getContainer()->get(OrderConfirmationMailer::class);
+        $mailer = self::getContainer()->get(OrderMailer::class);
 
-        $mailer->schedule($commande);
+        $mailer->schedule($commande, OrderEmail::Confirmation);
         $mailer->sendScheduled();
 
         self::assertEmailCount(0);
+    }
+
+    public function testLEmailDExpeditionIndiqueTransporteurSuiviEtAdresse(): void
+    {
+        self::bootKernel();
+        $client = UserFactory::createOne();
+        $commande = $this->creerCommande($client, [[$this->creerProduit(), 1]], OrderStatus::Shipped);
+        $mailer = self::getContainer()->get(OrderMailer::class);
+
+        $mailer->schedule($commande, OrderEmail::Shipped);
+        $mailer->sendScheduled();
+
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertEmailHeaderSame($email, 'to', $client->getEmail());
+        self::assertEmailHeaderSame($email, 'subject', 'Votre commande du '.$commande->getCreatedAt()->format('d/m/Y').' a été expédiée');
+        $adresse = $commande->getShippingAddress();
+        foreach (['Colissimo', (string) $commande->getTrackingNumber(), $adresse->lastName, $adresse->city] as $attendu) {
+            self::assertEmailTextBodyContains($email, $attendu);
+            self::assertEmailHtmlBodyContains($email, $attendu);
+        }
+        self::assertEmailTextBodyContains($email, '/mes-commandes/'.$commande->getId()->toRfc4122());
+    }
+
+    public function testLEmailDExpeditionEnMainProprePorteLeLibelleSansSuivi(): void
+    {
+        self::bootKernel();
+        $commande = $this->creerCommande(UserFactory::createOne(), [[$this->creerProduit(), 1]], OrderStatus::Paid);
+        $commande->recordShipment(Carrier::HandDelivery, null);
+        $mailer = self::getContainer()->get(OrderMailer::class);
+
+        $mailer->schedule($commande, OrderEmail::Shipped);
+        $mailer->sendScheduled();
+
+        $email = self::getMailerMessage();
+        self::assertEmailTextBodyContains($email, 'Remise en main propre');
+        self::assertEmailTextBodyNotContains($email, 'Numéro de suivi');
+        self::assertEmailHtmlBodyNotContains($email, 'Numéro de suivi');
+    }
+
+    public function testLEmailDAnnulationEtDeRemboursementPortentLeMontantEnCentimesFormate(): void
+    {
+        self::bootKernel();
+        $commande = $this->creerCommande(UserFactory::createOne(), [[$this->creerProduit('Violon A', 29900, 5), 2], [$this->creerProduit('Archet B', 1999, 5), 1]], OrderStatus::Paid);
+        $mailer = self::getContainer()->get(OrderMailer::class);
+
+        $mailer->schedule($commande, OrderEmail::Cancelled);
+        $mailer->schedule($commande, OrderEmail::Refunded);
+        $mailer->sendScheduled();
+
+        self::assertEmailCount(2);
+        [$annulation, $remboursement] = self::getMailerMessages();
+        $date = $commande->getCreatedAt()->format('d/m/Y');
+        self::assertEmailHeaderSame($annulation, 'subject', 'Votre commande du '.$date.' a été annulée');
+        self::assertEmailHeaderSame($remboursement, 'subject', 'Remboursement de votre commande du '.$date);
+        foreach ([$annulation, $remboursement] as $email) {
+            // 2 x 299,00 + 19,99 = 617,99
+            self::assertEmailTextBodyContains($email, '617,99');
+            self::assertEmailHtmlBodyContains($email, '617,99');
+        }
+    }
+
+    /**
+     * La note interne et le motif de remboursement ne figurent jamais dans les emails destinés au client.
+     */
+    public function testAucunEmailNeRevelleLaNoteInterneNiLeMotifDeRemboursement(): void
+    {
+        self::bootKernel();
+        $commande = $this->creerCommande(UserFactory::createOne(), [[$this->creerProduit(), 1]], OrderStatus::Refunded);
+        $commande->setInternalNote('NOTE-SECRETE-INTERNE');
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        self::assertSame('Remboursement de démonstration', $commande->getRefundReason(), 'Pré-condition : un motif existe.');
+        $mailer = self::getContainer()->get(OrderMailer::class);
+
+        foreach (OrderEmail::cases() as $type) {
+            $mailer->schedule($commande, $type);
+        }
+        $mailer->sendScheduled();
+
+        self::assertEmailCount(\count(OrderEmail::cases()));
+        foreach (self::getMailerMessages() as $email) {
+            foreach (['NOTE-SECRETE-INTERNE', 'Remboursement de démonstration'] as $secret) {
+                self::assertEmailTextBodyNotContains($email, $secret);
+                self::assertEmailHtmlBodyNotContains($email, $secret);
+            }
+        }
     }
 }

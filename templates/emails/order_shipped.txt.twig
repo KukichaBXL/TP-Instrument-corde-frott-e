@@ -1,0 +1,24 @@
+{{ brand_name }}
+
+Votre commande est en route
+
+Votre commande du {{ order.createdAt|date('d/m/Y') }} a été expédiée{% if order.shippedAt %} le {{ order.shippedAt|date('d/m/Y') }}{% endif %}.
+{% if order.shippingCarrier %}
+
+Transporteur : {{ order.shippingCarrier.label }}
+{% if order.trackingNumber %}
+Numéro de suivi : {{ order.trackingNumber }}
+{% endif %}
+{% endif %}
+{% if order.shippingAddress %}
+
+Livraison :
+{% for ligne in order.shippingAddress.toLines %}
+{{ ligne }}
+{% endfor %}
+{% endif %}
+
+Consulter ma commande : {{ url('app_order_show', {id: order.id}) }}
+
+--
+Maison fictive, site de démonstration : aucun paiement réel n'a été effectué.

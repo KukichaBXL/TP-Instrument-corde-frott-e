@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\EventSubscriber;
 
 use App\Entity\Order;
-use App\Mailer\OrderConfirmationMailer;
+use App\Enum\OrderEmail;
+use App\Mailer\OrderMailer;
 use App\Service\Stock\StockManager;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Workflow\Event\CompletedEvent;
@@ -17,7 +18,7 @@ use Symfony\Component\Workflow\Event\CompletedEvent;
 final class OrderPaidSubscriber
 {
     public function __construct(
-        private readonly OrderConfirmationMailer $confirmationMailer,
+        private readonly OrderMailer $orderMailer,
         private readonly StockManager $stockManager,
     ) {
     }
@@ -31,7 +32,7 @@ final class OrderPaidSubscriber
         $this->stockManager->recordSale($order);
 
         if (true !== ($event->getContext()['fixtures'] ?? false)) {
-            $this->confirmationMailer->schedule($order);
+            $this->orderMailer->schedule($order, OrderEmail::Confirmation);
         }
     }
 }

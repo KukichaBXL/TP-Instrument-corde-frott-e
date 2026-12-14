@@ -1,0 +1,22 @@
+{# Page-formulaire d'une opération sur une commande (expédier, annuler, rembourser, note interne). CSRF dans le corps du formulaire. #}
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% form_theme form '@EasyAdmin/crud/form_theme.html.twig' %}
+
+{% block content_title %}{{ title }}{% endblock %}
+
+{% block main %}
+    <div class="adm-panels">
+        <section class="adm-panel" data-operation="{{ operation }}">
+            <h2 class="adm-panel__title">{{ ux_icon('tabler:receipt', {class: 'adm-icon'}) }}Commande du {{ order.createdAt|date('d/m/Y') }}</h2>
+            <p>{{ order.customer.email }} · <strong class="adm-number">{{ order.totalInCents|price }}</strong> · {{ include('admin/_status_badge.html.twig', {status: order.status}) }}</p>
+            {% if intro %}<p class="adm-note">{{ intro }}</p>{% endif %}
+
+            {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                {{ form_widget(form) }}
+                <button type="submit" class="btn btn-primary">{{ ux_icon('tabler:check', {class: 'adm-icon'}) }}{{ submit_label }}</button>
+                <a class="btn btn-link" href="{{ back_url }}">Retour à la commande</a>
+            {{ form_end(form) }}
+        </section>
+    </div>
+{% endblock %}

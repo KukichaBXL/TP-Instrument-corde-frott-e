@@ -1,0 +1,2 @@
+{# Champ « transporteur » : libellé de l'enum Carrier, ou tiret si la commande n'est pas expédiée. #}
+{% if field.value is not null %}{{ field.value.label }}{% else %}<span class="text-muted">—</span>{% endif %}

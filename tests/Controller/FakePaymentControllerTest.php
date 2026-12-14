@@ -155,7 +155,11 @@ final class FakePaymentControllerTest extends WebTestCase
         $this->poster($commande, 'abandon', $jeton);
 
         self::assertResponseRedirects('/mes-commandes/'.$id);
-        self::assertEmailCount(0);
+        // ADR 0008 : l'abandon envoie un email d'annulation au client.
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertEmailHeaderSame($email, 'to', $commande->getCustomer()->getEmail());
+        self::assertEmailHeaderSame($email, 'subject', 'Votre commande du '.$commande->getCreatedAt()->format('d/m/Y').' a été annulée');
         self::assertSame(OrderStatus::Cancelled, $this->statutEnBase($commande->getId()));
         self::assertSame(5, $this->stockEnBase($violon->getId()));
 

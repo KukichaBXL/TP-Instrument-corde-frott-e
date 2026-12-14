@@ -1,0 +1,11 @@
+{{ brand_name }}
+
+Votre commande a été remboursée
+
+Votre commande du {{ order.createdAt|date('d/m/Y') }} a été remboursée pour un montant de {{ order.totalInCents|price }}.
+Le délai d'apparition du remboursement sur votre relevé dépend de votre banque.
+
+Consulter ma commande : {{ url('app_order_show', {id: order.id}) }}
+
+--
+Maison fictive, site de démonstration : aucun paiement réel n'a été effectué.

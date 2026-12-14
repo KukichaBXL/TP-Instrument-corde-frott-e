@@ -53,14 +53,14 @@ final class AuthentificationTest extends WebTestCase
 
     public function testInscriptionReussieCreeLeCompteHacheEtConnecte(): void
     {
-        $this->inscrire('nouveau@exemple.test', 'motdepasse-solide');
+        $this->inscrire('nouveau@exemple.test', 'motdepasse-solide-1');
 
         self::assertResponseRedirects('/');
         $utilisateur = self::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'nouveau@exemple.test']);
         self::assertInstanceOf(User::class, $utilisateur, 'Le compte doit exister en base.');
-        self::assertNotSame('motdepasse-solide', $utilisateur->getPassword(), 'Le mot de passe ne doit pas être stocké en clair.');
+        self::assertNotSame('motdepasse-solide-1', $utilisateur->getPassword(), 'Le mot de passe ne doit pas être stocké en clair.');
         self::assertTrue(
-            self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($utilisateur, 'motdepasse-solide'),
+            self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($utilisateur, 'motdepasse-solide-1'),
             'Le hash doit correspondre au mot de passe saisi.',
         );
         self::assertSame(['ROLE_USER'], $utilisateur->getRoles());
@@ -74,7 +74,7 @@ final class AuthentificationTest extends WebTestCase
     {
         UserFactory::createOne(['email' => 'pris@exemple.test']);
 
-        $this->inscrire('pris@exemple.test', 'motdepasse-solide');
+        $this->inscrire('pris@exemple.test', 'motdepasse-solide-1');
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'Un compte existe déjà avec cet e-mail.');
@@ -86,7 +86,7 @@ final class AuthentificationTest extends WebTestCase
         $this->inscrire('court@exemple.test', 'abc');
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('main', 'au moins 10 caractères');
+        self::assertSelectorTextContains('main', 'au moins 8 caractères');
         self::assertSame(0, $this->nombreDeComptes());
     }
 
@@ -96,8 +96,8 @@ final class AuthentificationTest extends WebTestCase
     public static function motsDePasseFaibles(): iterable
     {
         yield 'huit espaces' => ['        '];
-        yield 'neuf caractères' => ['abcd3fgh9'];
-        yield 'répétition' => ['aaaaaaaaaaaa'];
+        yield 'sept caractères' => ['abcde1!'];
+        yield 'répétition' => ['abcdefghijkl'];
     }
 
     #[DataProvider('motsDePasseFaibles')]
@@ -111,7 +111,7 @@ final class AuthentificationTest extends WebTestCase
 
     public function testInscriptionNormaliseLEmailEnMinuscules(): void
     {
-        $this->inscrire('  Nouveau.Client@Exemple.TEST ', 'motdepasse-solide');
+        $this->inscrire('  Nouveau.Client@Exemple.TEST ', 'motdepasse-solide-1');
 
         self::assertResponseRedirects('/');
         $utilisateur = self::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'nouveau.client@exemple.test']);
@@ -122,14 +122,14 @@ final class AuthentificationTest extends WebTestCase
     {
         UserFactory::createOne(['email' => 'pris@exemple.test']);
 
-        $this->inscrire('PRIS@Exemple.test', 'motdepasse-solide');
+        $this->inscrire('PRIS@Exemple.test', 'motdepasse-solide-1');
 
         self::assertSame(1, $this->nombreDeComptes(), 'Un doublon en casse différente ne doit pas être créé.');
     }
 
     public function testInscriptionAvecConfirmationDifferenteEstRefusee(): void
     {
-        $this->inscrire('diff@exemple.test', 'motdepasse-solide', 'autre-chose-123');
+        $this->inscrire('diff@exemple.test', 'motdepasse-solide-1', 'autre-chose-123');
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'identiques');
@@ -145,8 +145,8 @@ final class AuthentificationTest extends WebTestCase
         $formulaire->disableValidation();
         $this->client->submit($formulaire, [
             'registration_form[email]' => $email,
-            'registration_form[plainPassword][first]' => 'motdepasse-solide',
-            'registration_form[plainPassword][second]' => 'motdepasse-solide',
+            'registration_form[plainPassword][first]' => 'motdepasse-solide-1',
+            'registration_form[plainPassword][second]' => 'motdepasse-solide-1',
         ]);
 
         self::assertResponseStatusCodeSame(422);
@@ -173,8 +173,8 @@ final class AuthentificationTest extends WebTestCase
         $formulaire->disableValidation();
         $this->client->submit($formulaire, [
             'registration_form[email]' => '',
-            'registration_form[plainPassword][first]' => 'motdepasse-solide',
-            'registration_form[plainPassword][second]' => 'motdepasse-solide',
+            'registration_form[plainPassword][first]' => 'motdepasse-solide-1',
+            'registration_form[plainPassword][second]' => 'motdepasse-solide-1',
         ]);
 
         self::assertResponseStatusCodeSame(422);
@@ -185,7 +185,7 @@ final class AuthentificationTest extends WebTestCase
     {
         $this->client->request('POST', '/inscription', ['registration_form' => [
             'email' => 'csrf@exemple.test',
-            'plainPassword' => ['first' => 'motdepasse-solide', 'second' => 'motdepasse-solide'],
+            'plainPassword' => ['first' => 'motdepasse-solide-1', 'second' => 'motdepasse-solide-1'],
         ]]);
 
         self::assertResponseStatusCodeSame(422);
@@ -217,7 +217,7 @@ final class AuthentificationTest extends WebTestCase
 
     public function testConnexionAvecCompteInconnuDonneLeMemeMessage(): void
     {
-        $this->connecter('fantome@exemple.test', 'motdepasse-solide');
+        $this->connecter('fantome@exemple.test', 'motdepasse-solide-1');
 
         self::assertResponseRedirects('/connexion');
         $this->client->followRedirect();

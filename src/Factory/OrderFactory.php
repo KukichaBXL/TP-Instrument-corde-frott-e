@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Factory;
 
+use App\Dto\Admin\RefundData;
+use App\Dto\Admin\ShipmentData;
 use App\Entity\Address;
 use App\Entity\Order;
 use App\Entity\Product;
+use App\Enum\Carrier;
 use App\Enum\OrderStatus;
 use App\ValueObject\PostalAddress;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -52,8 +55,12 @@ final class OrderFactory extends PersistentObjectFactory
     {
         return $this->afterInstantiate(function (Order $order) use ($statut): void {
             foreach (self::transitionsPour($statut) as $transition) {
-                // Le contexte « fixtures » permettra d'ignorer l'email au chargement des données de démo.
-                $this->orderProcess->apply($order, $transition, ['fixtures' => true]);
+                // Le contexte « fixtures » ignore l'email ; `ship` exige ses données d'expédition, `refund` remet en stock.
+                $this->orderProcess->apply($order, $transition, [
+                    'fixtures' => true,
+                    'shipment' => new ShipmentData(Carrier::Colissimo, 'DEMO'.strtoupper(substr(str_replace('-', '', $order->getId()->toRfc4122()), -10))),
+                    'refund' => new RefundData('Remboursement de démonstration', true),
+                ]);
             }
         });
     }

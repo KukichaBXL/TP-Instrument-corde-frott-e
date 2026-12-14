@@ -8,6 +8,8 @@
         <h1>Mes commandes</h1>
     </header>
 
+    {{ include('account/_nav.html.twig', {current: 'orders'}) }}
+
     {% if orders is empty %}
         <div class="empty-state empty-state--large">
             {{ ux_icon('tabler:receipt', {class: 'icon empty-state__icon'}) }}

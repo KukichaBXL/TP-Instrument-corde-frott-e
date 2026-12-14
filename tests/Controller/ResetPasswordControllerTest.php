@@ -224,10 +224,10 @@ final class ResetPasswordControllerTest extends WebTestCase
         $this->client->request('GET', $lien);
         $this->client->followRedirect();
 
-        $this->choisir('aaaaaaaaaaaa');
+        $this->choisir('abcdefghijkl');
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('main', 'trop faible');
+        self::assertSelectorTextContains('main', 'au moins un chiffre');
         self::assertTrue($this->motDePasseValide($client, UserFactory::MOT_DE_PASSE_DEMO));
         self::assertEmailCount(0);
 

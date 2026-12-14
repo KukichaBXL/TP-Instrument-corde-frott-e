@@ -6,7 +6,7 @@ namespace App\Payment;
 
 use App\Entity\Order;
 use App\Enum\OrderStatus;
-use App\Mailer\OrderConfirmationMailer;
+use App\Mailer\OrderMailer;
 use App\Repository\ProductRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,7 +22,7 @@ final class PaymentResultHandler
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         #[Target('order_process')] private readonly WorkflowInterface $orderProcess,
-        private readonly OrderConfirmationMailer $confirmationMailer,
+        private readonly OrderMailer $orderMailer,
         private readonly ProductRepository $productRepository,
     ) {
     }
@@ -34,17 +34,14 @@ final class PaymentResultHandler
                 fn (): PaymentOutcome => $this->process($order, $result),
             );
         } catch (\Throwable $exception) {
-            $this->confirmationMailer->discardScheduled();
+            $this->orderMailer->discardScheduled();
 
             throw $exception;
         }
 
-        // Après le commit : aucun email pour un paiement non validé.
-        if (PaymentOutcome::Paid === $outcome) {
-            $this->confirmationMailer->sendScheduled();
-        } else {
-            $this->confirmationMailer->discardScheduled();
-        }
+        // Après le commit : tout ce qui a été programmé part (confirmation de paiement, annulation par abandon).
+        // Un paiement refusé ou un échec ne programme rien.
+        $this->orderMailer->sendScheduled();
 
         return $outcome;
     }

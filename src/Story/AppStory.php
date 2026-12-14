@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Story;
 
 use App\Entity\Product;
+use App\Enum\ContactRequestStatus;
 use App\Enum\OrderStatus;
 use App\Factory\AddressFactory;
+use App\Factory\ContactRequestFactory;
 use App\Factory\OrderFactory;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
@@ -71,5 +73,17 @@ final class AppStory extends Story
                 ->withStatut($statut)
                 ->create();
         }
+
+        // Messages de contact de démo : statuts variés, un lié au client de démo.
+        ContactRequestFactory::new([
+            'customer' => $client,
+            'name' => 'Camille Dupont',
+            'email' => $client->getEmail(),
+            'subject' => 'Expertise',
+            'message' => 'Bonjour, je souhaiterais faire expertiser un violon de famille. Quelles sont vos disponibilités ?',
+        ])->create();
+        ContactRequestFactory::new()->withStatut(ContactRequestStatus::New)->create();
+        ContactRequestFactory::new()->withStatut(ContactRequestStatus::Read)->create();
+        ContactRequestFactory::new()->withStatut(ContactRequestStatus::Processed)->create();
     }
 }

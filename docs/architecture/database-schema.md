@@ -143,6 +143,23 @@ Ni frais de port, ni taxes séparées pour l'instant (prix TTC) : voir points ou
 - L'association à la commande se fait via `Order::addItem()`, qui appelle la fabrique et recalcule le total.
 - Remarque : `productImage` référence un fichier de `public/uploads/products/`. Vich supprime le fichier quand le produit est supprimé ou que son image change (`delete_on_remove` / `delete_on_update`, actifs par défaut) : l'image historique d'une ligne peut donc disparaître. Voir points ouverts.
 
+## `ContactRequest` — table `contact_request` (ADR 0008 §4)
+
+| Propriété     | SQL                  | Null | Remarques |
+|---------------|----------------------|------|-----------|
+| `id`          | `INT AUTO_INCREMENT` | non  | PK |
+| `name`        | `VARCHAR(100)`       | non  | |
+| `email`       | `VARCHAR(180)`       | non  | |
+| `subject`     | `VARCHAR(50)`        | non  | clé du choix du formulaire |
+| `message`     | `LONGTEXT`           | non  | |
+| `status`      | `VARCHAR(20)`        | non  | enum `ContactRequestStatus` : `new`, `read`, `processed` |
+| `customer_id` | `BINARY(16)`         | oui  | FK `user`, `ON DELETE SET NULL` |
+| `notified`    | `TINYINT`            | non  | email à la maison parti (`false` = échec SMTP) |
+| `created_at`  | `DATETIME`           | non  | |
+| `processed_at`| `DATETIME`           | oui  | renseigné par `changeStatus()` au passage à « traité » |
+
+Index `IDX_CONTACT_REQUEST_STATUS_DATE (status, created_at)`. Aucune adresse IP. Conservation 12 mois (`app.contact_retention_months`), purge par `app:contact:purge`.
+
 ## Configuration associée
 
 ### VichUploader — `config/packages/vich_uploader.yaml`

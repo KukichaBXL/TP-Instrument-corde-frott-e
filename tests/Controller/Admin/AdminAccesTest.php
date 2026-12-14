@@ -61,6 +61,7 @@ final class AdminAccesTest extends WebTestCase
         yield 'index utilisateurs' => ['/admin/user'];
         yield 'index commandes' => ['/admin/order'];
         yield 'création produit' => ['/admin/product/new'];
+        yield 'messages de contact' => ['/admin/contact-request'];
     }
 
     #[DataProvider('urlsInterditesAuxClients')]
@@ -92,7 +93,7 @@ final class AdminAccesTest extends WebTestCase
         $this->client->request('GET', '/admin');
 
         self::assertResponseIsSuccessful();
-        foreach (['a-expedier', 'en-attente', 'chiffre-affaires', 'ruptures'] as $indicateur) {
+        foreach (['a-expedier', 'en-attente', 'chiffre-affaires', 'ruptures', 'messages-non-lus'] as $indicateur) {
             self::assertSelectorExists('[data-indicator="'.$indicateur.'"]', 'Indicateur manquant : '.$indicateur);
         }
         self::assertSelectorExists('.adm-tile svg', 'Les tuiles doivent porter un picto.');

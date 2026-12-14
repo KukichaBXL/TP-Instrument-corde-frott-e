@@ -42,7 +42,6 @@ flash:
   contact:
     sent: "Thank you, your message has been sent."
     sent_reply: "Thank you, your message has been sent. We will reply as soon as possible."
-    failed: "Your message could not be sent. Please try again later."
   email:
     link_sent: "If this address is available, a confirmation link has just been sent to it."
     changed: "Your email address has been changed."
@@ -238,6 +237,7 @@ contact:
   title: "Contact us"
   lead: "A question about a piece, an appraisal, a set-up? Write to us: the house will reply with care."
   too_many: "You have sent too many messages in a short time. Please wait a few minutes before trying again."
+  privacy: "The information you enter is used only to answer your request. Your message is kept for 12 months, then deleted. You may ask to access or erase your data by writing to us through this same form."
   submit: "Send message"
   aside:
     title: "The house"

@@ -1,0 +1,5 @@
+{# Badge sobre de statut de message de contact : icône + libellé, le trait différencie. #}
+{% set status = field.value %}
+{% if status is not null %}
+    <span class="adm-badge adm-badge--{{ status.value }}">{{ ux_icon(status.icon, {class: 'adm-icon'}) }}<span>{{ status.label }}</span></span>
+{% endif %}

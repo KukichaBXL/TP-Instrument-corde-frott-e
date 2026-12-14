@@ -42,7 +42,6 @@ flash:
   contact:
     sent: "Merci, votre message a bien été transmis."
     sent_reply: "Merci, votre message a bien été transmis. Nous vous répondrons dans les meilleurs délais."
-    failed: "Votre message n'a pas pu être envoyé. Veuillez réessayer plus tard."
   email:
     link_sent: "Si cette adresse est disponible, un lien de confirmation vient de lui être envoyé."
     changed: "Votre adresse e-mail a été modifiée."
@@ -238,6 +237,7 @@ contact:
   title: "Nous contacter"
   lead: "Une question sur une pièce, une expertise, un réglage ? Écrivez-nous : la maison vous répond avec soin."
   too_many: "Vous avez envoyé trop de messages en peu de temps. Veuillez patienter quelques minutes avant de réessayer."
+  privacy: "Les informations saisies servent uniquement à répondre à votre demande. Votre message est conservé 12 mois, puis supprimé. Vous pouvez demander l'accès à vos données ou leur effacement en nous écrivant via ce même formulaire."
   submit: "Envoyer le message"
   aside:
     title: "La maison"

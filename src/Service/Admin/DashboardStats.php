@@ -7,6 +7,7 @@ namespace App\Service\Admin;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Enum\OrderStatus;
+use App\Repository\ContactRequestRepository;
 use App\Repository\OrderRepository;
 use App\Repository\ProductRepository;
 
@@ -21,6 +22,7 @@ final readonly class DashboardStats
     public function __construct(
         private OrderRepository $orders,
         private ProductRepository $products,
+        private ContactRequestRepository $contactRequests,
     ) {
     }
 
@@ -44,6 +46,12 @@ final readonly class DashboardStats
     public function productsOutOfStock(): int
     {
         return $this->products->countOutOfStock();
+    }
+
+    /** Messages de contact non encore ouverts. */
+    public function unreadContactRequests(): int
+    {
+        return $this->contactRequests->countNew();
     }
 
     /** @return list<Order> */

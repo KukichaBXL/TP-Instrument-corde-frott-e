@@ -32,15 +32,19 @@ class DashboardController extends AbstractDashboardController
 
     public function index(): Response
     {
+        $unreadContacts = $this->stats->unreadContactRequests();
+
         return $this->render('admin/dashboard.html.twig', [
             'orders_to_ship' => $this->stats->ordersToShip(),
             'orders_pending' => $this->stats->ordersPendingPayment(),
             'revenue_in_cents' => $this->stats->revenueInCents(),
             'products_out_of_stock' => $this->stats->productsOutOfStock(),
+            'unread_contacts' => $unreadContacts,
             'latest_orders' => $this->stats->latestOrders(),
             'low_stock_products' => $this->stats->lowStockProducts(),
             'order_crud' => OrderCrudController::class,
             'product_crud' => ProductCrudController::class,
+            'contact_crud' => ContactRequestCrudController::class,
         ]);
     }
 
@@ -76,6 +80,9 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(ProductCrudController::class, 'Produits', 'music');
         yield MenuItem::linkTo(StockMovementCrudController::class, 'Mouvements de stock', 'history');
         yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'users');
+        $unread = $this->stats->unreadContactRequests();
+        yield MenuItem::linkTo(ContactRequestCrudController::class, 'Messages de contact', 'mail')
+            ->setBadge($unread > 0 ? $unread : null);
         yield MenuItem::section();
         yield MenuItem::linkToRoute('Retour à la boutique', 'arrow-back-up', 'app_home');
     }

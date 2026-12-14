@@ -28,7 +28,7 @@ final class LocaleController extends AbstractController
     #[Route('/langue/{locale}', name: 'app_locale_switch', requirements: ['locale' => 'fr|en'], methods: ['POST'])]
     public function switch(Request $request, string $locale): Response
     {
-        if (!$this->isCsrfTokenValid('locale_switch', (string) $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('locale_switch', (string) $request->request->get('_locale_token'))) {
             throw new AccessDeniedHttpException('Jeton CSRF invalide.');
         }
 

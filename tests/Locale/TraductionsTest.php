@@ -93,10 +93,11 @@ final class TraductionsTest extends TestCase
      */
     private function variables(string $texte): array
     {
-        preg_match_all('/\{\{\s*(\w+)\s*\}\}|\{(\w+)\s*[,}]/', $texte, $m);
+        // ICU : `{nom}` ou `{nom, select|plural|…` ; un texte d'option comme `{Bonjour,}` n'est pas une variable.
+        preg_match_all('/\{\{\s*(\w+)\s*\}\}|\{(\w+)\s*(?:\}|,\s*(?:select|plural|selectordinal|number|date|time)\b)/', $texte, $m);
         $noms = array_unique(array_filter(array_merge($m[1], $m[2]), static fn (string $n): bool => '' !== $n));
         sort($noms);
 
-        return array_values($noms);
+        return $noms;
     }
 }

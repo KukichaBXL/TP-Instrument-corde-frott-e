@@ -44,7 +44,7 @@
                     {# Sélecteur de langue : formulaire POST sans JavaScript, rechargement complet (data-turbo="false") pour que <html lang> suive #}
                     {% set current_locale = app.request.locale %}
                     <form class="locale-switch" method="post" data-turbo="false" aria-label="{{ 'locale.switch_aria'|trans }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token('locale_switch') }}">
+                        <input type="hidden" name="_locale_token" value="{{ csrf_token('locale_switch') }}">
                         <input type="hidden" name="redirect" value="{{ app.request.requestUri }}">
                         <button type="submit" class="locale-switch__option" formaction="{{ path('app_locale_switch', {locale: 'fr'}) }}" lang="fr" title="Français"{% if current_locale == 'fr' %} aria-current="true"{% endif %}>FR</button>
                         <button type="submit" class="locale-switch__option" formaction="{{ path('app_locale_switch', {locale: 'en'}) }}" lang="en" title="English"{% if current_locale == 'en' %} aria-current="true"{% endif %}>EN</button>

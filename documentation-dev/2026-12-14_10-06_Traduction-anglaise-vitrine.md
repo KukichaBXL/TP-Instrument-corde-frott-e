@@ -140,6 +140,16 @@ Traduction anglaise prévue (PLAN.md, bonus ; langue choisie à l'étape 0), ré
 
 `verificateur` **non lancé, à la demande de l'utilisateur** (aucun test). Contrôles rapides de `dev-symfony` : `lint:twig`, `lint:yaml`, `lint:container`, `doctrine:schema:validate` OK, `debug:translation --only-missing` sans clé manquante sur la vitrine. Session principale : `/`, `/catalogue`, `/panier`, `/connexion`, `/la-maison`, `/contact` en 200, et en anglais avec `locale=en` (`<html lang="en">`, titres traduits). Risques connus : tests existants affirmant un texte ou un HTML précis (apostrophes échappées dans les emails), 4 nouveaux fichiers de test jamais exécutés, `use` non trié dans `AddressFormType` (PHP-CS-Fixer), docblock vide dans `LocaleTest` ; la CI GitHub lancera PHPUnit au push. Rendu du sélecteur (mobile, sombre) non vérifié dans un navigateur.
 
+### Correctifs après échec de la CI (session principale)
+
+CI en échec sur les deux jobs (lint + PHPUnit), reproduit en local :
+- PHPStan : `array_values` inutile dans `tests/Locale/TraductionsTest.php` ; PHP-CS-Fixer : `use` non trié dans `src/Form/AddressFormType.php`, docblock vide dans `tests/Controller/LocaleTest.php`.
+- **Bug réel** : message du bouton d'ajout au panier affiché sous forme de clé (`cart.feedback.added`) → `|trans` ajouté dans `templates/components/AddToCartButtonComponent.html.twig`.
+- Le champ `_token` du sélecteur de langue (présent sur toutes les pages) était lu par les tests de paiement à la place de celui du formulaire → renommé `_locale_token` (`templates/base.html.twig`, `src/Controller/LocaleController.php`, `tests/Controller/LocaleTest.php`).
+- `LocaleTest` : `/admin` ne redirige plus (vrai tableau de bord), `followRedirect()` retiré ; `TraductionsTest` : le texte d'une option ICU (`{Bonjour,}`) était pris pour une variable, expression régulière corrigée.
+
+Résultat : PHPStan et PHP-CS-Fixer OK, `lint:twig` OK, les 90 tests des classes concernées OK (premier passage complet : 750 tests, 1 erreur et 10 échecs, tous dans ces classes) ; suite complète non relancée (17 min), confirmée par la CI au prochain push.
+
 ## Mémoire
 
 `.claude/MEMORY.md` : Point de reprise, À faire, Décisions (traduction). `PLAN.md` : traduction cochée (périmètre vitrine).

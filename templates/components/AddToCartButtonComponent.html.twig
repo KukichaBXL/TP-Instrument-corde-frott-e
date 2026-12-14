@@ -10,6 +10,6 @@
         <span>{{ product.stock > 0 ? 'cart.add'|trans : 'cart.unavailable'|trans }}</span>
     </button>
     {% if feedback %}
-        <p class="cart-feedback" role="status">{{ ux_icon('tabler:circle-check', {class: 'icon'}) }}<span>{{ feedback }}</span></p>
+        <p class="cart-feedback" role="status">{{ ux_icon('tabler:circle-check', {class: 'icon'}) }}<span>{{ feedback|trans }}</span></p>
     {% endif %}
 </div>

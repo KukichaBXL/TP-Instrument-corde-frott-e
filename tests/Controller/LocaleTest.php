@@ -69,7 +69,6 @@ final class LocaleTest extends WebTestCase
         $this->client->loginUser(UserFactory::new()->admin()->create());
         $this->client->getCookieJar()->set(new Cookie('locale', 'en'));
         $this->client->request('GET', '/admin');
-        $this->client->followRedirect();
 
         self::assertResponseIsSuccessful();
         self::assertSame('fr', $this->client->getRequest()->getLocale());
@@ -80,7 +79,7 @@ final class LocaleTest extends WebTestCase
     {
         $jeton = $this->jetonDuSelecteur();
 
-        $this->client->request('POST', '/langue/en', ['_token' => $jeton, 'redirect' => '/catalogue?page=2']);
+        $this->client->request('POST', '/langue/en', ['_locale_token' => $jeton, 'redirect' => '/catalogue?page=2']);
 
         self::assertResponseRedirects('/catalogue?page=2');
         $cookie = $this->client->getResponse()->headers->getCookies()[0];
@@ -104,14 +103,12 @@ final class LocaleTest extends WebTestCase
         yield 'sans barre' => ['evil.test'];
     }
 
-    /**
-     */
     #[\PHPUnit\Framework\Attributes\DataProvider('redirectionsRefusees')]
     public function testUneRedirectionExterneEstRefusee(string $cible): void
     {
         $jeton = $this->jetonDuSelecteur();
 
-        $this->client->request('POST', '/langue/en', ['_token' => $jeton, 'redirect' => $cible]);
+        $this->client->request('POST', '/langue/en', ['_locale_token' => $jeton, 'redirect' => $cible]);
 
         self::assertResponseRedirects('/');
     }
@@ -120,7 +117,7 @@ final class LocaleTest extends WebTestCase
     {
         $this->jetonDuSelecteur();
 
-        $this->client->request('POST', '/langue/en', ['_token' => 'faux', 'redirect' => '/']);
+        $this->client->request('POST', '/langue/en', ['_locale_token' => 'faux', 'redirect' => '/']);
 
         self::assertResponseStatusCodeSame(403);
         self::assertCount(0, $this->client->getResponse()->headers->getCookies());
@@ -130,7 +127,7 @@ final class LocaleTest extends WebTestCase
     {
         $jeton = $this->jetonDuSelecteur();
 
-        $this->client->request('POST', '/langue/de', ['_token' => $jeton]);
+        $this->client->request('POST', '/langue/de', ['_locale_token' => $jeton]);
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -148,7 +145,7 @@ final class LocaleTest extends WebTestCase
         $this->client->loginUser($client);
         $jeton = $this->jetonDuSelecteur();
 
-        $this->client->request('POST', '/langue/en', ['_token' => $jeton, 'redirect' => '/mon-compte']);
+        $this->client->request('POST', '/langue/en', ['_locale_token' => $jeton, 'redirect' => '/mon-compte']);
 
         self::assertResponseRedirects('/mon-compte');
         $utilisateur = self::getContainer()->get('doctrine')->getRepository(User::class)->find($client->getId());
@@ -183,6 +180,6 @@ final class LocaleTest extends WebTestCase
     {
         $crawler = $this->client->request('GET', '/');
 
-        return (string) $crawler->filter('.locale-switch input[name="_token"]')->attr('value');
+        return (string) $crawler->filter('.locale-switch input[name="_locale_token"]')->attr('value');
     }
 }

@@ -86,6 +86,9 @@ h2 {
 .adm-badge--admin { border-color: var(--adm-ink); }
 .adm-badge--client { border-color: var(--adm-line); color: var(--adm-muted); }
 .adm-badge--low { border-style: dashed; border-color: var(--adm-ink); }
+.adm-badge--new { border-color: var(--adm-accent); font-weight: 600; }
+.adm-badge--read { border-color: var(--adm-line); color: var(--adm-muted); }
+.adm-badge--processed { background: var(--adm-ink); border-color: var(--adm-ink); color: var(--adm-paper); }
 
 .adm-number { font-variant-numeric: tabular-nums; }
 

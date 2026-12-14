@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Dto\ContactMessage;
+use App\Entity\User;
 use App\Form\ContactFormType;
-use App\Mailer\ContactMailer;
+use App\Service\ContactRequestHandler;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ContactController extends AbstractController
 {
     public function __construct(
-        private readonly ContactMailer $mailer,
+        private readonly ContactRequestHandler $handler,
         #[Autowire(service: 'limiter.contact_form')] private readonly RateLimiterFactoryInterface $contactFormLimiter,
     ) {
     }
@@ -25,7 +26,14 @@ final class ContactController extends AbstractController
     #[Route('/contact', name: 'app_contact', methods: ['GET', 'POST'])]
     public function index(Request $request): Response
     {
-        $form = $this->createForm(ContactFormType::class);
+        $user = $this->getUser();
+        $customer = $user instanceof User ? $user : null;
+
+        // Utilisateur connecté : nom et email préremplis (modifiables).
+        $form = $this->createForm(ContactFormType::class, null === $customer ? null : [
+            'name' => $customer->getFullName() ?? '',
+            'email' => $customer->getEmail(),
+        ]);
 
         if ($request->isMethod('POST')) {
             // Consommé à chaque soumission, valide ou non, avant tout traitement.
@@ -39,7 +47,7 @@ final class ContactController extends AbstractController
             $form->handleRequest($request);
 
             if ($form->isSubmitted()) {
-                // Pot de miel rempli : succès simulé, rien n'est envoyé.
+                // Pot de miel rempli : succès simulé, rien n'est stocké ni envoyé.
                 if ('' !== trim((string) $form->get('website')->getData())) {
                     $this->addFlash('success', 'flash.contact.sent');
 
@@ -50,13 +58,11 @@ final class ContactController extends AbstractController
                     /** @var array<string, mixed> $data */
                     $data = $form->getData();
 
-                    if ($this->mailer->send(ContactMessage::fromFormData($data))) {
-                        $this->addFlash('success', 'flash.contact.sent_reply');
+                    // Le message est enregistré avant l'email : un échec SMTP reste un succès pour le visiteur.
+                    $this->handler->submit(ContactMessage::fromFormData($data), $customer);
+                    $this->addFlash('success', 'flash.contact.sent_reply');
 
-                        return $this->redirectToRoute('app_contact');
-                    }
-
-                    $this->addFlash('error', 'flash.contact.failed');
+                    return $this->redirectToRoute('app_contact');
                 }
             }
         }

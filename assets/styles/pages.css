@@ -181,6 +181,7 @@
 .contact-aside__details dt { display: flex; align-items: center; gap: .5rem; margin-top: var(--space-3); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .contact-aside__details dd { margin: .2rem 0 0 1.75rem; }
 .contact-aside__note { margin: 0; font-size: .8rem; color: var(--muted); }
+.contact-form__privacy { margin: 1rem 0 0; font-size: .8rem; color: var(--muted); }
 
 /* ---------- Responsive ---------- */
 @media (min-width: 768px) {

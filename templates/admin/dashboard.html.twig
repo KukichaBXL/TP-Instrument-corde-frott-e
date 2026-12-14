@@ -25,6 +25,11 @@
                 <span class="adm-tile__value" data-indicator="ruptures">{{ products_out_of_stock }}</span>
                 <span class="adm-tile__label">Produits en rupture</span>
             </a>
+            <a class="adm-tile{{ unread_contacts > 0 ? ' adm-tile--attention' }}" href="{{ ea_url().setController(contact_crud).setAction('index').generateUrl() }}">
+                {{ ux_icon('tabler:mail', {class: 'adm-tile__icon'}) }}
+                <span class="adm-tile__value" data-indicator="messages-non-lus">{{ unread_contacts }}</span>
+                <span class="adm-tile__label">Messages non lus</span>
+            </a>
         </section>
 
         <div class="adm-panels">

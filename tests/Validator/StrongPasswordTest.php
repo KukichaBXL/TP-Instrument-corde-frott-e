@@ -21,14 +21,14 @@ final class StrongPasswordTest extends KernelTestCase
      */
     public static function motsDePasseRefuses(): iterable
     {
-        yield 'huit espaces' => ['        '];
-        yield 'neuf caractères' => ['abcd3fgh9'];
         yield 'vide' => [''];
-        yield 'dix fois le même caractère' => ['aaaaaaaaaa'];
-        yield 'douze caractères mélangés mais jugés faibles (constat : heuristique de PasswordStrength)' => ['Vx7!qm2#LpZ9'];
-        yield 'mot de passe de démo admin (Webdev2026), jugé faible' => ['Webdev2026'];
-        yield 'suite répétée' => ['abababababab'];
-        yield 'dix espaces' => ['          '];
+        yield 'trop court (sept caractères)' => ['abcd1!x'];
+        yield 'huit espaces' => ['        '];
+        yield 'sans chiffre' => ['abcdefgh!'];
+        yield 'sans caractère spécial' => ['abcdefg1'];
+        yield 'espaces et chiffre seulement' => ['abc 1234'];
+        yield 'lettres accentuées et chiffre sans spécial' => ['éèàùç123'];
+        yield 'mot de passe de démo admin (Webdev2026), sans spécial' => ['Webdev2026'];
     }
 
     #[DataProvider('motsDePasseRefuses')]
@@ -44,8 +44,11 @@ final class StrongPasswordTest extends KernelTestCase
      */
     public static function motsDePasseAcceptes(): iterable
     {
-        yield 'phrase de passe' => ['motdepasse-solide'];
-        yield 'phrase avec majuscules et chiffres' => ['Quatuor-a-cordes-2026'];
+        yield 'minimal valide' => ['abcdef1!'];
+        yield 'accents acceptés comme lettres' => ['éèàùç1!x'];
+        yield 'répétitions autorisées' => ['aaaaaaa1!'];
+        yield 'phrase de passe' => ['Quatuor-a-cordes-2026'];
+        yield 'tiret bas comme spécial' => ['abcdefg_1'];
     }
 
     #[DataProvider('motsDePasseAcceptes')]
@@ -56,11 +59,20 @@ final class StrongPasswordTest extends KernelTestCase
         self::assertCount(0, $violations, \sprintf('Le mot de passe « %s » doit être accepté.', $motDePasse));
     }
 
-    public function testLeMessageDeLongueurMentionLeMinimumDeDixCaracteres(): void
+    public function testLeMessageDeLongueurMentionLeMinimumDeHuitCaracteres(): void
     {
         $violations = $this->validateur()->validate('court', new StrongPassword());
 
         $messages = array_map(static fn ($v): string => (string) $v->getMessage(), iterator_to_array($violations));
-        self::assertContains('Le mot de passe doit contenir au moins 10 caractères.', $messages);
+        self::assertContains('Le mot de passe doit contenir au moins 8 caractères.', $messages);
+    }
+
+    public function testLesMessagesIndiquentLeChiffreEtLeCaractereSpecialManquants(): void
+    {
+        $violations = $this->validateur()->validate('abcdefghij', new StrongPassword());
+
+        $messages = array_map(static fn ($v): string => (string) $v->getMessage(), iterator_to_array($violations));
+        self::assertContains('Le mot de passe doit contenir au moins un chiffre.', $messages);
+        self::assertContains('Le mot de passe doit contenir au moins un caractère spécial (par exemple ! ? @ # $ % & * - _).', $messages);
     }
 }

@@ -87,8 +87,8 @@ final class VerificationEmailTest extends WebTestCase
         $this->client->request('GET', '/inscription');
         $this->client->submitForm("S'inscrire", [
             'registration_form[email]' => 'nouveau@exemple.test',
-            'registration_form[plainPassword][first]' => 'motdepasse-solide',
-            'registration_form[plainPassword][second]' => 'motdepasse-solide',
+            'registration_form[plainPassword][first]' => 'motdepasse-solide-1',
+            'registration_form[plainPassword][second]' => 'motdepasse-solide-1',
         ]);
 
         self::assertResponseRedirects();
@@ -134,8 +134,8 @@ final class VerificationEmailTest extends WebTestCase
         $this->client->request('GET', '/inscription');
         $this->client->submitForm("S'inscrire", [
             'registration_form[email]' => 'lien@exemple.test',
-            'registration_form[plainPassword][first]' => 'motdepasse-solide',
-            'registration_form[plainPassword][second]' => 'motdepasse-solide',
+            'registration_form[plainPassword][first]' => 'motdepasse-solide-1',
+            'registration_form[plainPassword][second]' => 'motdepasse-solide-1',
         ]);
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);

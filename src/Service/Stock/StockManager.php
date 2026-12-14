@@ -16,8 +16,8 @@ use Doctrine\ORM\EntityManagerInterface;
  * Seul point de modification du stock après la création d'un produit : chaque variation est journalisée
  * (StockMovement) dans la même unité de travail que la modification.
  *
- * `recordSale()` et `restockOrder()` ne verrouillent rien : l'appelant transactionnel a déjà verrouillé
- * les produits (paiement, remboursement) ou n'a aucune transaction (fixtures). `adjust()` ouvre la sienne.
+ * `recordSale()` ne verrouille rien : l'appelant (paiement) a déjà verrouillé les produits.
+ * `restockOrder()` et `adjust()` verrouillent eux-mêmes les produits (verrou tenu jusqu'à la fin de la transaction de l'appelant ; sans transaction, rien n'est verrouillé).
  */
 final class StockManager
 {
@@ -58,12 +58,36 @@ final class StockManager
     }
 
     /**
-     * Remet en stock les quantités d'une commande remboursée (lignes à produit supprimé ignorées).
+     * Remet en stock les quantités d'une commande remboursée.
+     *
+     * Verrouille et relit les produits (triés par identifiant, après le verrou de la commande pris par
+     * l'appelant) : seuls les produits encore présents en base sont remis en stock, les lignes dont
+     * le produit a disparu (supprimé entre-temps) sont ignorées.
      */
     public function restockOrder(Order $order): void
     {
+        $ids = [];
         foreach ($order->getItems() as $item) {
             $product = $item->getProduct();
+            if (null !== $product) {
+                $ids[$product->getId()->toRfc4122()] = $product->getId();
+            }
+        }
+        if ([] === $ids) {
+            return;
+        }
+
+        // Sans transaction de l'appelant (fixtures : commande pas encore flushée, aucune concurrence), un verrou
+        // serait impossible et la relecture écraserait les modifications en mémoire : produits courants conservés.
+        $locked = $this->entityManager->getConnection()->isTransactionActive()
+            ? $this->productRepository->lockByIds(array_values($ids))
+            : null;
+
+        foreach ($order->getItems() as $item) {
+            $product = $item->getProduct();
+            if (null !== $product && null !== $locked) {
+                $product = $locked[$product->getId()->toRfc4122()] ?? null;
+            }
             if (null === $product) {
                 continue;
             }

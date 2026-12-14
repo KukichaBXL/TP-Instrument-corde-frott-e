@@ -6,7 +6,7 @@ namespace App\Tests\EventSubscriber;
 
 use App\Enum\OrderStatus;
 use App\Factory\UserFactory;
-use App\Mailer\OrderConfirmationMailer;
+use App\Mailer\OrderMailer;
 use App\Tests\Support\PaiementTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Workflow\WorkflowInterface;
@@ -31,7 +31,7 @@ final class OrderPaidSubscriberTest extends KernelTestCase
         $commande = $this->creerCommande(UserFactory::createOne(), [[$violon, 2]]);
 
         $this->workflow()->apply($commande, 'pay', ['fixtures' => true]);
-        self::getContainer()->get(OrderConfirmationMailer::class)->sendScheduled();
+        self::getContainer()->get(OrderMailer::class)->sendScheduled();
 
         self::assertSame(3, $violon->getStock(), 'Le stock doit être décrémenté même pour les fixtures.');
         self::assertSame(OrderStatus::Paid, $commande->getStatus());
@@ -43,7 +43,7 @@ final class OrderPaidSubscriberTest extends KernelTestCase
         self::bootKernel();
         $violon = $this->creerProduit();
         $commande = $this->creerCommande(UserFactory::createOne(), [[$violon, 2]]);
-        $mailer = self::getContainer()->get(OrderConfirmationMailer::class);
+        $mailer = self::getContainer()->get(OrderMailer::class);
 
         $this->workflow()->apply($commande, 'pay');
 

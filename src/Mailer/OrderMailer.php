@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mailer;
 
 use App\Entity\Order;
+use App\Enum\OrderEmail;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -12,11 +13,12 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
- * Email de confirmation de commande : programmé pendant la transaction, envoyé après le commit.
+ * Emails transactionnels de commande (confirmation, expédition, annulation, remboursement) :
+ * programmés pendant la transaction, envoyés après le commit.
  */
-final class OrderConfirmationMailer implements ResetInterface
+final class OrderMailer implements ResetInterface
 {
-    /** @var list<Order> */
+    /** @var list<array{Order, OrderEmail}> */
     private array $scheduled = [];
 
     public function __construct(
@@ -26,30 +28,31 @@ final class OrderConfirmationMailer implements ResetInterface
     ) {
     }
 
-    public function schedule(Order $order): void
+    public function schedule(Order $order, OrderEmail $type): void
     {
-        $this->scheduled[] = $order;
+        $this->scheduled[] = [$order, $type];
     }
 
     public function sendScheduled(): void
     {
-        $orders = $this->scheduled;
+        $scheduled = $this->scheduled;
         $this->scheduled = [];
 
-        foreach ($orders as $order) {
+        foreach ($scheduled as [$order, $type]) {
             try {
                 $email = (new TemplatedEmail())
                     ->from($this->from)
                     ->to($order->getCustomer()->getEmail())
-                    ->subject('Confirmation de votre commande du '.$order->getCreatedAt()->format('d/m/Y'))
-                    ->htmlTemplate('emails/order_confirmation.html.twig')
-                    ->textTemplate('emails/order_confirmation.txt.twig')
+                    ->subject($type->subject($order))
+                    ->htmlTemplate($type->template().'.html.twig')
+                    ->textTemplate($type->template().'.txt.twig')
                     ->context(['order' => $order]);
 
                 $this->mailer->send($email);
             } catch (\Throwable $exception) {
-                // Le paiement reste validé : on journalise sans message (il peut contenir l'adresse du client).
-                $this->logger->error('Échec d\'envoi de l\'email de confirmation de la commande {order}.', [
+                // L'opération reste validée : on journalise sans message (il peut contenir l'adresse du client).
+                $this->logger->error('Échec d\'envoi de l\'email « {type} » de la commande {order}.', [
+                    'type' => $type->value,
                     'order' => (string) $order->getId(),
                     'exception_class' => $exception::class,
                 ]);

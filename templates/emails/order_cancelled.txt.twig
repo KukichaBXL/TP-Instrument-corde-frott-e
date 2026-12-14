@@ -1,0 +1,10 @@
+{{ brand_name }}
+
+Votre commande a été annulée
+
+Votre commande du {{ order.createdAt|date('d/m/Y') }}, d'un montant de {{ order.totalInCents|price }}, a été annulée. Aucun montant ne vous sera débité.
+
+Consulter ma commande : {{ url('app_order_show', {id: order.id}) }}
+
+--
+Maison fictive, site de démonstration : aucun paiement réel n'a été effectué.

@@ -7,8 +7,11 @@ namespace App\Tests\Fixtures;
 use App\Entity\Address;
 use App\Entity\Order;
 use App\Entity\Product;
+use App\Entity\StockMovement;
 use App\Entity\User;
+use App\Enum\Carrier;
 use App\Enum\OrderStatus;
+use App\Enum\StockMovementType;
 use App\Factory\ProductFactory;
 use App\Repository\AddressRepository;
 use App\Story\AppStory;
@@ -104,7 +107,7 @@ final class AppStoryTest extends KernelTestCase
         );
     }
 
-    public function testLeChargementDecrementeLeStockDesCommandesPayeesSansEnvoyerDEmail(): void
+    public function testLeChargementDecrementeLeStockDesCommandesPayeesEtExpedieesEtRemetEnStockLaRemboursee(): void
     {
         AppStory::load();
 
@@ -112,13 +115,15 @@ final class AppStoryTest extends KernelTestCase
         $catalogue = ProductFactory::catalogue();
         $stock = static fn (int $i): int => $em->getRepository(Product::class)->findOneBy(['name' => $catalogue[$i]['name']])->getStock();
 
-        // Commandes payées, expédiée et remboursée : stock initial diminué des quantités.
+        // Commandes payées et expédiée : stock initial diminué des quantités.
         self::assertSame(0, $stock(5), 'Commande payée : 1 - 1.');
         self::assertSame(0, $stock(9), 'Commande payée : 1 - 1.');
         self::assertSame(0, $stock(3), 'Commande expédiée : 1 - 1.');
         self::assertSame(27, $stock(12), 'Commande expédiée : 30 - 3.');
-        self::assertSame(18, $stock(13), 'Commande remboursée : 20 - 2.');
-        self::assertSame(11, $stock(14), 'Commande remboursée : 12 - 1.');
+
+        // Commande remboursée : vendue puis remise en stock (mouvement `refund_restock`), stock initial retrouvé.
+        self::assertSame(20, $stock(13), 'Commande remboursée : 20 - 2 + 2.');
+        self::assertSame(12, $stock(14), 'Commande remboursée : 12 - 1 + 1.');
 
         // Paniers, commande en attente et annulée : stock intact.
         self::assertSame(1, $stock(0), 'Panier : stock inchangé.');
@@ -194,5 +199,61 @@ final class AppStoryTest extends KernelTestCase
         self::assertTrue($testore->isFeatured());
         self::assertSame('met-504514-violon.jpg', $testore->getImageFilename());
         self::assertCount(5, $testore->getIncludedServicesList());
+    }
+
+    public function testLesCommandesExpedieesDeDemoOntUnTransporteurUnSuiviEtUneDate(): void
+    {
+        AppStory::load();
+
+        $expediees = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Order::class)->findBy(['status' => OrderStatus::Shipped]);
+
+        self::assertNotSame([], $expediees);
+        foreach ($expediees as $commande) {
+            self::assertInstanceOf(Carrier::class, $commande->getShippingCarrier());
+            self::assertNotSame('', trim((string) $commande->getTrackingNumber()), 'Le suivi est obligatoire pour ce transporteur.');
+            self::assertNotNull($commande->getPaidAt());
+            self::assertNotNull($commande->getShippedAt());
+        }
+    }
+
+    public function testLaCommandeRembourseeDeDemoPorteUneVenteSuivieDUneRemiseEnStockEtSonMotif(): void
+    {
+        AppStory::load();
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $remboursee = $em->getRepository(Order::class)->findOneBy(['status' => OrderStatus::Refunded]);
+
+        self::assertNotNull($remboursee->getRefundedAt());
+        self::assertNotNull($remboursee->getRefundReason(), 'Le motif de démonstration doit être enregistré.');
+        $mouvements = $em->getRepository(StockMovement::class)->findBy(['relatedOrder' => $remboursee], ['id' => 'ASC']);
+        $types = array_map(static fn (StockMovement $m): StockMovementType => $m->getType(), $mouvements);
+        self::assertSame(
+            [StockMovementType::Sale, StockMovementType::Sale, StockMovementType::RefundRestock, StockMovementType::RefundRestock],
+            $types,
+            'Deux lignes : deux ventes puis deux remises en stock.',
+        );
+        foreach ($remboursee->getItems() as $ligne) {
+            $quantites = array_map(
+                static fn (StockMovement $m): int => $m->getQuantity(),
+                array_filter($mouvements, static fn (StockMovement $m): bool => $m->getProduct()?->getId()->equals($ligne->getProduct()->getId()) ?? false),
+            );
+            self::assertSame(0, array_sum($quantites), 'Vente et remise en stock se compensent pour '.$ligne->getProductName());
+        }
+    }
+
+    public function testLeChargementDesFixturesNEnvoieAucunEmailEtNeTouchePasLesAutresCommandes(): void
+    {
+        AppStory::load();
+
+        self::assertEmailCount(0);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        foreach ($em->getRepository(Order::class)->findBy(['status' => OrderStatus::Cancelled]) as $annulee) {
+            self::assertNotNull($annulee->getCancelledAt());
+            self::assertNull($annulee->getShippingCarrier());
+        }
+        foreach ($em->getRepository(Order::class)->findBy(['status' => OrderStatus::Paid]) as $payee) {
+            self::assertNotNull($payee->getPaidAt());
+            self::assertNull($payee->getShippedAt());
+        }
     }
 }

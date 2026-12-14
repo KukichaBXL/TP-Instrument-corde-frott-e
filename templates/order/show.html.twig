@@ -9,6 +9,8 @@
         <p class="page-header__lead">Statut : {{ include('_partials/status_badge.html.twig', {status: order.status}) }}</p>
     </header>
 
+    {{ include('account/_nav.html.twig', {current: 'orders'}) }}
+
     {{ include('_partials/order_timeline.html.twig', {status: order.status}) }}
 
     <table class="cart-table">
@@ -53,6 +55,20 @@
             <p class="note">Adresse non renseignée.</p>
         {% endif %}
     </section>
+
+    {% if order.shippedAt or order.shippingCarrier or order.paidAt or order.cancelledAt or order.refundedAt %}
+        <section class="order-address" aria-labelledby="titre-suivi">
+            <h2 id="titre-suivi">Suivi de la commande</h2>
+            <dl>
+                {% if order.paidAt %}<dt>Payée le</dt><dd>{{ order.paidAt|date('d/m/Y à H:i') }}</dd>{% endif %}
+                {% if order.shippedAt %}<dt>Expédiée le</dt><dd>{{ order.shippedAt|date('d/m/Y à H:i') }}</dd>{% endif %}
+                {% if order.shippingCarrier %}<dt>Transporteur</dt><dd>{{ order.shippingCarrier.label }}</dd>{% endif %}
+                {% if order.trackingNumber %}<dt>Numéro de suivi</dt><dd>{{ order.trackingNumber }}</dd>{% endif %}
+                {% if order.cancelledAt %}<dt>Annulée le</dt><dd>{{ order.cancelledAt|date('d/m/Y à H:i') }}</dd>{% endif %}
+                {% if order.refundedAt %}<dt>Remboursée le</dt><dd>{{ order.refundedAt|date('d/m/Y à H:i') }}</dd>{% endif %}
+            </dl>
+        </section>
+    {% endif %}
 
     {% if order.pendingPayment and not order.customer.verified %}
         {{ include('account/_verify_notice.html.twig') }}

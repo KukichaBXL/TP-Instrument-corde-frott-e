@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Workflow;
 
+use App\Dto\Admin\ShipmentData;
 use App\Entity\Order;
 use App\Entity\User;
+use App\Enum\Carrier;
 use App\Enum\OrderStatus;
 use App\Tests\Support\AdresseTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,7 +41,8 @@ final class OrderProcessTest extends KernelTestCase
     {
         $commande = new Order(new User(), self::adresse());
         foreach (self::CHEMINS[$statut] as $transition) {
-            $this->workflow->apply($commande, $transition);
+            // `ship` exige ses données d'expédition (ADR 0008) ; les autres transitions ignorent le contexte.
+            $this->workflow->apply($commande, $transition, ['shipment' => new ShipmentData(Carrier::Colissimo, '6A12345678')]);
         }
 
         return $commande;
@@ -142,5 +145,21 @@ final class OrderProcessTest extends KernelTestCase
         $commande = $this->commandeAuStatut('shipped');
 
         self::assertSame(OrderStatus::Shipped, $commande->getStatus());
+        self::assertSame(Carrier::Colissimo, $commande->getShippingCarrier(), 'Le transporteur du contexte doit être enregistré.');
+        self::assertSame('6A12345678', $commande->getTrackingNumber());
+    }
+
+    public function testExpedierSansDonneesDExpeditionEstRefuse(): void
+    {
+        $commande = $this->commandeAuStatut('paid');
+
+        try {
+            $this->workflow->apply($commande, 'ship');
+            self::fail('Expédier sans contexte `shipment` aurait dû lever une LogicException.');
+        } catch (\LogicException) {
+        }
+
+        self::assertSame(OrderStatus::Paid, $commande->getStatus(), 'Le statut ne doit pas changer.');
+        self::assertNull($commande->getShippingCarrier());
     }
 }

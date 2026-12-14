@@ -71,7 +71,11 @@ final class PaymentResultHandlerTest extends KernelTestCase
         self::assertSame(PaymentOutcome::Cancelled, $issue);
         self::assertSame(OrderStatus::Cancelled, $this->statutEnBase($commande->getId()));
         self::assertSame(5, $this->stockEnBase($violon->getId()));
-        self::assertEmailCount(0);
+        // ADR 0008 : l'abandon envoie un email d'annulation (et lui seul).
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertEmailHeaderSame($email, 'to', $commande->getCustomer()->getEmail());
+        self::assertEmailHeaderSame($email, 'subject', 'Votre commande du '.$commande->getCreatedAt()->format('d/m/Y').' a été annulée');
     }
 
     public function testStockInsuffisantRefuseTouteLaCommandeSansDecrementer(): void

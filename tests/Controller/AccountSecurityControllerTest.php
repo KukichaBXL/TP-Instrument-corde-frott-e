@@ -87,10 +87,10 @@ final class AccountSecurityControllerTest extends WebTestCase
     {
         $moi = $this->connecte();
 
-        $this->soumettre(UserFactory::MOT_DE_PASSE_DEMO, 'aaaaaaaaaaaa');
+        $this->soumettre(UserFactory::MOT_DE_PASSE_DEMO, 'abcdefghijkl');
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('main', 'trop faible');
+        self::assertSelectorTextContains('main', 'au moins un chiffre');
         self::assertTrue($this->motDePasseValide($moi, UserFactory::MOT_DE_PASSE_DEMO));
         self::assertEmailCount(0);
     }
@@ -102,7 +102,7 @@ final class AccountSecurityControllerTest extends WebTestCase
         $this->soumettre(UserFactory::MOT_DE_PASSE_DEMO, 'court');
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('main', 'au moins 10 caractères');
+        self::assertSelectorTextContains('main', 'au moins 8 caractères');
         self::assertTrue($this->motDePasseValide($moi, UserFactory::MOT_DE_PASSE_DEMO));
     }
 

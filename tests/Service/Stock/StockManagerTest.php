@@ -151,6 +151,40 @@ final class StockManagerTest extends KernelTestCase
         self::assertSame($stockApresPaiement + 2, $remises[0]->getStockAfter());
     }
 
+    public function testRestockOrderVerrouilleLesProduitsSansVerrouPrealable(): void
+    {
+        self::bootKernel();
+        $violon = $this->creerProduit('Violon', 10000, 5);
+        $commande = $this->creerCommande(UserFactory::createOne(), [[$violon, 2]], OrderStatus::Paid);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+
+        // Valeur en base modifiée hors de l'unité de travail : seule une relecture verrouillée la voit.
+        $em->getConnection()->executeStatement('UPDATE product SET stock = 40 WHERE id = ?', [$violon->getId()->toBinary()]);
+
+        // Transaction ouverte par l'appelant, mais sans verrou préalable sur les produits.
+        $em->wrapInTransaction(function () use ($commande): void {
+            $this->manager()->restockOrder($commande);
+        });
+
+        self::assertSame(42, $this->stockEnBase($violon->getId()), 'Le produit a été relu (verrou + refresh) avant la remise en stock.');
+    }
+
+    public function testRestockOrderIgnoreLesProduitsSupprimes(): void
+    {
+        self::bootKernel();
+        $violon = $this->creerProduit('Violon', 10000, 5);
+        $archet = $this->creerProduit('Archet', 2000, 5);
+        $commande = $this->creerCommande(UserFactory::createOne(), [[$violon, 1], [$archet, 1]], OrderStatus::Paid);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->getConnection()->executeStatement('DELETE FROM product WHERE id = ?', [$violon->getId()->toBinary()]);
+
+        $em->wrapInTransaction(function () use ($commande): void {
+            $this->manager()->restockOrder($commande);
+        });
+
+        self::assertSame(5, $this->stockEnBase($archet->getId()));
+    }
+
     public function testAdjustAjouteUneVariationPositiveEtJournalise(): void
     {
         self::bootKernel();

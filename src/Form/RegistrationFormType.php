@@ -29,7 +29,7 @@ final class RegistrationFormType extends AbstractType
                 'mapped' => false,
                 'first_options' => [
                     'label' => 'Mot de passe',
-                    'help' => '10 caractères minimum, sans répétitions ni suites évidentes.',
+                    'help' => '8 caractères minimum, dont au moins un chiffre et un caractère spécial.',
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
                 'second_options' => ['label' => 'Confirmer le mot de passe', 'attr' => ['autocomplete' => 'new-password']],

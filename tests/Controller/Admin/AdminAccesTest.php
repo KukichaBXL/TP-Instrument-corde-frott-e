@@ -73,14 +73,16 @@ final class AdminAccesTest extends WebTestCase
         self::assertResponseStatusCodeSame(403, 'Un simple client ne doit pas accéder à '.$url);
     }
 
-    public function testRoleUserRecoitUn403SurLaRouteDeTransition(): void
+    public function testRoleUserRecoitUn403SurLesPagesDOperationDeCommande(): void
     {
         $commande = OrderFactory::new(['customer' => UserFactory::createOne()])->create();
         $this->client->loginUser(UserFactory::createOne());
 
-        $this->client->request('POST', '/admin/transitions-commande/'.$commande->getId()->toRfc4122().'/cancel');
+        foreach (['expedier', 'annuler', 'rembourser', 'note'] as $operation) {
+            $this->client->request('GET', '/admin/order/'.$commande->getId()->toRfc4122().'/'.$operation);
 
-        self::assertResponseStatusCodeSame(403);
+            self::assertResponseStatusCodeSame(403, $operation);
+        }
     }
 
     public function testAdminVoitLeTableauDeBord(): void

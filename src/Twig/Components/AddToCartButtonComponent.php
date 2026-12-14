@@ -41,11 +41,11 @@ final class AddToCartButtonComponent
         $effective = $cart->add($this->product, $quantity);
 
         if (0 === $effective) {
-            $this->feedback = 'Produit indisponible';
+            $this->feedback = 'cart.feedback.unavailable';
         } elseif ($effective < $previous + $quantity) {
-            $this->feedback = 'Quantité limitée au stock disponible';
+            $this->feedback = 'cart.feedback.limited';
         } else {
-            $this->feedback = 'Ajouté au panier';
+            $this->feedback = 'cart.feedback.added';
         }
 
         $this->quantity = 1;

@@ -47,7 +47,7 @@ final class AccountController extends AbstractController
             /** @var array<string, mixed> $data */
             $data = $form->getData();
             $this->profileUpdater->update($user, ProfileData::fromFormData($data));
-            $this->addFlash('success', 'Votre profil a été mis à jour.');
+            $this->addFlash('success', 'flash.profile.updated');
 
             return $this->redirectToRoute('app_account_profile');
         }

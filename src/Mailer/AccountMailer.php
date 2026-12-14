@@ -9,6 +9,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordToken;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 
@@ -21,6 +22,7 @@ final class AccountMailer
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
         #[Autowire('%app.mailer_from%')] private readonly string $from,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -29,7 +31,7 @@ final class AccountMailer
         $this->send(
             $user,
             $user->getEmail(),
-            'Votre mot de passe a été modifié',
+            'email.password_changed.subject',
             'emails/account/password_changed',
             'password_changed',
         );
@@ -40,7 +42,7 @@ final class AccountMailer
         $this->send(
             $user,
             $user->getEmail(),
-            'Réinitialisation de votre mot de passe',
+            'email.reset_password.subject',
             'emails/account/reset_password',
             'reset_password',
             ['resetToken' => $token],
@@ -53,7 +55,7 @@ final class AccountMailer
         $this->send(
             $user,
             $user->getEmail(),
-            'Confirmez votre adresse e-mail',
+            'email.verify_email.subject',
             'emails/account/verify_email',
             'verify_email',
             ['signature' => $signature],
@@ -66,7 +68,7 @@ final class AccountMailer
         $this->send(
             $user,
             $newEmail,
-            'Confirmez votre nouvelle adresse e-mail',
+            'email.email_change_confirmation.subject',
             'emails/account/email_change_confirmation',
             'email_change_confirmation',
             ['signature' => $signature, 'newEmail' => $newEmail],
@@ -79,7 +81,7 @@ final class AccountMailer
         $this->send(
             $user,
             $oldEmail,
-            'L\'adresse e-mail de votre compte a été modifiée',
+            'email.email_changed.subject',
             'emails/account/email_changed',
             'email_changed',
             ['newEmail' => $user->getEmail()],
@@ -89,13 +91,14 @@ final class AccountMailer
     /**
      * @param array<string, mixed> $context
      */
-    private function send(User $user, string $to, string $subject, string $template, string $type, array $context = []): void
+    private function send(User $user, string $to, string $subjectKey, string $template, string $type, array $context = []): void
     {
         try {
             $email = (new TemplatedEmail())
                 ->from($this->from)
                 ->to($to)
-                ->subject($subject)
+                ->locale($user->getLocale())
+                ->subject($this->translator->trans($subjectKey, [], null, $user->getLocale()))
                 ->htmlTemplate($template.'.html.twig')
                 ->textTemplate($template.'.txt.twig')
                 ->context(['user' => $user, ...$context]);

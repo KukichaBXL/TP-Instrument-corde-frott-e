@@ -39,13 +39,13 @@ final class FakePaymentController extends AbstractController
         $this->assertFakeGatewayActive();
 
         if (!$order->getCustomer()->isVerified()) {
-            $this->addFlash('warning', 'Confirmez votre adresse e-mail avant de payer : un lien vous a été envoyé à l\'inscription.');
+            $this->addFlash('warning', 'flash.payment.verify_first');
 
             return $this->redirectToRoute('app_order_show', ['id' => $order->getId()]);
         }
 
         if (!$order->isPendingPayment()) {
-            $this->addFlash('warning', 'Cette commande n\'est pas en attente de paiement.');
+            $this->addFlash('warning', 'flash.payment.not_payable');
 
             return $this->redirectToRoute('app_order_show', ['id' => $order->getId()]);
         }
@@ -66,17 +66,17 @@ final class FakePaymentController extends AbstractController
         $this->assertFakeGatewayActive();
 
         if (!$order->getCustomer()->isVerified()) {
-            $this->addFlash('warning', 'Confirmez votre adresse e-mail avant de payer : un lien vous a été envoyé à l\'inscription.');
+            $this->addFlash('warning', 'flash.payment.verify_first');
 
             return $this->redirectToRoute('app_order_show', ['id' => $order->getId()]);
         }
 
         [$type, $message] = match ($this->resultHandler->handle($order, $result)) {
-            PaymentOutcome::Paid => ['success', 'Paiement accepté. Un email de confirmation vous a été envoyé.'],
-            PaymentOutcome::Failed => ['danger', 'Paiement refusé : fonds insuffisants (simulation). Vous pouvez réessayer.'],
-            PaymentOutcome::Cancelled => ['info', 'Paiement abandonné : la commande a été annulée.'],
-            PaymentOutcome::OutOfStock => ['warning', 'Stock insuffisant pour au moins un article : le paiement n\'a pas été effectué.'],
-            PaymentOutcome::NotPayable => ['warning', 'Cette commande n\'est pas en attente de paiement.'],
+            PaymentOutcome::Paid => ['success', 'flash.payment.accepted'],
+            PaymentOutcome::Failed => ['danger', 'flash.payment.refused'],
+            PaymentOutcome::Cancelled => ['info', 'flash.payment.abandoned'],
+            PaymentOutcome::OutOfStock => ['warning', 'flash.payment.out_of_stock'],
+            PaymentOutcome::NotPayable => ['warning', 'flash.payment.not_payable'],
         };
         $this->addFlash($type, $message);
 

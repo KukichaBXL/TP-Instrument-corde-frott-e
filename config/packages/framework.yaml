@@ -2,6 +2,9 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+    # Langues de la vitrine ; le back-office reste en français (voir App\Locale\LocaleSubscriber)
+    enabled_locales: ['fr', 'en']
+
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 

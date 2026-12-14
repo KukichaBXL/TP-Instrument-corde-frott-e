@@ -20,7 +20,7 @@ final class RegistrationFormType extends AbstractType
     {
         $builder
             ->add('email', EmailType::class, [
-                'label' => 'Adresse e-mail',
+                'label' => 'form.email',
                 'attr' => ['autocomplete' => 'email'],
                 'empty_data' => '',
             ])
@@ -28,12 +28,12 @@ final class RegistrationFormType extends AbstractType
                 'type' => PasswordType::class,
                 'mapped' => false,
                 'first_options' => [
-                    'label' => 'Mot de passe',
-                    'help' => '8 caractères minimum, dont au moins un chiffre et un caractère spécial.',
+                    'label' => 'form.password',
+                    'help' => 'form.password_help',
                     'attr' => ['autocomplete' => 'new-password'],
                 ],
-                'second_options' => ['label' => 'Confirmer le mot de passe', 'attr' => ['autocomplete' => 'new-password']],
-                'invalid_message' => 'Les deux mots de passe doivent être identiques.',
+                'second_options' => ['label' => 'form.password_confirm', 'attr' => ['autocomplete' => 'new-password']],
+                'invalid_message' => 'validator.password.mismatch',
                 'constraints' => [new StrongPassword()],
             ]);
     }

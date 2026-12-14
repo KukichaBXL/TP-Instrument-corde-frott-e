@@ -7,8 +7,8 @@
      role="{{ role|default(is_alert ? 'alert' : 'status') }}"
      {% if is_toast %}data-controller="toast" data-toast-auto-close-value="{{ type in ['success', 'info'] ? 'true' : 'false' }}"{% endif %}>
     {{ ux_icon(icons[type]|default('tabler:info-circle'), {class: 'icon flash__icon'}) }}
-    <span class="flash__text">{{ text }}</span>
+    <span class="flash__text">{{ text|trans }}</span>
     {% if is_toast %}
-        <button type="button" class="flash__close" data-action="toast#close" aria-label="Fermer le message" hidden>{{ ux_icon('tabler:x', {class: 'icon'}) }}</button>
+        <button type="button" class="flash__close" data-action="toast#close" aria-label="{{ 'flash.close'|trans }}" hidden>{{ ux_icon('tabler:x', {class: 'icon'}) }}</button>
     {% endif %}
 </div>

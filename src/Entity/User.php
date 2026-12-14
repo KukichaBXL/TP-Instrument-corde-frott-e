@@ -17,11 +17,16 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'user')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
-#[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cet e-mail.')]
+#[UniqueEntity(fields: ['email'], message: 'validator.user.email_unique')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     /** Téléphone facultatif : chiffres, espaces et signes usuels, 6 à 30 caractères. */
     public const string PHONE_PATTERN = '/^\+?[0-9 .()-]{6,30}$/';
+
+    public const string DEFAULT_LOCALE = 'fr';
+
+    /** Langues proposées par la vitrine. */
+    public const array LOCALES = ['fr', 'en'];
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]
@@ -50,7 +55,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $lastName = null;
 
     #[ORM\Column(length: 30, nullable: true)]
-    #[Assert\Regex(pattern: self::PHONE_PATTERN, message: "Ce numéro de téléphone n'est pas valide.")]
+    #[Assert\Regex(pattern: self::PHONE_PATTERN, message: 'validator.phone_invalid')]
     private ?string $phone = null;
 
     /** Nouvelle adresse e-mail en attente de confirmation (changement d'e-mail par lien signé). */
@@ -60,6 +65,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /** Adresse e-mail confirmée par lien signé (inscription) ; requise pour commander. */
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
     private bool $isVerified = false;
+
+    /** Langue du client (`fr` ou `en`) : sert aux emails qui lui sont adressés. */
+    #[ORM\Column(length: 2, options: ['default' => 'fr'])]
+    private string $locale = self::DEFAULT_LOCALE;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
@@ -188,6 +197,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $nom = trim(($this->firstName ?? '').' '.($this->lastName ?? ''));
 
         return '' === $nom ? null : $nom;
+    }
+
+    public function getLocale(): string
+    {
+        return $this->locale;
+    }
+
+    /** Une langue inconnue est ramenée à la langue par défaut (liste blanche). */
+    public function setLocale(string $locale): static
+    {
+        $this->locale = \in_array($locale, self::LOCALES, true) ? $locale : self::DEFAULT_LOCALE;
+
+        return $this;
     }
 
     public function isVerified(): bool

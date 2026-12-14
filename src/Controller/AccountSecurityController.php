@@ -52,7 +52,7 @@ final class AccountSecurityController extends AbstractController
                 $data = $form->getData();
                 $this->emailChange->request($user, EmailChangeRequest::fromFormData($data)->newEmail);
                 // Message identique que l'adresse soit disponible ou non (anti-énumération).
-                $this->addFlash('success', 'Si cette adresse est disponible, un lien de confirmation vient de lui être envoyé.');
+                $this->addFlash('success', 'flash.email.link_sent');
 
                 return $this->redirectToRoute('app_account_email');
             }
@@ -69,9 +69,9 @@ final class AccountSecurityController extends AbstractController
     public function confirmEmail(Request $request, #[CurrentUser] User $user): Response
     {
         match ($this->emailChange->confirm($user, $request)) {
-            EmailChangeResult::Confirmed => $this->addFlash('success', 'Votre adresse e-mail a été modifiée.'),
-            EmailChangeResult::Taken => $this->addFlash('danger', 'Cette adresse e-mail est déjà utilisée par un autre compte : le changement n\'a pas été effectué.'),
-            EmailChangeResult::Invalid => $this->addFlash('danger', 'Ce lien de confirmation est invalide, expiré ou déjà utilisé.'),
+            EmailChangeResult::Confirmed => $this->addFlash('success', 'flash.email.changed'),
+            EmailChangeResult::Taken => $this->addFlash('danger', 'flash.email.taken'),
+            EmailChangeResult::Invalid => $this->addFlash('danger', 'flash.email.link_invalid'),
         };
 
         return $this->redirectToRoute('app_account');
@@ -97,7 +97,7 @@ final class AccountSecurityController extends AbstractController
                 /** @var array<string, mixed> $data */
                 $data = $form->getData();
                 $this->passwordChanger->change($user, PasswordChangeRequest::fromFormData($data)->newPassword);
-                $this->addFlash('success', 'Votre mot de passe a été modifié.');
+                $this->addFlash('success', 'flash.password.changed');
 
                 return $this->redirectToRoute('app_account');
             }

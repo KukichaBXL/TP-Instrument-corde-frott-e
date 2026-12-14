@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mon compte{% endblock %}
+{% block title %}{{ 'nav.my_account'|trans }}{% endblock %}
 
 {% block body %}
     <header class="page-header">
-        <p class="eyebrow">Votre espace</p>
-        <h1>Mon compte</h1>
+        <p class="eyebrow">{{ 'account.eyebrow'|trans }}</p>
+        <h1>{{ 'nav.my_account'|trans }}</h1>
         <p class="page-header__lead">{{ app.user.fullName ?? app.user.userIdentifier }}</p>
     </header>
 
@@ -15,10 +15,10 @@
 
     <div class="account-grid">
         <section class="account-card" aria-labelledby="titre-commandes">
-            <h2 id="titre-commandes">Dernières commandes</h2>
+            <h2 id="titre-commandes">{{ 'account.dashboard.latest_orders'|trans }}</h2>
             {% if orders is empty %}
-                <p class="note">Vous n'avez pas encore passé de commande.</p>
-                <p><a class="back-link" href="{{ path('app_catalogue') }}"><span>Parcourir le catalogue</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
+                <p class="note">{{ 'order.none_yet'|trans }}</p>
+                <p><a class="back-link" href="{{ path('app_catalogue') }}"><span>{{ 'cart.browse'|trans }}</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
             {% else %}
                 <ul class="account-list">
                     {% for order in orders %}
@@ -31,35 +31,35 @@
                         </li>
                     {% endfor %}
                 </ul>
-                <p><a class="back-link" href="{{ path('app_order_index') }}"><span>Toutes mes commandes</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
+                <p><a class="back-link" href="{{ path('app_order_index') }}"><span>{{ 'account.dashboard.all_orders'|trans }}</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
             {% endif %}
         </section>
 
         <section class="account-card" aria-labelledby="titre-adresse">
-            <h2 id="titre-adresse">Adresse par défaut</h2>
+            <h2 id="titre-adresse">{{ 'account.dashboard.default_address'|trans }}</h2>
             {% if defaultAddress %}
                 {{ include('_partials/postal_address.html.twig', {address: defaultAddress.toPostalAddress}) }}
-                <p><a class="back-link" href="{{ path('app_account_addresses') }}"><span>Gérer mes adresses</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
+                <p><a class="back-link" href="{{ path('app_account_addresses') }}"><span>{{ 'account.dashboard.manage_addresses'|trans }}</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
             {% else %}
-                <p class="note">Aucune adresse enregistrée : ajoutez-en une pour commander.</p>
-                <p><a class="back-link" href="{{ path('app_account_address_new') }}"><span>Ajouter une adresse</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
+                <p class="note">{{ 'account.dashboard.no_address'|trans }}</p>
+                <p><a class="back-link" href="{{ path('app_account_address_new') }}"><span>{{ 'address.add'|trans }}</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a></p>
             {% endif %}
         </section>
 
         <section class="account-card" aria-labelledby="titre-infos">
-            <h2 id="titre-infos">Mes informations</h2>
+            <h2 id="titre-infos">{{ 'account.dashboard.my_info'|trans }}</h2>
             <dl class="account-details">
-                <dt>E-mail</dt>
-                <dd>{{ app.user.email }}{% if not app.user.verified %} (non confirmée){% endif %}</dd>
-                <dt>Nom</dt>
-                <dd>{{ app.user.fullName ?? 'Non renseigné' }}</dd>
-                <dt>Téléphone</dt>
-                <dd>{{ app.user.phone ?? 'Non renseigné' }}</dd>
+                <dt>{{ 'account.dashboard.email'|trans }}</dt>
+                <dd>{{ app.user.email }}{% if not app.user.verified %}{{ 'account.dashboard.unconfirmed'|trans }}{% endif %}</dd>
+                <dt>{{ 'account.dashboard.name'|trans }}</dt>
+                <dd>{{ app.user.fullName ?? 'account.dashboard.not_provided'|trans }}</dd>
+                <dt>{{ 'account.dashboard.phone'|trans }}</dt>
+                <dd>{{ app.user.phone ?? 'account.dashboard.not_provided'|trans }}</dd>
             </dl>
             <p>
-                <a class="back-link" href="{{ path('app_account_profile') }}"><span>Modifier mon profil</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a><br>
-                <a class="back-link" href="{{ path('app_account_email') }}"><span>Changer mon adresse e-mail</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a><br>
-                <a class="back-link" href="{{ path('app_account_password') }}"><span>Changer mon mot de passe</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a>
+                <a class="back-link" href="{{ path('app_account_profile') }}"><span>{{ 'account.dashboard.edit_profile'|trans }}</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a><br>
+                <a class="back-link" href="{{ path('app_account_email') }}"><span>{{ 'account.email.title'|trans }}</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a><br>
+                <a class="back-link" href="{{ path('app_account_password') }}"><span>{{ 'account.password.title'|trans }}</span>{{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a>
             </p>
         </section>
     </div>

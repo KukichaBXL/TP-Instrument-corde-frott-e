@@ -28,49 +28,49 @@ class Address
     private User $owner;
 
     #[ORM\Column(length: 50, nullable: true)]
-    #[Assert\Length(max: 50, maxMessage: 'Le libellé ne doit pas dépasser {{ limit }} caractères.')]
+    #[Assert\Length(max: 50, maxMessage: 'validator.address.label_max')]
     private ?string $label = null;
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: 'Veuillez indiquer le prénom.')]
-    #[Assert\Length(max: 100, maxMessage: 'Le prénom ne doit pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'validator.address.first_name_blank')]
+    #[Assert\Length(max: 100, maxMessage: 'validator.first_name_max')]
     private string $firstName = '';
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: 'Veuillez indiquer le nom.')]
-    #[Assert\Length(max: 100, maxMessage: 'Le nom ne doit pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'validator.address.last_name_blank')]
+    #[Assert\Length(max: 100, maxMessage: 'validator.last_name_max')]
     private string $lastName = '';
 
     #[ORM\Column(length: 100, nullable: true)]
-    #[Assert\Length(max: 100, maxMessage: 'La société ne doit pas dépasser {{ limit }} caractères.')]
+    #[Assert\Length(max: 100, maxMessage: 'validator.address.company_max')]
     private ?string $company = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: "Veuillez indiquer l'adresse.")]
-    #[Assert\Length(max: 255, maxMessage: "L'adresse ne doit pas dépasser {{ limit }} caractères.")]
+    #[Assert\NotBlank(message: 'validator.address.line1_blank')]
+    #[Assert\Length(max: 255, maxMessage: 'validator.address.line1_max')]
     private string $line1 = '';
 
     #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\Length(max: 255, maxMessage: 'Le complément ne doit pas dépasser {{ limit }} caractères.')]
+    #[Assert\Length(max: 255, maxMessage: 'validator.address.line2_max')]
     private ?string $line2 = null;
 
     #[ORM\Column(length: 20)]
-    #[Assert\NotBlank(message: 'Veuillez indiquer le code postal.')]
-    #[Assert\Length(max: 20, maxMessage: 'Le code postal ne doit pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'validator.address.postcode_blank')]
+    #[Assert\Length(max: 20, maxMessage: 'validator.address.postcode_max')]
     private string $postalCode = '';
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: 'Veuillez indiquer la ville.')]
-    #[Assert\Length(max: 100, maxMessage: 'La ville ne doit pas dépasser {{ limit }} caractères.')]
+    #[Assert\NotBlank(message: 'validator.address.city_blank')]
+    #[Assert\Length(max: 100, maxMessage: 'validator.address.city_max')]
     private string $city = '';
 
     #[ORM\Column(length: 2, options: ['fixed' => true])]
-    #[Assert\NotBlank(message: 'Veuillez choisir un pays.')]
-    #[Assert\Country(message: "Ce pays n'est pas valide.")]
+    #[Assert\NotBlank(message: 'validator.address.country_blank')]
+    #[Assert\Country(message: 'validator.address.country_invalid')]
     private string $countryCode = '';
 
     #[ORM\Column(length: 30, nullable: true)]
-    #[Assert\Regex(pattern: User::PHONE_PATTERN, message: "Ce numéro de téléphone n'est pas valide.")]
+    #[Assert\Regex(pattern: User::PHONE_PATTERN, message: 'validator.phone_invalid')]
     private ?string $phone = null;
 
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]

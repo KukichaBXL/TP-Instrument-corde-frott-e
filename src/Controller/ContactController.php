@@ -41,7 +41,7 @@ final class ContactController extends AbstractController
             if ($form->isSubmitted()) {
                 // Pot de miel rempli : succès simulé, rien n'est envoyé.
                 if ('' !== trim((string) $form->get('website')->getData())) {
-                    $this->addFlash('success', 'Merci, votre message a bien été transmis.');
+                    $this->addFlash('success', 'flash.contact.sent');
 
                     return $this->redirectToRoute('app_contact');
                 }
@@ -51,12 +51,12 @@ final class ContactController extends AbstractController
                     $data = $form->getData();
 
                     if ($this->mailer->send(ContactMessage::fromFormData($data))) {
-                        $this->addFlash('success', 'Merci, votre message a bien été transmis. Nous vous répondrons dans les meilleurs délais.');
+                        $this->addFlash('success', 'flash.contact.sent_reply');
 
                         return $this->redirectToRoute('app_contact');
                     }
 
-                    $this->addFlash('error', "Votre message n'a pas pu être envoyé. Veuillez réessayer plus tard.");
+                    $this->addFlash('error', 'flash.contact.failed');
                 }
             }
         }

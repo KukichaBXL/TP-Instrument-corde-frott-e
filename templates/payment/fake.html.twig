@@ -1,43 +1,43 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Paiement simulé{% endblock %}
+{% block title %}{{ 'payment.title'|trans }}{% endblock %}
 
 {% block body %}
     <header class="page-header">
-        <p class="eyebrow">Paiement simulé</p>
-        <h1>Paiement de la commande</h1>
+        <p class="eyebrow">{{ 'payment.title'|trans }}</p>
+        <h1>{{ 'payment.heading'|trans }}</h1>
     </header>
 
-    {{ include('_partials/flash.html.twig', {type: 'warning', role: 'note', text: 'Paiement simulé : aucune donnée bancaire n\'est demandée, aucun débit n\'est effectué.'}) }}
+    {{ include('_partials/flash.html.twig', {type: 'warning', role: 'note', text: 'payment.warning'|trans}) }}
 
     {% set token = csrf_token('fake_payment_' ~ order.id) %}
     <section class="gateway" aria-labelledby="gateway-title">
         <header class="gateway__header">
             <span class="gateway__logo">{{ ux_icon('tabler:lock', {class: 'icon'}) }}</span>
             <div>
-                <h2 id="gateway-title" class="gateway__title">Passerelle de paiement sécurisée</h2>
-                <p class="gateway__sub">Environnement de démonstration</p>
+                <h2 id="gateway-title" class="gateway__title">{{ 'payment.gateway_title'|trans }}</h2>
+                <p class="gateway__sub">{{ 'payment.gateway_sub'|trans }}</p>
             </div>
             {{ ux_icon('tabler:credit-card', {class: 'icon gateway__card'}) }}
         </header>
 
-        <p class="amount gateway__amount">Montant à payer : <strong>{{ order.totalInCents|price }}</strong></p>
+        <p class="amount gateway__amount">{{ 'payment.amount_label'|trans }} <strong>{{ order.totalInCents|price }}</strong></p>
 
         <div class="fake-payment">
             <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'succes'}) }}">
                 <input type="hidden" name="_token" value="{{ token }}">
-                <button type="submit" class="fake-payment__button fake-payment__button--success" data-turbo-submits-with="Traitement…">{{ ux_icon('tabler:circle-check', {class: 'icon'}) }}<span>Simuler succès</span></button>
+                <button type="submit" class="fake-payment__button fake-payment__button--success" data-turbo-submits-with="{{ 'payment.processing'|trans }}">{{ ux_icon('tabler:circle-check', {class: 'icon'}) }}<span>{{ 'payment.simulate_success'|trans }}</span></button>
             </form>
             <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'echec'}) }}">
                 <input type="hidden" name="_token" value="{{ token }}">
-                <button type="submit" class="fake-payment__button" data-turbo-submits-with="Traitement…">{{ ux_icon('tabler:circle-x', {class: 'icon'}) }}<span>Simuler échec (fonds insuffisants)</span></button>
+                <button type="submit" class="fake-payment__button" data-turbo-submits-with="{{ 'payment.processing'|trans }}">{{ ux_icon('tabler:circle-x', {class: 'icon'}) }}<span>{{ 'payment.simulate_failure'|trans }}</span></button>
             </form>
             <form method="post" action="{{ path('app_fake_payment_submit', {id: order.id, result: 'abandon'}) }}">
                 <input type="hidden" name="_token" value="{{ token }}">
-                <button type="submit" class="fake-payment__button" data-turbo-submits-with="Traitement…">{{ ux_icon('tabler:arrow-back-up', {class: 'icon'}) }}<span>Simuler abandon</span></button>
+                <button type="submit" class="fake-payment__button" data-turbo-submits-with="{{ 'payment.processing'|trans }}">{{ ux_icon('tabler:arrow-back-up', {class: 'icon'}) }}<span>{{ 'payment.simulate_abandon'|trans }}</span></button>
             </form>
         </div>
     </section>
 
-    <p><a class="back-link" href="{{ path('app_order_show', {id: order.id}) }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Retour à la commande</span></a></p>
+    <p><a class="back-link" href="{{ path('app_order_show', {id: order.id}) }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>{{ 'payment.back_to_order'|trans }}</span></a></p>
 {% endblock %}

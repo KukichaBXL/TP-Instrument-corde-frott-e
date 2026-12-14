@@ -2,12 +2,12 @@
 {% set steps = status.timeline %}
 {% set current = 0 %}
 {% for step in steps %}{% if step == status %}{% set current = loop.index0 %}{% endif %}{% endfor %}
-<ol class="timeline" aria-label="Avancement de la commande">
+<ol class="timeline" aria-label="{{ 'order.timeline_aria'|trans }}">
     {% for step in steps %}
         {% set state = loop.index0 < current ? 'done' : (loop.index0 == current ? 'current' : 'todo') %}
         <li class="timeline__step timeline__step--{{ state }}{{ state == 'current' ? ' timeline__step--' ~ step.tone }}"{{ state == 'current' ? ' aria-current="step"' }}>
             <span class="timeline__dot">{{ ux_icon(state == 'done' ? 'tabler:check' : step.icon, {class: 'icon'}) }}</span>
-            <span class="timeline__label">{{ step.label }}<span class="visually-hidden"> ({{ state == 'done' ? 'étape franchie' : (state == 'current' ? 'étape en cours' : 'étape à venir') }})</span></span>
+            <span class="timeline__label">{{ step|enum_label }}<span class="visually-hidden"> ({{ state == 'done' ? 'order.step_done'|trans : (state == 'current' ? 'order.step_current'|trans : 'order.step_todo'|trans) }})</span></span>
         </li>
     {% endfor %}
 </ol>

@@ -1,16 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nouveau mot de passe{% endblock %}
+{% block title %}{{ 'reset.new_password'|trans }}{% endblock %}
 
 {% block body %}
     <div class="auth">
         <div class="auth__media">
             <img class="auth__image" src="{{ asset('images/atelier-detail.jpg') }}" alt="" width="1600" height="1280" loading="lazy">
-            <p class="auth__caption">Choisissez un mot de passe solide, que vous n'utilisez nulle part ailleurs.</p>
+            <p class="auth__caption">{{ 'reset.caption'|trans }}</p>
         </div>
         <div class="auth__panel">
-            <p class="eyebrow">Votre espace</p>
-            <h1>Nouveau mot de passe</h1>
+            <p class="eyebrow">{{ 'account.eyebrow'|trans }}</p>
+            <h1>{{ 'reset.new_password'|trans }}</h1>
 
             {{ form_start(form, {attr: {class: 'auth-form', novalidate: 'novalidate'}}) }}
                 {{ include('_partials/form_field.html.twig', {field: form.newPassword.first, icon: 'tabler:key'}) }}
@@ -19,7 +19,7 @@
                     <p class="field-error">{{ ux_icon('tabler:alert-circle', {class: 'icon'}) }}<span>{{ error.message }}</span></p>
                 {% endfor %}
 
-                <button type="submit" class="button">{{ ux_icon('tabler:check', {class: 'icon button__icon'}) }}<span>Enregistrer le mot de passe</span></button>
+                <button type="submit" class="button">{{ ux_icon('tabler:check', {class: 'icon button__icon'}) }}<span>{{ 'reset.save'|trans }}</span></button>
             {{ form_end(form) }}
         </div>
     </div>

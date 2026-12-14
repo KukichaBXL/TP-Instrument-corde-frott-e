@@ -11,6 +11,7 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Service\ResetInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Emails transactionnels de commande (confirmation, expédition, annulation, remboursement) :
@@ -25,6 +26,7 @@ final class OrderMailer implements ResetInterface
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
         #[Autowire('%app.mailer_from%')] private readonly string $from,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -40,10 +42,13 @@ final class OrderMailer implements ResetInterface
 
         foreach ($scheduled as [$order, $type]) {
             try {
+                // Langue du client (et non celle de la requête : l'email peut partir d'une action admin).
+                $locale = $order->getCustomer()->getLocale();
                 $email = (new TemplatedEmail())
                     ->from($this->from)
                     ->to($order->getCustomer()->getEmail())
-                    ->subject($type->subject($order))
+                    ->locale($locale)
+                    ->subject($this->translator->trans($type->subjectKey(), $type->subjectParameters($order), null, $locale))
                     ->htmlTemplate($type->template().'.html.twig')
                     ->textTemplate($type->template().'.txt.twig')
                     ->context(['order' => $order]);

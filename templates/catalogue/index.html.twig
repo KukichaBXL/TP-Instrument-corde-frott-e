@@ -1,18 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ category ? category.label ~ 's' : 'Catalogue' }}{% endblock %}
+{% block title %}{{ category ? category|enum_plural : 'nav.catalogue'|trans }}{% endblock %}
 
 {% block body %}
     <header class="page-header" data-controller="reveal">
-        <p class="eyebrow">La collection</p>
-        <h1>{{ category ? category.label ~ 's' : 'Notre catalogue' }}</h1>
-        <p class="page-header__lead">Chaque pièce est choisie, expertisée et réglée par l'atelier avant de rejoindre la collection.</p>
+        <p class="eyebrow">{{ 'catalogue.eyebrow'|trans }}</p>
+        <h1>{{ category ? category|enum_plural : 'catalogue.title'|trans }}</h1>
+        <p class="page-header__lead">{{ 'catalogue.lead'|trans }}</p>
     </header>
 
-    <nav class="filters" aria-label="Filtrer par catégorie">
-        <a href="{{ path('app_catalogue') }}" class="chip{{ category is null ? ' is-active' }}"{{ category is null ? ' aria-current="page"' }}>{{ ux_icon('tabler:building-store', {class: 'icon'}) }}<span>Tous</span></a>
+    <nav class="filters" aria-label="{{ 'catalogue.filter_aria'|trans }}">
+        <a href="{{ path('app_catalogue') }}" class="chip{{ category is null ? ' is-active' }}"{{ category is null ? ' aria-current="page"' }}>{{ ux_icon('tabler:building-store', {class: 'icon'}) }}<span>{{ 'catalogue.all'|trans }}</span></a>
         {% for c in categories %}
-            <a href="{{ path('app_catalogue', {category: c.value}) }}" class="chip{{ category == c ? ' is-active' }}"{{ category == c ? ' aria-current="page"' }}>{{ ux_icon(c.icon, {class: 'icon'}) }}<span>{{ c.label }}</span></a>
+            <a href="{{ path('app_catalogue', {category: c.value}) }}" class="chip{{ category == c ? ' is-active' }}"{{ category == c ? ' aria-current="page"' }}>{{ ux_icon(c.icon, {class: 'icon'}) }}<span>{{ c|enum_label }}</span></a>
         {% endfor %}
     </nav>
 
@@ -24,20 +24,20 @@
         </div>
 
         {% if pages > 1 %}
-            <nav class="pagination" aria-label="Pagination">
+            <nav class="pagination" aria-label="{{ 'catalogue.pagination_aria'|trans }}">
                 {% if page > 1 %}
-                    <a class="pagination__link" href="{{ path('app_catalogue', {category: category.value ?? null, page: page - 1}) }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }} Précédent</a>
+                    <a class="pagination__link" href="{{ path('app_catalogue', {category: category.value ?? null, page: page - 1}) }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }} {{ 'catalogue.previous'|trans }}</a>
                 {% endif %}
-                <span>Page {{ page }} sur {{ pages }}</span>
+                <span>{{ 'catalogue.page'|trans({page: page, pages: pages}) }}</span>
                 {% if page < pages %}
-                    <a class="pagination__link" href="{{ path('app_catalogue', {category: category.value ?? null, page: page + 1}) }}">Suivant {{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a>
+                    <a class="pagination__link" href="{{ path('app_catalogue', {category: category.value ?? null, page: page + 1}) }}">{{ 'catalogue.next'|trans }} {{ ux_icon('tabler:arrow-narrow-right', {class: 'icon'}) }}</a>
                 {% endif %}
             </nav>
         {% endif %}
     {% else %}
         <div class="empty-state">
             {{ ux_icon('tabler:eye-off', {class: 'icon empty-state__icon'}) }}
-            <p class="empty">Aucun produit dans cette catégorie pour le moment.</p>
+            <p class="empty">{{ 'catalogue.empty'|trans }}</p>
         </div>
     {% endif %}
 {% endblock %}

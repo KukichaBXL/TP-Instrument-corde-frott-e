@@ -1,12 +1,12 @@
 {{ brand_name }}
 
-L'adresse e-mail de votre compte a changé
+{{ 'email.email_changed.title'|trans }}
 
-Bonjour{% if user.fullName %} {{ user.fullName }}{% endif %},
+{{ 'email.greeting'|trans({hasName: user.fullName ? 'yes' : 'no', name: user.fullName ?? ''}) }}
 
-L'adresse e-mail de votre compte est désormais {{ newEmail }}. Les prochains messages seront envoyés à cette adresse.
+{{ 'email.email_changed.body'|trans({email: newEmail}) }}
 
-Si vous n'êtes pas à l'origine de ce changement, contactez-nous sans attendre : {{ url('app_contact') }}
+{{ 'email.email_changed.alert_txt'|trans }} {{ url('app_contact') }}
 
 --
-Maison fictive, site de démonstration.
+{{ 'email.note_fiction'|trans }}

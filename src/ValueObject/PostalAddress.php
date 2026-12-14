@@ -30,11 +30,11 @@ final readonly class PostalAddress
     }
 
     /**
-     * Nom du pays en français ; le code ISO brut si le code est inconnu.
+     * Nom du pays dans la langue demandée (français par défaut) ; le code ISO brut si le code est inconnu.
      */
-    public function getCountryName(): string
+    public function getCountryName(string $locale = 'fr'): string
     {
-        return Countries::exists($this->countryCode) ? Countries::getName($this->countryCode, 'fr') : $this->countryCode;
+        return Countries::exists($this->countryCode) ? Countries::getName($this->countryCode, $locale) : $this->countryCode;
     }
 
     /**
@@ -42,7 +42,7 @@ final readonly class PostalAddress
      *
      * @return list<string>
      */
-    public function toLines(): array
+    public function toLines(string $locale = 'fr'): array
     {
         return array_values(array_filter([
             $this->getFullName(),
@@ -50,7 +50,7 @@ final readonly class PostalAddress
             $this->line1,
             $this->line2,
             trim($this->postalCode.' '.$this->city),
-            $this->getCountryName(),
+            $this->getCountryName($locale),
         ], static fn (?string $ligne): bool => null !== $ligne && '' !== $ligne));
     }
 }

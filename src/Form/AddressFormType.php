@@ -12,6 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Intl\Countries;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -26,6 +27,7 @@ final class AddressFormType extends AbstractType
      */
     public function __construct(
         #[Autowire('%app.shipping_countries%')] private readonly array $shippingCountries,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -33,35 +35,35 @@ final class AddressFormType extends AbstractType
     {
         $builder
             ->add('label', TextType::class, [
-                'label' => 'Libellé (facultatif)',
+                'label' => 'form.address.label',
                 'required' => false,
-                'help' => 'Par exemple « Domicile » ou « Atelier ».',
+                'help' => 'form.address.label_help',
                 'attr' => ['maxlength' => 50],
             ])
-            ->add('firstName', TextType::class, ['label' => 'Prénom', 'attr' => ['autocomplete' => 'given-name', 'maxlength' => 100]])
-            ->add('lastName', TextType::class, ['label' => 'Nom', 'attr' => ['autocomplete' => 'family-name', 'maxlength' => 100]])
+            ->add('firstName', TextType::class, ['label' => 'form.first_name', 'attr' => ['autocomplete' => 'given-name', 'maxlength' => 100]])
+            ->add('lastName', TextType::class, ['label' => 'form.last_name', 'attr' => ['autocomplete' => 'family-name', 'maxlength' => 100]])
             ->add('company', TextType::class, [
-                'label' => 'Société (facultatif)',
+                'label' => 'form.address.company',
                 'required' => false,
                 'attr' => ['autocomplete' => 'organization', 'maxlength' => 100],
             ])
-            ->add('line1', TextType::class, ['label' => 'Adresse', 'attr' => ['autocomplete' => 'address-line1', 'maxlength' => 255]])
+            ->add('line1', TextType::class, ['label' => 'form.address.line1', 'attr' => ['autocomplete' => 'address-line1', 'maxlength' => 255]])
             ->add('line2', TextType::class, [
-                'label' => "Complément d'adresse (facultatif)",
+                'label' => 'form.address.line2',
                 'required' => false,
                 'attr' => ['autocomplete' => 'address-line2', 'maxlength' => 255],
             ])
-            ->add('postalCode', TextType::class, ['label' => 'Code postal', 'attr' => ['autocomplete' => 'postal-code', 'maxlength' => 20]])
-            ->add('city', TextType::class, ['label' => 'Ville', 'attr' => ['autocomplete' => 'address-level2', 'maxlength' => 100]])
+            ->add('postalCode', TextType::class, ['label' => 'form.address.postcode', 'attr' => ['autocomplete' => 'postal-code', 'maxlength' => 20]])
+            ->add('city', TextType::class, ['label' => 'form.address.city', 'attr' => ['autocomplete' => 'address-level2', 'maxlength' => 100]])
             ->add('countryCode', ChoiceType::class, [
-                'label' => 'Pays',
+                'label' => 'form.address.country',
                 'choices' => $this->countryChoices(),
-                'placeholder' => 'Choisir un pays',
-                'invalid_message' => 'Nous ne livrons pas ce pays.',
+                'placeholder' => 'form.address.country_placeholder',
+                'invalid_message' => 'validator.address.country_not_delivered',
                 'attr' => ['autocomplete' => 'country'],
             ])
             ->add('phone', TelType::class, [
-                'label' => 'Téléphone (facultatif)',
+                'label' => 'form.address.phone',
                 'required' => false,
                 'attr' => ['autocomplete' => 'tel', 'maxlength' => 30],
             ]);
@@ -79,7 +81,7 @@ final class AddressFormType extends AbstractType
     {
         $choices = [];
         foreach ($this->shippingCountries as $code) {
-            $choices[Countries::getName($code, 'fr')] = $code;
+            $choices[Countries::getName($code, $this->translator->getLocale())] = $code;
         }
         ksort($choices, \SORT_LOCALE_STRING);
 

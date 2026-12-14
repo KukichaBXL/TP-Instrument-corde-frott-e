@@ -1,14 +1,14 @@
 {{ brand_name }}
 
-Confirmez votre adresse e-mail
+{{ 'email.verify_email.title'|trans }}
 
-Bonjour{% if user.fullName %} {{ user.fullName }}{% endif %},
+{{ 'email.greeting'|trans({hasName: user.fullName ? 'yes' : 'no', name: user.fullName ?? ''}) }}
 
-Bienvenue chez {{ brand_name }}. Pour pouvoir passer commande, confirmez votre adresse e-mail. Ce lien est valable 1 heure :
+{{ 'email.verify_email.body_txt'|trans({brand: brand_name}) }}
 
 {{ signature.signedUrl }}
 
-Si vous n'avez pas créé de compte, ignorez simplement ce message.
+{{ 'email.verify_email.ignore'|trans }}
 
 --
-Maison fictive, site de démonstration.
+{{ 'email.note_fiction'|trans }}

@@ -1,16 +1,16 @@
 <div style="background:#f6f3ed;padding:24px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:17px;color:#1a1917;">
 <div style="max-width:600px;margin:0 auto;background:#fbfaf7;border-top:1px solid #1a1917;padding:32px 28px;">
 <p style="margin:0 0 4px;font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;letter-spacing:4px;text-transform:uppercase;color:#1a1917;">{{ brand_name }}</p>
-<p style="margin:0 0 24px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#5c574f;border-bottom:1px solid #d8d2c7;padding-bottom:12px;">Lutherie d'art · Bruxelles</p>
-<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;color:#1a1917;font-size:30px;margin:0 0 16px;">Votre commande est en route</h1>
-<p>Votre commande du {{ order.createdAt|date('d/m/Y') }} a été expédiée{% if order.shippedAt %} le {{ order.shippedAt|date('d/m/Y') }}{% endif %}.</p>
+<p style="margin:0 0 24px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#5c574f;border-bottom:1px solid #d8d2c7;padding-bottom:12px;">{{ 'site.tagline'|trans }}</p>
+<h1 style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;color:#1a1917;font-size:30px;margin:0 0 16px;">{{ 'email.order_shipped.title'|trans }}</h1>
+<p>{{ 'email.order_shipped.intro'|trans({shipped: order.shippedAt ? 'yes' : 'no', date: order.createdAt|date('d/m/Y'), shipped_date: order.shippedAt ? order.shippedAt|date('d/m/Y') : ''}) }}</p>
 {% if order.shippingCarrier %}
-<p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;"><strong>Transporteur</strong> : {{ order.shippingCarrier.label }}{% if order.trackingNumber %}<br><strong>Numéro de suivi</strong> : {{ order.trackingNumber }}{% endif %}</p>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;"><strong>{{ 'email.order_shipped.carrier'|trans }}</strong> {{ order.shippingCarrier|enum_label }}{% if order.trackingNumber %}<br><strong>{{ 'email.order_shipped.tracking'|trans }}</strong> {{ order.trackingNumber }}{% endif %}</p>
 {% endif %}
 {% if order.shippingAddress %}
-<p style="margin:24px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;"><strong>Livraison</strong><br>{% for ligne in order.shippingAddress.toLines %}{{ ligne }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+<p style="margin:24px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;"><strong>{{ 'email.delivery'|trans }}</strong><br>{% for ligne in order.shippingAddress.toLines(order.customer.locale) %}{{ ligne }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
 {% endif %}
-<p style="margin-top:28px;"><a href="{{ url('app_order_show', {id: order.id}) }}" style="display:inline-block;background:#1a1917;color:#f6f3ed;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;">Consulter ma commande</a></p>
-<p style="margin:32px 0 0;padding-top:12px;border-top:1px solid #d8d2c7;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#5c574f;">Maison fictive, site de démonstration : aucun paiement réel n'a été effectué.</p>
+<p style="margin-top:28px;"><a href="{{ url('app_order_show', {id: order.id}) }}" style="display:inline-block;background:#1a1917;color:#f6f3ed;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;">{{ 'email.view_order'|trans }}</a></p>
+<p style="margin:32px 0 0;padding-top:12px;border-top:1px solid #d8d2c7;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#5c574f;">{{ 'email.note_no_payment'|trans }}</p>
 </div>
 </div>

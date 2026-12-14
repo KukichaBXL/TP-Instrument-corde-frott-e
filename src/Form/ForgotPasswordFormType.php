@@ -21,12 +21,12 @@ final class ForgotPasswordFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('email', EmailType::class, [
-            'label' => 'Adresse e-mail',
+            'label' => 'form.email',
             'empty_data' => '',
             'attr' => ['autocomplete' => 'email'],
             'constraints' => [
-                new NotBlank(message: 'Veuillez saisir votre adresse e-mail.'),
-                new Email(message: "Cette adresse e-mail n'est pas valide."),
+                new NotBlank(message: 'validator.forgot.email_blank'),
+                new Email(message: 'validator.email_invalid'),
                 new Length(max: 180),
             ],
         ]);

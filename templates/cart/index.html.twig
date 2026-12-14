@@ -1,16 +1,16 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Panier{% endblock %}
+{% block title %}{{ 'cart.title'|trans }}{% endblock %}
 
 {% block body %}
     <header class="page-header">
-        <p class="eyebrow">Votre sélection</p>
-        <h1>Votre panier</h1>
+        <p class="eyebrow">{{ 'cart.eyebrow'|trans }}</p>
+        <h1>{{ 'cart.heading'|trans }}</h1>
     </header>
 
     <twig:CartLiveComponent />
 
-    <section class="band" aria-label="Nos engagements">
+    <section class="band" aria-label="{{ 'home.commitments_aria'|trans }}">
         {{ include('_partials/reassurance.html.twig', {compact: true}) }}
     </section>
 {% endblock %}

@@ -1,12 +1,12 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Commande du {{ order.createdAt|date('d/m/Y') }}{% endblock %}
+{% block title %}{{ 'order.title'|trans({date: order.createdAt|date('d/m/Y')}) }}{% endblock %}
 
 {% block body %}
     <header class="page-header">
-        <p class="eyebrow">Votre commande</p>
-        <h1>Commande du {{ order.createdAt|date('d/m/Y à H:i') }}</h1>
-        <p class="page-header__lead">Statut : {{ include('_partials/status_badge.html.twig', {status: order.status}) }}</p>
+        <p class="eyebrow">{{ 'order.eyebrow'|trans }}</p>
+        <h1>{{ 'order.heading'|trans({date: order.createdAt|date('d/m/Y'), time: order.createdAt|date('H:i')}) }}</h1>
+        <p class="page-header__lead">{{ 'order.status_label'|trans }} {{ include('_partials/status_badge.html.twig', {status: order.status}) }}</p>
     </header>
 
     {{ include('account/_nav.html.twig', {current: 'orders'}) }}
@@ -16,10 +16,10 @@
     <table class="cart-table">
         <thead>
             <tr>
-                <th scope="col">Produit</th>
-                <th scope="col">Prix unitaire</th>
-                <th scope="col">Quantité</th>
-                <th scope="col">Total</th>
+                <th scope="col">{{ 'cart.col.product'|trans }}</th>
+                <th scope="col">{{ 'cart.col.unit_price'|trans }}</th>
+                <th scope="col">{{ 'cart.quantity'|trans }}</th>
+                <th scope="col">{{ 'cart.col.total'|trans }}</th>
             </tr>
         </thead>
         <tbody>
@@ -41,31 +41,31 @@
         </tbody>
         <tfoot>
             <tr>
-                <th scope="row" colspan="3">Total</th>
+                <th scope="row" colspan="3">{{ 'cart.col.total'|trans }}</th>
                 <td><strong>{{ order.totalInCents|price }}</strong></td>
             </tr>
         </tfoot>
     </table>
 
     <section class="order-address" aria-labelledby="titre-livraison">
-        <h2 id="titre-livraison">Adresse de livraison</h2>
+        <h2 id="titre-livraison">{{ 'address.delivery'|trans }}</h2>
         {% if order.shippingAddress %}
             {{ include('_partials/postal_address.html.twig', {address: order.shippingAddress}) }}
         {% else %}
-            <p class="note">Adresse non renseignée.</p>
+            <p class="note">{{ 'order.no_address'|trans }}</p>
         {% endif %}
     </section>
 
     {% if order.shippedAt or order.shippingCarrier or order.paidAt or order.cancelledAt or order.refundedAt %}
         <section class="order-address" aria-labelledby="titre-suivi">
-            <h2 id="titre-suivi">Suivi de la commande</h2>
+            <h2 id="titre-suivi">{{ 'order.tracking.title'|trans }}</h2>
             <dl>
-                {% if order.paidAt %}<dt>Payée le</dt><dd>{{ order.paidAt|date('d/m/Y à H:i') }}</dd>{% endif %}
-                {% if order.shippedAt %}<dt>Expédiée le</dt><dd>{{ order.shippedAt|date('d/m/Y à H:i') }}</dd>{% endif %}
-                {% if order.shippingCarrier %}<dt>Transporteur</dt><dd>{{ order.shippingCarrier.label }}</dd>{% endif %}
-                {% if order.trackingNumber %}<dt>Numéro de suivi</dt><dd>{{ order.trackingNumber }}</dd>{% endif %}
-                {% if order.cancelledAt %}<dt>Annulée le</dt><dd>{{ order.cancelledAt|date('d/m/Y à H:i') }}</dd>{% endif %}
-                {% if order.refundedAt %}<dt>Remboursée le</dt><dd>{{ order.refundedAt|date('d/m/Y à H:i') }}</dd>{% endif %}
+                {% if order.paidAt %}<dt>{{ 'order.tracking.paid_on'|trans }}</dt><dd>{{ 'order.date_time'|trans({date: order.paidAt|date('d/m/Y'), time: order.paidAt|date('H:i')}) }}</dd>{% endif %}
+                {% if order.shippedAt %}<dt>{{ 'order.tracking.shipped_on'|trans }}</dt><dd>{{ 'order.date_time'|trans({date: order.shippedAt|date('d/m/Y'), time: order.shippedAt|date('H:i')}) }}</dd>{% endif %}
+                {% if order.shippingCarrier %}<dt>{{ 'order.tracking.carrier'|trans }}</dt><dd>{{ order.shippingCarrier|enum_label }}</dd>{% endif %}
+                {% if order.trackingNumber %}<dt>{{ 'order.tracking.number'|trans }}</dt><dd>{{ order.trackingNumber }}</dd>{% endif %}
+                {% if order.cancelledAt %}<dt>{{ 'order.tracking.cancelled_on'|trans }}</dt><dd>{{ 'order.date_time'|trans({date: order.cancelledAt|date('d/m/Y'), time: order.cancelledAt|date('H:i')}) }}</dd>{% endif %}
+                {% if order.refundedAt %}<dt>{{ 'order.tracking.refunded_on'|trans }}</dt><dd>{{ 'order.date_time'|trans({date: order.refundedAt|date('d/m/Y'), time: order.refundedAt|date('H:i')}) }}</dd>{% endif %}
             </dl>
         </section>
     {% endif %}
@@ -73,8 +73,8 @@
     {% if order.pendingPayment and not order.customer.verified %}
         {{ include('account/_verify_notice.html.twig') }}
     {% elseif order.pendingPayment %}
-        <p class="form-actions"><a class="button" href="{{ path('app_payment_start', {id: order.id}) }}">{{ ux_icon('tabler:credit-card-pay', {class: 'icon button__icon'}) }}<span>Payer</span></a></p>
+        <p class="form-actions"><a class="button" href="{{ path('app_payment_start', {id: order.id}) }}">{{ ux_icon('tabler:credit-card-pay', {class: 'icon button__icon'}) }}<span>{{ 'order.pay'|trans }}</span></a></p>
     {% endif %}
 
-    <p><a class="back-link" href="{{ path('app_order_index') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>Retour à mes commandes</span></a></p>
+    <p><a class="back-link" href="{{ path('app_order_index') }}">{{ ux_icon('tabler:arrow-narrow-left', {class: 'icon'}) }}<span>{{ 'order.back'|trans }}</span></a></p>
 {% endblock %}

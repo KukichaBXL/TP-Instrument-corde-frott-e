@@ -89,7 +89,7 @@ final class ResetPasswordController extends AbstractController
             $user = $this->resetter->validate($stored);
         } catch (ResetPasswordExceptionInterface) {
             $session->remove(self::SESSION_TOKEN);
-            $this->addFlash('danger', 'Ce lien de réinitialisation est invalide ou a expiré. Veuillez en demander un nouveau.');
+            $this->addFlash('danger', 'flash.reset.invalid');
 
             return $this->redirectToRoute('app_forgot_password_request');
         }
@@ -102,7 +102,7 @@ final class ResetPasswordController extends AbstractController
             $this->resetter->reset($user, $data['newPassword']);
             $session->remove(self::SESSION_TOKEN);
 
-            $this->addFlash('success', 'Votre mot de passe a été réinitialisé : vous pouvez vous connecter.');
+            $this->addFlash('success', 'flash.reset.done');
 
             return $this->redirectToRoute('app_login');
         }

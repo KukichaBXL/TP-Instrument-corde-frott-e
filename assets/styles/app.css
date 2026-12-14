@@ -241,6 +241,13 @@ h2 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); }
 .site-header__actions { display: flex; align-items: center; gap: .15rem; }
 .nav-user { color: var(--muted); }
 
+/* Sélecteur de langue (FR / EN) : deux boutons sobres, la langue courante est soulignée et non cliquable en apparence */
+.locale-switch { display: inline-flex; align-items: center; margin: 0; }
+.locale-switch__option { padding: .1rem .5rem; border: 0; background: none; color: var(--muted); font: inherit; font-size: .72rem; letter-spacing: .16em; cursor: pointer; }
+.locale-switch__option + .locale-switch__option { border-left: 1px solid var(--line); }
+.locale-switch__option:hover { color: var(--text); }
+.locale-switch__option[aria-current="true"] { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; cursor: default; }
+
 /* Boutons-icônes (compte, thème, menu, retrait) : zone de 2,5 rem, angles quasi droits */
 .icon-button { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 2px; background: none; color: var(--text); font: inherit; cursor: pointer; text-decoration: none; transition: background-color .2s, color .2s, transform .15s; }
 .icon-button .icon { width: 1.35rem; height: 1.35rem; }

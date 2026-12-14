@@ -1,0 +1,46 @@
+# Messages des contraintes du projet (en). Format Symfony classique : {{ limit }} est remplacé par le validateur.
+validator:
+  address:
+    label_max: "The label must not exceed {{ limit }} characters."
+    first_name_blank: "Please enter the first name."
+    last_name_blank: "Please enter the last name."
+    company_max: "The company name must not exceed {{ limit }} characters."
+    line1_blank: "Please enter the address."
+    line1_max: "The address must not exceed {{ limit }} characters."
+    line2_max: "The address line 2 must not exceed {{ limit }} characters."
+    postcode_blank: "Please enter the postcode."
+    postcode_max: "The postcode must not exceed {{ limit }} characters."
+    city_blank: "Please enter the town or city."
+    city_max: "The town or city must not exceed {{ limit }} characters."
+    country_blank: "Please choose a country."
+    country_invalid: "This country is not valid."
+    country_not_delivered: "We do not deliver to this country."
+  first_name_max: "The first name must not exceed {{ limit }} characters."
+  last_name_max: "The name must not exceed {{ limit }} characters."
+  phone_invalid: "This telephone number is not valid."
+  user:
+    email_unique: "An account already exists with this email address."
+  password:
+    blank: "Please enter a password."
+    min: "The password must contain at least {{ limit }} characters."
+    digit: "The password must contain at least one digit."
+    special: "The password must contain at least one special character (for example ! ? @ # $ % & * - _)."
+    current_blank: "Please enter your current password."
+    current_wrong: "The current password is incorrect."
+    mismatch: "The two passwords must match."
+  checkout:
+    address_invalid: "This delivery address is not valid."
+    address_blank: "Please choose a delivery address."
+  contact:
+    name_blank: "Please enter your name."
+    email_blank: "Please enter your email address."
+    subject_invalid: "Please choose a subject from the list."
+    message_blank: "Please write your message."
+    message_min: "Your message must contain at least {{ limit }} characters."
+    message_max: "Your message must not exceed {{ limit }} characters."
+  email_invalid: "This email address is not valid."
+  email_max: "The email address must not exceed {{ limit }} characters."
+  email_change:
+    blank: "Please enter the new email address."
+  forgot:
+    email_blank: "Please enter your email address."

@@ -1,10 +1,10 @@
 {{ brand_name }}
 
-Votre commande a été annulée
+{{ 'email.order_cancelled.title'|trans }}
 
-Votre commande du {{ order.createdAt|date('d/m/Y') }}, d'un montant de {{ order.totalInCents|price }}, a été annulée. Aucun montant ne vous sera débité.
+{{ 'email.order_cancelled.text'|trans({date: order.createdAt|date('d/m/Y'), total: order.totalInCents|price}) }}
 
-Consulter ma commande : {{ url('app_order_show', {id: order.id}) }}
+{{ 'email.view_order_colon'|trans }} {{ url('app_order_show', {id: order.id}) }}
 
 --
-Maison fictive, site de démonstration : aucun paiement réel n'a été effectué.
+{{ 'email.note_no_payment'|trans }}

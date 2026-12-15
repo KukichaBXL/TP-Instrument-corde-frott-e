@@ -41,6 +41,9 @@ final class RefundFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => RefundData::class,
+            // Jeton avec état (session) : EasyAdmin ne charge pas csrf_protection_controller.js,
+            // le jeton sans état « submit » (double cookie) serait refusé.
+            'csrf_token_id' => 'admin_order_refund',
             'empty_data' => static fn (FormInterface $form): RefundData => new RefundData(
                 $form->get('reason')->getData(),
                 (bool) $form->get('restock')->getData(),

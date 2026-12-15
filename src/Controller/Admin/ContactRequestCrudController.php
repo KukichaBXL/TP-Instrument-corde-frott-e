@@ -113,6 +113,16 @@ class ContactRequestCrudController extends AbstractCrudController
 
         yield AssociationField::new('customer', 'Client')
             ->setCrudController(UserCrudController::class)
+            // Prénom et nom du client (email s'ils sont vides) au lieu de « User #<uuid> ».
+            ->formatValue(static function (mixed $value, ContactRequest $message): ?string {
+                $client = $message->getCustomer();
+                if (null === $client) {
+                    return null;
+                }
+                $nom = $client->getFullName();
+
+                return null === $nom ? $client->getEmail() : $nom.' ('.$client->getEmail().')';
+            })
             ->onlyOnDetail();
 
         yield BooleanField::new('notified', 'Email transmis à la maison')

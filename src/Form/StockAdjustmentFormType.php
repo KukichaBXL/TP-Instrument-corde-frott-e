@@ -48,6 +48,9 @@ final class StockAdjustmentFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => StockAdjustment::class,
+            // Jeton avec état (session) : EasyAdmin ne charge pas csrf_protection_controller.js,
+            // le jeton sans état « submit » (double cookie) serait refusé.
+            'csrf_token_id' => 'admin_stock_adjustment',
             'empty_data' => static fn (FormInterface $form): StockAdjustment => new StockAdjustment(
                 (int) $form->get('delta')->getData(),
                 $form->get('reason')->getData(),

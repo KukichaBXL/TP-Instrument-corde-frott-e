@@ -41,6 +41,9 @@ final class ShipmentFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => ShipmentData::class,
+            // Jeton avec état (session) : EasyAdmin ne charge pas csrf_protection_controller.js,
+            // le jeton sans état « submit » (double cookie) serait refusé.
+            'csrf_token_id' => 'admin_order_shipment',
             'empty_data' => static fn (FormInterface $form): ShipmentData => new ShipmentData(
                 $form->get('carrier')->getData(),
                 $form->get('trackingNumber')->getData(),
